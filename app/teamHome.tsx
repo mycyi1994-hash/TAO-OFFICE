@@ -60,6 +60,7 @@ export function TeamHome({
   return (
     <>
       <WorkspaceShell
+        enterOffice={() => nav.open('office')}
         home={() => nav.open('home')}
         drawer={drawer}
         menu={menu}

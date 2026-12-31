@@ -777,3 +777,328 @@
     min-height: 66px;
   }
 }
+
+/* A checked line sets the assignment scope. Keep full-reply controls secondary. */
+.ink.app dialog.sheet.side {
+  & .threadBody .thread .delegationAnswer {
+    & .handoffLine {
+      padding-inline: 10px;
+      transition: background-color 0.12s ease-out;
+    }
+    & .handoffLine:has(input:checked) {
+      background: color-mix(in srgb, var(--accent) 8%, transparent);
+    }
+    & .handoffLine input:checked ~ b {
+      color: var(--accent);
+    }
+    & .answerNote {
+      margin-block: 18px 12px;
+      padding-left: 13px;
+      border-left: 2px solid var(--fine);
+      color: var(--ink-sub);
+      font-size: 14px;
+      text-wrap: pretty;
+    }
+    & .answerNote b {
+      display: block;
+      font-weight: 620;
+      color: var(--ink-hi);
+      margin-bottom: 3px;
+      font-size: 13px;
+    }
+    & .scopeHeader strong {
+      color: var(--accent);
+    }
+  }
+  & .pickedPreview {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 14px;
+    color: var(--ink-sub);
+    & > summary {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      width: max-content;
+      color: var(--accent);
+      cursor: pointer;
+      min-height: 40px;
+      font-weight: 550;
+    }
+    &[open] summary svg {
+      transform: rotate(180deg);
+    }
+    & summary svg {
+      width: 15px;
+      height: 15px;
+    }
+    & > div {
+      background: var(--ink-box);
+      padding: 12px 14px;
+      font-size: 14px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.75;
+    }
+    & > button {
+      margin-block: 9px;
+    }
+  }
+  & .responseRail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    margin-top: 6px;
+    & .responseTools {
+      margin: 0;
+      gap: 13px;
+    }
+    & .pickedPreview[open] {
+      width: 100%;
+    }
+    & .pickedPreview summary {
+      font-size: 13px;
+      min-height: 44px;
+    }
+  }
+  & .threadBody:has(.handoff) {
+    padding-block: 12px 14px;
+  }
+  & .thread:has(.handoff) {
+    gap: 15px;
+  }
+  & .threadBody .thread .delegationAnswer .answerNote {
+    margin-block: 14px 6px;
+  }
+  & .handoff {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 13px;
+    padding-top: 12px;
+    margin-top: 0;
+  }
+  & .handoffOwner {
+    min-height: 52px;
+    & > span.switchReceiver {
+      display: flex;
+      margin-left: auto;
+      font-size: 13px;
+      font-weight: 520;
+      align-items: center;
+      color: var(--ink-sub);
+      flex: none;
+    }
+    & .switchReceiver svg {
+      width: 14px;
+      height: 14px;
+    }
+    & > .portrait {
+      flex: none;
+    }
+    &:is(:hover, :focus-within) .switchReceiver {
+      color: var(--accent);
+    }
+    & .receiverLine strong {
+      flex-shrink: 0;
+      max-width: 55%;
+    }
+    & .receiverLine {
+      font-size: 14px;
+      line-height: 1.5;
+    }
+  }
+  & .handoffNext {
+    justify-content: center;
+    font-size: 15px;
+    gap: 10px;
+  }
+}
+.ink.app dialog.sheet .messageFoot .lettersLeft {
+  font-size: 12px;
+  color: var(--ink-sub);
+  white-space: nowrap;
+  align-self: flex-end;
+  padding-bottom: 13px;
+}
+@media (max-width: 360px) {
+  .ink.app dialog.sheet.side .responseRail .responseTools {
+    gap: 10px;
+  }
+  .ink.app dialog.sheet.side .responseRail .responseTools button svg {
+    display: none;
+  }
+}
+@media (max-width: 440px) {
+  .ink.app dialog.sheet.side .threadBody .thread .delegationAnswer {
+    & .handoffLine {
+      grid-template-columns: 18px minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      gap: 1px 12px;
+      padding: 9px 10px;
+    }
+    & .handoffLine b {
+      font-size: 13px;
+      grid-area: 1/2;
+    }
+    & .handoffLine > span {
+      grid-area: 2/2;
+      font-size: 14.5px;
+    }
+    & .handoffLine :is(input, svg) {
+      grid-area: 1/1/3/2;
+    }
+    & .answerTitle {
+      font-size: 20px;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink.app dialog.sheet.side .threadBody .thread .delegationAnswer .handoffLine {
+    transition: none;
+  }
+}
+
+/* Citation marks tie the right-hand notebook to the original speaker. */
+.ink.app dialog.sheet .sessionRoom {
+  & .thread {
+    gap: 8px;
+  }
+  & .chatRow:not(.mine) {
+    padding: 11px 12px;
+    margin: 0;
+    border-left: 2px solid transparent;
+    scroll-margin: 24px;
+    border-radius: 0 6px 6px 0;
+  }
+  & .chatRow[data-cited='true'] {
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+    border-left-color: var(--accent);
+  }
+  & .chatRow[data-cited]:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 1px;
+  }
+  & .meetingNotebook {
+    & header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    & header h3 {
+      margin-right: auto;
+    }
+    & header button.soft {
+      width: auto;
+      min-height: 32px;
+      height: auto;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: var(--ink-sub);
+      font-weight: 480;
+    }
+    & .noteCaption h4 span {
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 520;
+      color: var(--ink-dim);
+    }
+    & .noteActions > p {
+      color: var(--ink-sub);
+      font-size: 14px;
+      line-height: 1.6;
+      text-wrap: pretty;
+    }
+    & .noteActions > .actionReady {
+      gap: 5px;
+    }
+    & .noteActions > .actionReady .portrait {
+      margin-right: 4px;
+    }
+    & .actionReady button {
+      min-width: 30px;
+      opacity: 1;
+    }
+    & .actionReady button:disabled {
+      opacity: 0.5;
+    }
+    & .actionReady button:is(:hover, :focus-visible),
+    & button.undoAction {
+      color: var(--accent);
+    }
+    & button.undoAction {
+      min-height: 40px;
+      margin-top: 5px;
+    }
+    & .meetingExcerpts .actionReady {
+      padding-left: 10px;
+      border-left: 2px solid var(--accent);
+    }
+    & .actionReady b {
+      align-items: center;
+    }
+    & .actionReady b button.excerptLink {
+      width: auto;
+      height: auto;
+      min-height: 28px;
+      padding: 2px 6px;
+      margin: 0;
+      font-size: 12px;
+      color: var(--accent);
+    }
+    & .excerptLink svg {
+      width: 13px;
+      height: 13px;
+    }
+    & textarea {
+      min-height: 108px;
+    }
+  }
+}
+@media (max-width: 875px) {
+  .ink.app dialog.sheet .sessionRoom .meetingNotebook {
+    & header button.soft {
+      min-height: 44px;
+    }
+    & .actionReady b button.excerptLink {
+      min-height: 38px;
+    }
+    & .actionReady button:not(.excerptLink) {
+      width: 38px;
+    }
+  }
+}
+@media (max-width: 450px) {
+  .ink.app dialog.sheet .sessionRoom .meetingNotebook header {
+    gap: 8px;
+  }
+  .ink.app dialog.sheet .sessionRoom .meetingNotebook header h3 {
+    font-size: 16px;
+  }
+  .ink.app dialog.sheet .sessionRoom .meetingNotebook header button {
+    font-size: 12px;
+  }
+}
+
+.ink.app .meetingStrip .speakerList button .speakerName {
+  max-width: 7em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 440px) {
+  .ink.app dialog.sheet.side .responseRail:has(.pickedPreview) .responseTools {
+    width: 100%;
+    gap: 20px;
+    border-bottom: 1px solid var(--ink-rule);
+  }
+  .ink.app dialog.sheet.side .responseRail:has(.pickedPreview) + .handoff {
+    margin-top: 0;
+    border-top: none;
+    padding-top: 0;
+  }
+}

@@ -1,11 +1,16 @@
 'use client'
-import { CommandList } from './commandList'
-import { useState } from 'react'
+import { CommandList, MatchText } from './commandList'
+import { useState, useRef } from 'react'
 import {
   Plus,
   CornerDownRight,
+  ClipboardPlus,
   PencilLine,
   ChevronDown,
+  ChevronLeft,
+  ArrowUp,
+  Copy,
+  Check,
   ArrowUpRight,
   LayoutTemplate,
   MessageSquareText,
@@ -52,11 +57,36 @@ export type Navigation = {
 }
 
 export function Directory({ d, nav, close }: { d: Desk; nav: Navigation; close: () => void }) {
-  const { people } = d.data
+  const { people, jobs } = d.data
+  const [query, search] = useState('')
+  const found = people.filter((p) =>
+    [p.name, p.role, p.skill].join(' ').toLowerCase().includes(query.toLowerCase().trim()),
+  )
+  const open = jobs.filter((j) => isLiveJob(j) === d.live && j.stage !== '승인 완료')
   return (
-    <Sheet title="팀 관리" onClose={close}>
-      <div className="sheetBody directory">
-        <div className="split">
+    <Sheet
+      title="팀 관리"
+      subtitle={
+        people.length +
+        ' / 10명 · ' +
+        (people.length === 10
+          ? '채용 가능 인원을 모두 채웠습니다'
+          : 10 - people.length + '명 더 채용 가능')
+      }
+      onClose={close}
+    >
+      <div className="sheetBody directory staffDirectory">
+        <div className="directoryTools">
+          <label className="lookup">
+            <Search />
+            <input
+              type="search"
+              aria-label="팀원 검색"
+              placeholder="이름, 직무, 전문 분야"
+              value={query}
+              onChange={(e) => search(e.target.value)}
+            />
+          </label>
           <button className="soft" aria-label="템플릿" onClick={() => nav.open('templates')}>
             <LayoutTemplate />
             조직 템플릿
@@ -71,13 +101,34 @@ export function Directory({ d, nav, close }: { d: Desk; nav: Navigation; close: 
             직원 추가
           </button>
         </div>
-        {people.map((p) => (
+        {found.length > 0 ? (
+          <div className="staffColumns" aria-hidden="true">
+            <span>팀원</span>
+            <span>열린 업무</span>
+            <span>대화</span>
+            <span>배정</span>
+            <span>설정</span>
+          </div>
+        ) : (
+          <div className="directoryEmpty">
+            {people.length ? '검색된 팀원이 없습니다.' : '아직 팀원이 없습니다.'}
+            {query && (
+              <button className="textBtn" onClick={() => search('')}>
+                검색 지우기
+              </button>
+            )}
+          </div>
+        )}
+        {found.map((p) => (
           <article className="teamCard" key={p.id}>
             <button className="rowName" aria-label={p.name + ' 프로필'} onClick={() => nav.profile(p)}>
               <Portrait p={p} />
-              <b>{p.name}</b>
-              <small>{p.role}</small>
+              <b title={p.name}>{p.name}</b>
+              <small title={p.role}>{p.role}</small>
             </button>
+            <span className="jobLoad" title="진행·검토·수정 중인 업무">
+              {open.filter((j) => ownsJob(j, p.id)).length}건
+            </span>
             <button aria-label={p.name + ' 1:1 대화'} title="1:1 대화" onClick={() => nav.chat(p)}>
               <MessageSquareText />
             </button>
@@ -86,7 +137,7 @@ export function Directory({ d, nav, close }: { d: Desk; nav: Navigation; close: 
               title="업무 맡기기"
               onClick={() => nav.assign(p)}
             >
-              <Plus />
+              <ClipboardPlus />
             </button>
             <button aria-label={p.name + ' 직원 설정'} title="직원 설정" onClick={() => nav.edit(p)}>
               <Settings2 />
@@ -222,6 +273,24 @@ export function JobList({ jobs, d, nav }: { jobs: Job[]; d: Desk; nav: Navigatio
   )
 }
 
+function CopyDocument({ job }: { job: Job }) {
+  const [state, mark] = useState<'idle' | 'done' | 'denied'>('idle')
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText([job.title, job.body].join('\n\n'))
+      mark('done')
+    } catch {
+      mark('denied')
+    }
+  }
+  return (
+    <button type="button" onClick={copy} aria-live="polite" className="paperCopy">
+      {state === 'done' ? <Check /> : <Copy />}
+      {state === 'denied' ? '복사 권한 필요' : state === 'done' ? '복사됨' : '본문 복사'}
+    </button>
+  )
+}
+
 type PersonalView = {
   d: Desk
   p: Staff
@@ -240,6 +309,21 @@ export function EmployeeHome({ d, p, nav, draft, onFollowUp }: PersonalView) {
     queue.find((j) => j.stage === '검토 대기') ??
     queue.find((j) => j.stage !== '승인 완료') ??
     queue[0]
+  const at = queue.indexOf(current)
+  const reading = useRef<HTMLElement>(null)
+  const workIndex = useRef<HTMLElement>(null)
+  function read(job: Job) {
+    pick(job.id)
+    requestAnimationFrame(() => {
+      const el = reading.current
+      if (!el) return
+      const stacked = getComputedStyle(el.parentElement!).flexDirection === 'column'
+      if (stacked) {
+        el.focus({ preventScroll: true })
+        el.scrollIntoView({ block: 'start' })
+      } else if (el.getBoundingClientRect().top < 60) el.scrollIntoView({ block: 'start' })
+    })
+  }
   const history = d.data.chats[chatKey(p.id, d.live)] ?? []
   const question = history.findLast((m) => m.who === '나')
   const reply = history.at(-1)
@@ -316,7 +400,7 @@ export function EmployeeHome({ d, p, nav, draft, onFollowUp }: PersonalView) {
           </details>
         </section>
         <div className="staffWork">
-          <section className="workIndex">
+          <section className="workIndex" ref={workIndex}>
             <div className="queueHead">
               <h2>
                 담당 업무 <span>{queue.length}</span>
@@ -337,7 +421,7 @@ export function EmployeeHome({ d, p, nav, draft, onFollowUp }: PersonalView) {
                   className="deskJob"
                   key={j.id}
                   aria-pressed={current === j}
-                  onClick={() => pick(j.id)}
+                  onClick={() => read(j)}
                   onKeyDown={(event) => {
                     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
                     event.preventDefault()
@@ -348,6 +432,7 @@ export function EmployeeHome({ d, p, nav, draft, onFollowUp }: PersonalView) {
                     }
                   }}
                 >
+                  <strong>{j.title}</strong>
                   <span className="queueMeta" data-wait={j.stage === '검토 대기'}>
                     {j.stage === '승인 완료' ? (
                       <CircleCheck />
@@ -359,13 +444,53 @@ export function EmployeeHome({ d, p, nav, draft, onFollowUp }: PersonalView) {
                     {j.stage}
                     <time>{lastEdited(j.date)}</time>
                   </span>
-                  <strong>{j.title}</strong>
                 </button>
               ))}
             </div>
           </section>
           {current ? (
-            <article className="readingPane" aria-labelledby="docTitle" key={current.id}>
+            <article className="readingPane" aria-labelledby="docTitle" ref={reading} tabIndex={-1}>
+              <div className="docTools">
+                <button
+                  className="indexJump"
+                  onClick={() => {
+                    workIndex.current?.scrollIntoView({ block: 'start' })
+                    workIndex.current
+                      ?.querySelector<HTMLButtonElement>('[aria-pressed=true]')
+                      ?.focus({ preventScroll: true })
+                  }}
+                >
+                  <ArrowUp />
+                  업무 목록
+                </button>
+                <span className="readerLabel">
+                  <FileText />
+                  문서
+                </span>
+                {queue.length > 1 && (
+                  <div className="turnPage">
+                    <button
+                      disabled={at <= 0}
+                      aria-label="이전 문서"
+                      onClick={() => read(queue[at - 1])}
+                    >
+                      <ChevronLeft />
+                    </button>
+                    <span aria-live="polite">
+                      업무 {at + 1} / {queue.length}
+                    </span>
+                    <button
+                      disabled={at + 1 >= queue.length}
+                      aria-label="다음 문서"
+                      onClick={() => read(queue[at + 1])}
+                    >
+                      <ChevronRight />
+                    </button>
+                  </div>
+                )}
+                <CopyDocument job={current} key={current.id} />
+              </div>
+              <h2 id="docTitle">{current.title}</h2>
               <div className="paperByline">
                 <span>
                   {isExample(current)
@@ -379,7 +504,6 @@ export function EmployeeHome({ d, p, nav, draft, onFollowUp }: PersonalView) {
                 <span>{current.stage}</span>
                 <time>{lastEdited(current.date)}</time>
               </div>
-              <h2 id="docTitle">{current.title}</h2>
               {!!colleagues.length && (
                 <div className="relatedStaff">
                   <span>함께한 팀원</span>
@@ -400,20 +524,23 @@ export function EmployeeHome({ d, p, nav, draft, onFollowUp }: PersonalView) {
               )}
               <DocumentText job={current} />
               {((current.proof?.length ?? 0) > 0 || !!current.revision?.length) && (
-                <details className="docSources">
+                <details className="docSources" key={current.id}>
                   <summary>
                     <ChevronRight />
-                    근거와 검토 이력
+                    근거와 검토 이력{' '}
+                    <span>{(current.proof?.length ?? 0) + (current.revision?.length ?? 0)}</span>
                   </summary>
+                  {!!current.proof?.length && <h4>작업 근거</h4>}
                   {current.proof?.map((line, i) => (
                     <p key={'source' + i}>{line}</p>
                   ))}
+                  {!!current.revision?.length && <h4>검토 이력</h4>}
                   {current.revision?.map((line, i) => (
                     <p key={'log' + i}>{line}</p>
                   ))}
                 </details>
               )}
-              <div className="docFooter">
+              <div className="docFooter" data-pending={current.stage === '검토 대기'}>
                 <button onClick={() => nav.report(current)}>
                   {current.stage === '검토 대기' ? '검토하고 결재하기' : '문서 열기'}
                   <ArrowRight />
@@ -473,6 +600,19 @@ export function QuickFind({ d, nav, close }: { d: Desk; nav: Navigation; close: 
   const [q, set] = useState('')
   const query = q.toLowerCase().trim()
   const matches = (...strings: string[]) => strings.join(' ').toLowerCase().includes(query)
+  function jobMatch(job: Job) {
+    if (!query || matches(job.title)) return null
+    const text = matches(job.by) ? job.by : job.body
+    const offset = Math.max(0, text.toLowerCase().indexOf(query) - 16)
+    const section = text.slice(offset, offset + query.length + 35).replace(/\n/g, ' ')
+    return (
+      <span className="matchReason">
+        {offset > 0 ? '…' : ''}
+        <MatchText value={q} text={section} />
+        {section.length + offset < text.length ? '…' : ''}
+      </span>
+    )
+  }
   const staff = d.data.people.filter((p) => matches(p.name, p.role, p.skill))
   const jobs = d.data.jobs.filter((j) => matches(j.title, j.by, j.body)).slice(0, 15)
   const options = [
@@ -505,8 +645,12 @@ export function QuickFind({ d, nav, close }: { d: Desk; nav: Navigation; close: 
               content: (
                 <>
                   <Portrait p={p} size={30} />
-                  {p.name}
-                  <small>{p.role}</small>
+                  <span>
+                    <MatchText value={q} text={p.name} />
+                  </span>
+                  <small>
+                    <MatchText value={q} text={p.role} />
+                  </small>
                 </>
               ),
             })),
@@ -518,7 +662,12 @@ export function QuickFind({ d, nav, close }: { d: Desk; nav: Navigation; close: 
               content: (
                 <>
                   <FileText />
-                  <span title={j.title}>{j.title}</span>
+                  <span className="searchText">
+                    <span title={j.title}>
+                      <MatchText value={q} text={j.title} />
+                    </span>
+                    {jobMatch(j)}
+                  </span>
                   <small>{j.mode}</small>
                 </>
               ),
@@ -546,7 +695,9 @@ export function QuickFind({ d, nav, close }: { d: Desk; nav: Navigation; close: 
               content: (
                 <>
                   <ArrowUpRight />
-                  {name}
+                  <span>
+                    <MatchText value={q} text={name} />
+                  </span>
                 </>
               ),
             })),

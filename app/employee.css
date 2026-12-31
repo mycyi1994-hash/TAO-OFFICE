@@ -370,3 +370,188 @@
     font-size: 12px;
   }
 }
+
+/* The profile acts as a directory entry above a reading desk. */
+.ink .oh-main .personOffice .resume {
+  margin-bottom: 24px;
+}
+.ink .oh-main .personOffice .resume .personHero {
+  gap: 18px;
+}
+.ink .oh-main .personOffice .resume .staffPortrait .face {
+  border-radius: 9px;
+}
+.ink .oh-main .personOffice .ink-bio summary {
+  font-size: 14px;
+  color: var(--ink-sub);
+}
+.ink .personOffice .staffWork .readingPane {
+  border: 0;
+  box-shadow: none;
+  background: none;
+  border-radius: 0;
+  padding: 0 0 0 clamp(26px, 3.5cqw, 45px);
+  border-left: 1px solid var(--ink-rule);
+  scroll-margin-top: 16px;
+}
+.ink .personOffice .staffWork .readingPane:focus {
+  outline: none;
+}
+.ink .personOffice .staffWork .readingPane h2 {
+  margin: 24px 0 11px;
+  letter-spacing: -0.042em;
+  font-size: clamp(21px, 2.4cqw, 26px);
+}
+.ink .readingPane .docTools,
+.ink .docTools .turnPage,
+.ink .docTools .readerLabel {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink-dim);
+  font-size: 13px;
+  font-weight: 505;
+  font-variant-numeric: tabular-nums;
+}
+.ink .docTools .readerLabel svg {
+  width: 16px;
+  height: 16px;
+}
+.ink .readingPane .docTools button {
+  font-size: 13px;
+  color: var(--ink-sub);
+  height: 35px;
+  justify-content: center;
+  padding: 0 5px;
+}
+.ink .docTools .turnPage {
+  gap: 3px;
+}
+.ink .readingPane .docTools .turnPage button {
+  width: 33px;
+}
+.ink .readingPane .docTools button:not(:disabled):hover {
+  background: var(--ink-field);
+  color: var(--ink-hi);
+}
+.ink .readingPane .docTools button:disabled {
+  opacity: 0.38;
+}
+.ink .readingPane .docTools button.paperCopy {
+  margin-left: auto;
+  gap: 6px;
+}
+.ink .readingPane .docTools .indexJump {
+  display: none;
+}
+.ink .readingPane .paperByline {
+  margin-bottom: 12px;
+}
+.ink .readingPane .paperByline time {
+  margin-left: 4px;
+}
+.ink .readingPane .docText {
+  color: #d4dfe4;
+  max-width: 69ch;
+  line-height: 1.84;
+  margin-top: 20px;
+}
+.ink .readingPane .docText h4 {
+  font-size: 16px;
+}
+.ink .readingPane .docSources summary span {
+  margin-left: 2px;
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+.ink .readingPane .docSources h4 {
+  font-size: 13px;
+  margin: 12px 0 4px;
+  color: var(--ink-dim);
+}
+.ink .readingPane .docSources p {
+  border-left: 2px solid var(--ink-rule);
+  padding-left: 12px;
+}
+.ink .staffWork .readingPane .docFooter {
+  margin-top: 14px;
+  padding-top: 20px;
+  gap: 16px;
+  justify-content: flex-start;
+}
+.ink .readingPane .docFooter[data-pending='true'] button:first-child {
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  border-radius: 6px;
+  padding: 0 13px;
+  font-size: 14px;
+  min-height: 39px;
+}
+.ink .readingPane .docFooter[data-pending='true'] button:first-child:hover {
+  background: var(--ink-tint);
+}
+.ink .personOffice .workIndex {
+  scroll-margin-top: 10px;
+}
+.ink .personOffice .workIndex button.deskJob {
+  border-radius: 4px;
+  gap: 9px;
+  padding: 14px 15px;
+}
+.ink .personOffice .workIndex button.deskJob[aria-pressed='true'] {
+  background: #ffffff08;
+  box-shadow: inset 2px 0 var(--accent);
+}
+.ink .personOffice .workIndex .queueList {
+  gap: 6px;
+}
+.ink .personOffice .workChat > div p {
+  -webkit-line-clamp: 2;
+}
+.ink .personOffice .workChat > div {
+  font-size: 14px;
+}
+@container (max-width:795px) {
+  .ink .oh-main .personOffice .resume .personHero {
+    gap: 13px;
+  }
+  .ink .personOffice .staffWork .readingPane {
+    border-left: 0;
+    border-top: 1px solid var(--ink-rule);
+    padding: 12px 0 0;
+  }
+  .ink .personOffice .staffWork .readingPane h2 {
+    margin-top: 12px;
+    font-size: 20px;
+  }
+  .ink .readingPane .docTools .indexJump {
+    display: inline-flex;
+    padding-left: 0;
+  }
+  .ink .readingPane .docTools .readerLabel {
+    display: none;
+  }
+  .ink .readingPane .docTools button {
+    height: 42px;
+  }
+  .ink .readingPane .paperByline {
+    margin-bottom: 8px;
+  }
+  .ink .personOffice .workIndex button.deskJob {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  .ink .staffWork .readingPane .docFooter {
+    padding-top: 14px;
+    gap: 10px 15px;
+  }
+  .ink .personOffice .workChat {
+    margin-top: 5px;
+  }
+  .ink .personOffice .queueList {
+    max-height: 205px;
+  }
+  .ink .readingPane .docTools {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+}

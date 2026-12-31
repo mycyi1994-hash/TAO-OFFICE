@@ -13,7 +13,9 @@ import {
   Network,
   PencilLine,
 } from 'lucide-react'
-import { isLiveJob } from './examples'
+import { isLiveJob, ownsJob } from './examples'
+import { lastEdited, peopleFor } from './workPreview'
+import { Portrait } from './room'
 import { Verification } from './verification'
 import { exportReport } from './audit'
 import { Memos, RunPanel } from './reviewData'
@@ -45,13 +47,16 @@ export function Review({
     [rule, learn] = useState(''),
     [busy, setBusy] = useState(false),
     [status, show] = useState('')
-  const ongoing = j.stage==='진행 중'
+  const ongoing = j.stage === '진행 중'
   const done = j.stage === '승인 완료'
   const [archivedRule, preview] = useState('')
   const [partner, setLink] = useState('')
   const referenced = d.data.jobs.find(
     (other) =>
-      other.id !== j.id && other.run && other.stage === '승인 완료' && other.run.domain === j.run?.domain,
+      other.id !== j.id &&
+      other.run &&
+      other.stage === '승인 완료' &&
+      other.run.domain === j.run?.domain,
   )
   const duplicate = !!(
     j.run?.terminal &&
@@ -67,7 +72,7 @@ export function Review({
   const isReport = !!j.run
   function update(patch: Partial<Job>, saveRule = false) {
     d.update((db) => ({
-      ...remember(db,isLiveJob(j),saveRule?rule:''),
+      ...remember(db, isLiveJob(j), saveRule ? rule : ''),
       jobs: db.jobs.map((q) => (q.id === j.id ? { ...q, ...patch } : q)),
     }))
   }
@@ -95,7 +100,9 @@ export function Review({
       },
       approve,
     )
-    d.notify(approve ? '승인한 문서를 기록했어요. 외부 전송은 하지 않았어요.' : '수정 요청을 기록했어요.')
+    d.notify(
+      approve ? '승인한 문서를 기록했어요. 외부 전송은 하지 않았어요.' : '수정 요청을 기록했어요.',
+    )
     close()
   }
   async function issueLink() {
@@ -185,7 +192,9 @@ export function Review({
             <CopyAction text={body} />
             <button
               className="soft slim"
-              onClick={() => fileDownload('TAO-report.md', exportReport({ ...j, body }), 'text/markdown')}
+              onClick={() =>
+                fileDownload('TAO-report.md', exportReport({ ...j, body }), 'text/markdown')
+              }
             >
               <Download />
               저장
@@ -198,7 +207,9 @@ export function Review({
           </div>
         )}
         {j.run && !done && (
-          <p className="hint">검증 수치와 원문은 고정됩니다. 조건이 달라지면 캠페인을 다시 점검하세요.</p>
+          <p className="hint">
+            검증 수치와 원문은 고정됩니다. 조건이 달라지면 캠페인을 다시 점검하세요.
+          </p>
         )}
         {j.locked && (
           <div className="warning">
@@ -247,7 +258,11 @@ export function Review({
             <Evidence proof={j.revision} />
           </details>
         )}
-        {ongoing?<p className="note">업무가 아직 진행 중입니다. 다시 배정한 뒤 결과를 받아 결재를 요청하세요.</p>:!done ? (
+        {ongoing ? (
+          <p className="note">
+            업무가 아직 진행 중입니다. 다시 배정한 뒤 결과를 받아 결재를 요청하세요.
+          </p>
+        ) : !done ? (
           <>
             <Field title="수정 요청 또는 검토 의견">
               <input
@@ -265,7 +280,10 @@ export function Review({
                 onChange={(e) => learn(e.target.value)}
               />
             </Field>
-            <p className="hint">승인 시 {isLiveJob(j)?'실시간':'체험'} 규칙에 반영됩니다. 외부 게시와 송금은 실행하지 않습니다.</p>
+            <p className="hint">
+              승인 시 {isLiveJob(j) ? '실시간' : '체험'} 규칙에 반영됩니다. 외부 게시와 송금은 실행하지
+              않습니다.
+            </p>
           </>
         ) : (
           <>
@@ -275,7 +293,9 @@ export function Review({
             isLiveJob(j) &&
             d.data.people.some((p) => p.tools.includes(75)) ? (
               <div className="note">
-                <p>승인본 내용과 규칙을 Hippius 비공개 버킷에 보냅니다. 민감 정보가 없는지 확인하세요.</p>
+                <p>
+                  승인본 내용과 규칙을 Hippius 비공개 버킷에 보냅니다. 민감 정보가 없는지 확인하세요.
+                </p>
                 <button className="soft" onClick={archive} disabled={busy}>
                   <Cloud />
                   {j.archive ? '원격 기록과 규칙 비교' : 'Hippius 저장 및 재조회'}
@@ -324,7 +344,9 @@ export function Review({
         {done && j.run && (
           <button
             className="soft"
-            onClick={() => fileDownload('TAO-partner-report.md', exportReport(j, false), 'text/markdown')}
+            onClick={() =>
+              fileDownload('TAO-partner-report.md', exportReport(j, false), 'text/markdown')
+            }
           >
             <Download />
             파트너용 보고서
@@ -342,8 +364,12 @@ export function Review({
             {!isReport && (
               <button
                 className="textBtn"
-                disabled={d.live!==isLiveJob(j)}
-                title={d.live!==isLiveJob(j)?'작성 당시의 실행 모드에서만 다시 배정할 수 있습니다.':undefined}
+                disabled={d.live !== isLiveJob(j)}
+                title={
+                  d.live !== isLiveJob(j)
+                    ? '작성 당시의 실행 모드에서만 다시 배정할 수 있습니다.'
+                    : undefined
+                }
                 onClick={() =>
                   reassign(
                     (
@@ -360,13 +386,21 @@ export function Review({
                 다시 배정
               </button>
             )}
-            {!ongoing&&<><button className="soft" onClick={() => decide(false)}>
-              수정 요청
-            </button>
-            <button className="primary" disabled={!body.trim() || duplicate} onClick={() => decide(true)}>
-              <Check />
-              {j.locked ? '진행 안내 승인' : '승인'}
-            </button></>}
+            {!ongoing && (
+              <>
+                <button className="soft" onClick={() => decide(false)}>
+                  수정 요청
+                </button>
+                <button
+                  className="primary"
+                  disabled={!body.trim() || duplicate}
+                  onClick={() => decide(true)}
+                >
+                  <Check />
+                  {j.locked ? '진행 안내 승인' : '승인'}
+                </button>
+              </>
+            )}
           </>
         )}
       </div>
@@ -388,11 +422,14 @@ export function Jobs({
 }) {
   const [filter, choose] = useState(approval ? '검토 대기' : '전체'),
     [q, set] = useState('')
-  const jobs = d.data.jobs.filter(
+  const [person, selectPerson] = useState('')
+  const matches = d.data.jobs.filter(
     (j) =>
-      (filter === '전체' || j.stage === filter) &&
-      (j.title + j.by + j.body).toLowerCase().includes(q.toLowerCase()),
+      (!person || ownsJob(j, person)) &&
+      [j.title, j.by, j.body].join(' ').toLowerCase().includes(q.toLowerCase().trim()),
   )
+  const inStage = (stage: string) => matches.filter((j) => stage === '전체' || j.stage === stage)
+  const jobs = inStage(filter)
   return (
     <Sheet
       wide
@@ -405,37 +442,75 @@ export function Jobs({
       icon={<span className="symbol">{approval ? <ClipboardCheck /> : <FileText />}</span>}
       onClose={close}
     >
-      <div className="sheetBody">
-        <input
-          aria-label="업무 검색"
-          placeholder="제목, 담당자, 내용 검색"
-          value={q}
-          onChange={(e) => set(e.target.value)}
-        />
+      <div className="sheetBody boardList">
+        <div className="boardFilters">
+          <input
+            type="search"
+            aria-label="업무 검색"
+            placeholder="제목, 담당자, 내용 검색"
+            value={q}
+            onChange={(e) => set(e.target.value)}
+          />
+          <select aria-label="담당자 필터" value={person} onChange={(e) => selectPerson(e.target.value)}>
+            <option value="">모든 담당자</option>
+            {d.data.people.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="segments flex">
           {['전체', '진행 중', '검토 대기', '수정 요청', '승인 완료'].map((t) => (
             <button
               key={t}
               onClick={() => choose(t)}
+              aria-pressed={filter === t}
               className={'slim ' + (t === filter ? 'selected' : '')}
             >
-              {t}
+              {t} <small aria-hidden>{inStage(t).length}</small>
             </button>
           ))}
         </div>
         {jobs.length ? (
-          jobs.map((j) => (
-            <button className="job" key={j.id} onClick={() => show(j)}>
-              <span className={'tag ' + (j.stage === '승인 완료' ? 'mint' : '')}>{j.stage}</span>
-              <div className="grow">
-                <b>{j.title}</b>
-                <small>
-                  {j.by} · {j.date} · {j.mode}
-                </small>
-              </div>
-              <ChevronRight size={17} />
+          jobs.map((j) => {
+            const crew = peopleFor(j, d.data.people)
+            return (
+              <button className="job" key={j.id} onClick={() => show(j)}>
+                <span className={'tag ' + (j.stage === '승인 완료' ? 'mint' : '')}>{j.stage}</span>
+                <div className="grow">
+                  <b>{j.title}</b>
+                  <small>
+                    {crew.length > 0 && (
+                      <span className="jobOwners" aria-hidden>
+                        {crew.slice(0, 2).map((p) => (
+                          <Portrait key={p.id} p={p} size={22} />
+                        ))}
+                        {crew.length > 2 && <span>+{crew.length - 2}</span>}
+                      </span>
+                    )}
+                    {j.by} · {j.mode}
+                  </small>
+                </div>
+                <time>{lastEdited(j.date)}</time>
+                <ChevronRight size={17} />
+              </button>
+            )
+          })
+        ) : d.data.jobs.length ? (
+          <div className="greet">
+            <h3>조건에 맞는 업무가 없습니다.</h3>
+            <button
+              className="textBtn"
+              onClick={() => {
+                choose('전체')
+                selectPerson('')
+                set('')
+              }}
+            >
+              필터와 검색어 지우기
             </button>
-          ))
+          </div>
         ) : (
           <div className="greet">
             <FileText size={38} />
@@ -454,9 +529,9 @@ export function Jobs({
 export function Rules({ d, close }: { d: Desk; close: () => void }) {
   const [text, set] = useState(''),
     [row, editing] = useState(-1)
-  const [live, setLive]=useState(d.live)
-  const rules=rulesFor(d.data,live)
-  const field=live?'rules':'practiceRules'
+  const [live, setLive] = useState(d.live)
+  const rules = rulesFor(d.data, live)
+  const field = live ? 'rules' : 'practiceRules'
   const save = () => {
     if (!text.trim()) return
     d.update((s) => ({
@@ -479,9 +554,22 @@ export function Rules({ d, close }: { d: Desk; close: () => void }) {
     >
       <div className="sheetBody">
         <div className="seg">
-          {[false,true].map(real=><button key={String(real)} disabled={row>=0||!!text} className={real===live?'selected':''} onClick={()=>setLive(real)}>{real?'실시간 규칙':'체험 규칙'}</button>)}
+          {[false, true].map((real) => (
+            <button
+              key={String(real)}
+              disabled={row >= 0 || !!text}
+              className={real === live ? 'selected' : ''}
+              onClick={() => setLive(real)}
+            >
+              {real ? '실시간 규칙' : '체험 규칙'}
+            </button>
+          ))}
         </div>
-        {live&&<p className="hint">실시간 규칙은 AI 요청에 포함됩니다. 기존 버전에서 가져온 규칙은 사용 전 확인하세요.</p>}
+        {live && (
+          <p className="hint">
+            실시간 규칙은 AI 요청에 포함됩니다. 기존 버전에서 가져온 규칙은 사용 전 확인하세요.
+          </p>
+        )}
         <Field title={row < 0 ? '새 회사 규칙' : '규칙 편집'}>
           <textarea
             rows={3}
@@ -530,15 +618,13 @@ export function Rules({ d, close }: { d: Desk; close: () => void }) {
             </button>
           </div>
         ))}
-        {!rules.length && (
-          <div className="note">결재할 때 담당자에게 남긴 규칙도 이곳에 쌓여요.</div>
-        )}
+        {!rules.length && <div className="note">결재할 때 담당자에게 남긴 규칙도 이곳에 쌓여요.</div>}
       </div>
     </Sheet>
   )
 }
 export function NetworkPanel({ d, close }: { d: Desk; close: () => void }) {
-  const latest=d.data.jobs.find(j=>j.run&&j.mode==='실시간')?.run
+  const latest = d.data.jobs.find((j) => j.run && j.mode === '실시간')?.run
   return (
     <Sheet
       title="서브넷 설정"
@@ -561,7 +647,12 @@ export function NetworkPanel({ d, close }: { d: Desk; close: () => void }) {
             </p>
           </div>
         )}
-        {d.probe&&<div className="note">개인 미리보기에서는 SN19 공개 거래만 실제로 조회할 수 있습니다. 나머지 업무에는 체험 데이터가 사용됩니다.</div>}
+        {d.probe && (
+          <div className="note">
+            개인 미리보기에서는 SN19 공개 거래만 실제로 조회할 수 있습니다. 나머지 업무에는 체험 데이터가
+            사용됩니다.
+          </div>
+        )}
         <div className="seg">
           <button className={!d.live ? 'selected' : ''} onClick={() => d.setLive(false)}>
             체험 모드
@@ -580,11 +671,23 @@ export function NetworkPanel({ d, close }: { d: Desk; close: () => void }) {
             : '시뮬레이션 자료와 직무별 예시 응답을 사용합니다. 비용이 발생하지 않아요.'}
         </p>
         <div className="connectionSummary">
-          <div><small>서버 설정</small><b>{nets.filter(n=>d.configs[n]).length} / 5</b></div>
-          <div><small>이번 세션 응답</small><b>{nets.filter(n=>d.calls[n]?.status==='응답 수신').length} / 5</b></div>
-          <div><small>최근 실시간 캠페인</small><b>{latest?new Set(latest.team).size+' / 5':'기록 없음'}</b></div>
+          <div>
+            <small>서버 설정</small>
+            <b>{nets.filter((n) => d.configs[n]).length} / 5</b>
+          </div>
+          <div>
+            <small>이번 세션 응답</small>
+            <b>{nets.filter((n) => d.calls[n]?.status === '응답 수신').length} / 5</b>
+          </div>
+          <div>
+            <small>최근 실시간 캠페인</small>
+            <b>{latest ? new Set(latest.team).size + ' / 5' : '기록 없음'}</b>
+          </div>
         </div>
-        <p className="hint">세션 응답은 서비스별 마지막 요청 기준입니다. 캠페인에는 실제 결과물에 쓰인 서비스만 집계합니다. 과거 공개 거래 검증은 집계에서 제외됩니다.</p>
+        <p className="hint">
+          세션 응답은 서비스별 마지막 요청 기준입니다. 캠페인에는 실제 결과물에 쓰인 서비스만 집계합니다.
+          과거 공개 거래 검증은 집계에서 제외됩니다.
+        </p>
         {nets.map((n, i) => (
           <div className="netrow" key={n}>
             <div className="split">
@@ -592,13 +695,26 @@ export function NetworkPanel({ d, close }: { d: Desk; close: () => void }) {
                 SN{n} · {catalog[i][0]}
               </b>
               <span className={'tag ' + (d.configs[n] ? 'mint' : '')}>
-                {d.probe&&n===19?'공개 검증 전용':d.configs[n] ? (n === 19 ? '키 불필요' : '설정됨') : '미설정'}
+                {d.probe && n === 19
+                  ? '공개 검증 전용'
+                  : d.configs[n]
+                    ? n === 19
+                      ? '키 불필요'
+                      : '설정됨'
+                    : '미설정'}
               </span>
             </div>
             <p>{catalog[i][1]}</p>
             <code>{catalog[i][2]}</code>
-            <div className="netMeta"><span>{d.calls[n]?d.calls[n].status+(d.calls[n].status==='요청 중'?'':' · '+d.calls[n].ms+' ms'):'이번 세션 호출 없음'}</span>
-              {latest?.team.includes(n)&&<span>캠페인에 사용</span>}</div>
+            <div className="netMeta">
+              <span>
+                {d.calls[n]
+                  ? d.calls[n].status +
+                    (d.calls[n].status === '요청 중' ? '' : ' · ' + d.calls[n].ms + ' ms')
+                  : '이번 세션 호출 없음'}
+              </span>
+              {latest?.team.includes(n) && <span>캠페인에 사용</span>}
+            </div>
             {n === 19 && <Verification d={d} />}
           </div>
         ))}

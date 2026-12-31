@@ -142,6 +142,21 @@ try {
     await checkWidth(width)
   }
   const roster = page.locator('.pf-roster')
+  const physicalOrder = await page.locator('.pf-desk').evaluateAll((nodes) =>
+    nodes
+      .map((button) => ({
+        x: button.offsetLeft,
+        y: button.offsetTop,
+        name: button.getAttribute('aria-label').replace(/ 좌석$/, ''),
+      }))
+      .sort((a, b) => (Math.abs(a.y - b.y) < 10 ? a.x - b.x : a.y - b.y))
+      .map((item) => item.name),
+  )
+  assert.deepEqual(
+    await roster.locator('button').allInnerTexts(),
+    physicalOrder,
+    'phone roster follows the seats',
+  )
   await roster.getByText('민트', { exact: true }).click()
   assert.equal(await button('민트 좌석').getAttribute('aria-pressed'), 'true')
   await button('루나 좌석').click()

@@ -11,6 +11,7 @@ PASS spatial keyboard navigation, explicit swap, undo
 PASS 16 widths, full room fit, phone seat selection, no network
 
 Production build · read-only preview · browser.mjs
+PASS co-owner filtering, directory search, name validation, skill suggestion and seat preview
 PASS home filter, assignee, cancelled draft and agenda handoff
 PASS pixel office, deep link, chat, task, lighting, zoom and fit
 PASS profile, appearance, reload, chat, delegation, revision and approval
@@ -21,6 +22,6 @@ PASS mobile IME, checklist selection and delegated task scope and recipient
 PASS offline file, responsive widths 320–1440, mobile chat and campaign, zero provider POSTs
 
 Local Chromium interactions
-t 1440 no-preference initial CLS 0.0003 flow 0.0003 press opacity 0.78 search, detail, office toolbar, meeting, 0 POSTs OK
-t 390 no-preference initial CLS 0.0006 flow 0.0006 press opacity 0.78 search, detail, office toolbar, meeting, 0 POSTs OK
+t 1440 no-preference initial CLS 0.0007 flow 0.0007 press opacity 0.78 search, detail, office toolbar, meeting, 0 POSTs OK
+t 390 no-preference initial CLS 0.0007 flow 0.0007 press opacity 0.78 search, detail, office toolbar, meeting, 0 POSTs OK
 t 320 reduce initial CLS 0.0007 flow 0.0007 press opacity 0.78 search, detail, office toolbar, meeting, 0 POSTs OK

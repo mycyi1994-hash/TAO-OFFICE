@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
 import { Settings2, ChevronRight, Network, X } from 'lucide-react'
+import { lastEdited } from './workPreview'
 import { TeamHome } from './teamHome'
 import { Directory, Brief, EmployeeHome, QuickFind, type Navigation } from './workspace'
 import { Staff, Job, colors } from './studio'
@@ -243,6 +244,7 @@ export default function Page() {
                   face: p.portrait ?? p.color,
                   busy: d.working.includes(p.id),
                 }))}
+                draftLength={question.length}
                 draftIds={people
                   .filter((p) => drafts[(d.live ? 'live' : 'demo') + '/office/' + p.id]?.trim())
                   .map((p) => p.id)}
@@ -275,6 +277,7 @@ export default function Page() {
                       <b>
                         {currentJob.title} <ChevronRight aria-hidden />
                       </b>
+                      <time>{lastEdited(currentJob.date)} 수정</time>
                     </button>
                   ) : (
                     <button onClick={() => setup('task', question, '', undefined, owner?.id, draftKey)}>
