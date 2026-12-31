@@ -163,11 +163,17 @@ export function RunPanel({ r, mode }: { r: Run; mode: string }) {
               '합성 사례입니다. 실제 API 호출은 없어요.',
               'This is a synthetic case. No real API calls were made.',
             )
-          : list.map((v) => 'SN' + v).join(' · ') +
-            tr(
-              ' ｜ 실제 비용은 제공사 내역과 대조하세요.',
-              ' | Check actual costs against each provider statement.',
-            )}
+          : mode === '온체인 대조'
+            ? 'SN19' +
+              tr(
+                ' ｜ 키 없는 공개 RPC로 읽은 실제 체인 기록입니다.',
+                ' | Real chain records, read through the public RPC without a key.',
+              )
+            : list.map((v) => 'SN' + v).join(' · ') +
+              tr(
+                ' ｜ 실제 비용은 제공사 내역과 대조하세요.',
+                ' | Check actual costs against each provider statement.',
+              )}
       </p>
       {r.trace?.map((s, i) => <p key={i}>{s}</p>)}
       <p>

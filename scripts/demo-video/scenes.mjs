@@ -79,22 +79,21 @@ export default [
       await sleep(2600)
       await go(dialog.locator('.results .paper').first(), { click: false })
       await sleep(900)
-      // Leave the check here so the next scene opens on the subnet settings at once.
-      await page.keyboard.press('Escape')
-      await dialog.waitFor({ state: 'hidden' })
     },
   ],
   [
-    'sn19',
-    async ({ page, dialog, button, go, sleep }) => {
-      await go(button(/Demo mode/), { hold: 120 })
-      await dialog.waitFor()
-      await go(dialog.locator('details.verify summary'), { hold: 120 })
-      await go(button('Run live RPC check', dialog), { hold: 120 })
-      await dialog.getByText('New response').waitFor({ timeout: 20000 })
-      await go(dialog.locator('details.verify dl'), { click: false })
-      // The live result stays on screen long enough to read.
-      await sleep(3200)
+    'real',
+    async ({ dialog, button, go, sleep }) => {
+      // The only scene that leaves the page: it reads Base through the public SN19 RPC.
+      await go(button('Check real records', dialog), { hold: 200 })
+      await go(button('Load a live payout from Base', dialog), { hold: 200 })
+      await dialog.getByText('Payout evidence confirmed for all').waitFor({ timeout: 20000 })
+      await go(dialog.locator('.metrics'), { click: false })
+      await sleep(2600)
+      await go(button('Add a winner who was not paid', dialog))
+      await dialog.getByText('Hold the all-paid announcement').waitFor()
+      await go(dialog.locator('.reconBars'), { click: false })
+      await sleep(3000)
     },
   ],
   [

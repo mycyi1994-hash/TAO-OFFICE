@@ -1254,7 +1254,7 @@
 .ink .sheet .teamRun .runRow:is([data-state='완료'], [data-state='통과'], [data-state='진행 중']) .runState {
   color: var(--accent);
 }
-.ink .sheet .teamRun .runResult h4 {
+.ink .sheet .teamRun .runResult h3 {
   margin: 4px 0 0;
   font-size: 15px;
 }

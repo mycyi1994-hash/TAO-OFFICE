@@ -288,7 +288,7 @@ export function TeamRun({
         </ol>
         {result && (
           <section className="runResult">
-            <h4>{tr('결과물', 'Result')}</h4>
+            <h3>{tr('결과물', 'Result')}</h3>
             <div className="paper">{result}</div>
           </section>
         )}

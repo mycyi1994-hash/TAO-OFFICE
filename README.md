@@ -20,9 +20,13 @@ Choose **팀 업무** to hand a request to a lead. The lead splits it into two t
 
 [Team request](docs/screens/team-request.png) · [Run in progress](docs/screens/team-run.png) · [Reviewed result](docs/screens/team-result.png)
 
+**Check real transfers without a key.** In Campaign check, **Check real records** (실제 자료 대조) works in every mode, including the standalone demo. The browser reads the public SN19 (Blockmachine) RPC itself. Enter a payer, a roster and up to 12 transaction hashes, or press **Load a live payout from Base** to fetch a batch USDC transfer that just happened and reconcile it address by address. **Add a winner who was not paid** then shows the check holding the all-paid notice on real chain data. Only transaction hashes leave the device. The notice uses fixed wording because no model is involved. Without a key the RPC returns receipts of any age but block headers only for about the last 10,000 blocks, so an older transaction is reconciled without a block time. Question analysis (SN13), official terms (SN22), AI-written copy (SN64) and stored rules (SN75) still need live mode and keys.
+
+[Real payout loaded](docs/screens/chain-confirmed.png) · [Missed winner caught](docs/screens/chain-held.png) · [Start here](docs/screens/english-home.png)
+
 Focus a task and press Space to preview it. Use the arrow keys to read the next item or Esc to close it. Open a team member to read a document beside their queue and prepare a follow-up. In the pixel office, select a desk to filter pending reviews or resume an unsent brief. Drafts last until reload. In chat, you can delegate selected checklist items to a teammate. Approval covers the entire reply. In meetings, save a quote and record an owner and a due date in the minutes. Assigning the task is a separate action.
 
-**Prototype validation.** A real read-only call to Blockmachine matched one public Base USDC log to its receipt. The other four integrations have production request code and local tests using simulated provider responses. They require service accounts and live validation. The example event, Orbit Days, is synthetic. No public launch, hackathon submission, traction or prize is claimed.
+**Prototype validation.** Blockmachine (SN19) is the one subnet that runs for real: the campaign check reconciles real Base USDC transfers through its public RPC, in the server version and in the standalone demo, with no key. The other four integrations have production request code and local tests using simulated provider responses. They require service accounts and live validation. The example event, Orbit Days, is synthetic. No public launch, hackathon submission, traction or prize is claimed.
 
 [Technical evidence and live test plan](docs/EVIDENCE.md) · [Pitch and pilot plan](docs/PITCH.md) · [Submission checklist](docs/RELEASE.md) · [한국어 가이드](docs/KOREAN.md)
 
@@ -38,7 +42,7 @@ Messages returned by the server are translated when they arrive. An office creat
 
 ## Try the product
 
-The [public demo](https://mycyi1994-hash.github.io/TAO-OFFICE/?lang=en) is the standalone build published from `main` by the Pages workflow. It runs in demo mode only, with no backend and no keys. Use [`?lang=ko`](https://mycyi1994-hash.github.io/TAO-OFFICE/?lang=ko) for Korean.
+The [public demo](https://mycyi1994-hash.github.io/TAO-OFFICE/?lang=en) is the standalone build published from `main` by the Pages workflow. It has no backend and no keys. Everything in it is demo data except the on-chain checks, which read public Base data through the SN19 RPC when you start one. Use [`?lang=ko`](https://mycyi1994-hash.github.io/TAO-OFFICE/?lang=ko) for Korean.
 
 1. Open **More** next to Settings in the left sidebar and choose **English tour**, or add `?tour=en` to its URL. The standalone demo also runs in an ordinary browser with JavaScript enabled. No keys are needed for the synthetic tour.
 2. Select **Check transfers**, then compare **Exact match**, **Double payment** and **Repeated receipt**. Look at the differences between 100 USDC total, 90 USDC credited and 8 exact amounts. The total for a repeated receipt drops to 90.
@@ -48,7 +52,7 @@ The [public demo](https://mycyi1994-hash.github.io/TAO-OFFICE/?lang=en) is the s
 
 ## Quick preview
 
-Use Node 24. After `npm ci && npm run build`, run `npm run preview` on a trusted machine. The preview binds port 3000 on all interfaces, uses local browser storage and allows a fixed, rate-limited public Base read. It has no D1 binding, login or paid provider keys. Stop it when finished. To run the UI suite, use another terminal with Chromium installed and run `npm run offline && APP_URL=http://127.0.0.1:3000/ npm run test:browser`. Set `CHROME` to the browser executable if it differs from /usr/bin/chromium. `npm run test:live` drives live mode on the same preview with every provider replaced by a local double. It checks mode switching, a reply cut off at the length limit, recovery after a failed speaker or summary and a live team run with search, failure and rework. `npm run test:team` runs team work in demo mode, including a revision request and a reload halfway. `npm run test:english` opens the app with an English browser, walks the main screens and the campaign check, and fails on any leftover Korean. The narrated video is rebuilt with the scripts in `scripts/demo-video`.
+Use Node 24. After `npm ci && npm run build`, run `npm run preview` on a trusted machine. The preview binds port 3000 on all interfaces, uses local browser storage and allows a fixed, rate-limited public Base read. It has no D1 binding, login or paid provider keys. Stop it when finished. To run the UI suite, use another terminal with Chromium installed and run `npm run offline && APP_URL=http://127.0.0.1:3000/ npm run test:browser`. Set `CHROME` to the browser executable if it differs from /usr/bin/chromium. `npm run test:live` drives live mode on the same preview with every provider replaced by a local double. It checks mode switching, a reply cut off at the length limit, recovery after a failed speaker or summary and a live team run with search, failure and rework. `npm run test:team` runs team work in demo mode, including a revision request and a reload halfway. `npm run test:english` opens the app with an English browser, walks the main screens and the campaign check, and fails on any leftover Korean. `npm run test:chain` runs the real-transfer check in the preview and in the standalone file against a stand-in for the public RPC, and fails if the page contacts any other host. The narrated video is rebuilt with the scripts in `scripts/demo-video`.
 
 ## Local development
 
@@ -71,7 +75,7 @@ npm run offline
 npm run build
 ```
 
-The offline build writes `outputs/TAO_Office_Demo.html`. Open it directly from disk. It blocks network requests from the app using a content security policy and embeds the UI, drawing code and fixed data. Do not use real campaign data in a demo. A browser may restrict clipboard or storage on local files.
+The offline build writes `outputs/TAO_Office_Demo.html`. Open it directly from disk. Its content security policy allows one outside host, the public SN19 RPC, which is contacted only when you start an on-chain check. The UI, drawing code and fixed data are embedded. Do not use real campaign data in a demo. A browser may restrict clipboard or storage on local files.
 
 `npm start` launches the built worker through local Wrangler. It does not reproduce hosted sign-in. Use `npm run dev` to try the loopback identity. The hosting manifest in the portable release declares a local DB binding and omits the original project identifier. Production authentication requires the trusted Sites proxy, or a replacement authentication integration. Never expose the worker directly to untrusted identity headers.
 

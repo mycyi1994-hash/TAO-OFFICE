@@ -97,7 +97,9 @@ export function SeatReviews({
                         ? tr('실시간', 'Live')
                         : job.mode === '합성 시연'
                           ? tr('합성', 'Synthetic')
-                          : tr('체험', 'Demo')}
+                          : job.mode === '온체인 대조'
+                            ? tr('온체인', 'On-chain')
+                            : tr('체험', 'Demo')}
                   </span>
                   <small>{summary}</small>
                 </span>

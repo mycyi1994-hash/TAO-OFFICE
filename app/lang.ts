@@ -82,6 +82,7 @@ const terms: [RegExp, string][] = [
   [/체험 · 예시 보고서/g, 'Demo · sample report'],
   [/예시 업무/g, 'Sample task'],
   [/합성 시연/g, 'Synthetic demo'],
+  [/온체인 대조/g, 'On-chain check'],
   [/실시간/g, 'Live'],
   [/체험/g, 'Demo'],
   [/추가 지시/g, 'Follow-up'],

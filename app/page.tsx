@@ -37,6 +37,7 @@ type Panel =
   | 'settings'
   | 'network'
   | 'campaign'
+  | 'chain'
   | 'activity'
   | 'tour'
   | 'search'
@@ -511,6 +512,7 @@ export default function Page() {
         />
       )}
       {view === 'campaign' && <Campaign d={d} close={close} show={report} />}
+      {view === 'chain' && <Campaign d={d} close={close} show={report} open="real" />}
       {view === 'settings' && (
         <Sheet
           title={tr('오피스 설정', 'Office settings')}

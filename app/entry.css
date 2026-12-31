@@ -1115,6 +1115,9 @@
   width: 16px;
   height: 16px;
 }
+.ink .entryDesk .requestModes .teamMode small {
+  display: none;
+}
 @media (max-width: 600px) {
   .ink .entryDesk .requestModes .teamMode {
     min-width: 29px;
@@ -1122,5 +1125,90 @@
   }
   .ink .entryDesk .requestModes .teamMode span {
     display: none;
+  }
+  .ink .entryDesk .requestModes .teamMode small {
+    display: inline;
+    font: inherit;
+  }
+}
+.ink .entryDesk .starters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+}
+.ink .entryDesk .starters button {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-height: 64px;
+  padding: 12px 14px;
+  border: 1px solid #343a3e;
+  border-radius: 12px;
+  background: #1b1f22;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  justify-content: flex-start;
+  width: 100%;
+  cursor: pointer;
+  transition:
+    border-color 0.14s,
+    background 0.14s;
+}
+.ink .entryDesk .starters button:hover:not(:disabled) {
+  border-color: #5c686e;
+  background: #21262a;
+}
+.ink .entryDesk .starters button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ink .entryDesk .starters svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: #60deca;
+}
+.ink .entryDesk .starters span {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.ink .entryDesk .starters strong {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ink .entryDesk .starters small {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #a0a9ac;
+}
+@media (max-width: 760px) {
+  .ink .entryDesk .starters {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .ink .entryDesk .starters button {
+    min-height: 56px;
+  }
+}
+/* Finger-sized targets on phones. The visible shapes stay the same. */
+@media (max-width: 760px) {
+  .ink .entryDesk .indexBar button,
+  .ink .entryDesk .indexBar .rightTools button {
+    min-height: 40px;
+  }
+  .ink .entryDesk .indexBar .rightTools button {
+    min-width: 40px;
+    justify-content: center;
+  }
+  .ink .entryDesk .workOverview .workQueue .jobLine .jobPeek {
+    min-width: 40px;
+  }
+  .ink .oh-area .oh-top .oh-actions .oh-mode {
+    min-height: 40px;
   }
 }

@@ -144,7 +144,7 @@ export function overlap(jobs: Job[], logs: Transfer[]) {
   return jobs
     .filter(
       (j) =>
-        j.mode === '실시간' &&
+        (j.mode === '실시간' || j.mode === '온체인 대조') &&
         j.stage === '승인 완료' &&
         j.run?.terminal &&
         j.run?.logIds.some((key) => keys.has(key)),

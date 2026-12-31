@@ -63,7 +63,7 @@ const built = await build({
 })
 const js = built.outputFiles[0].text.replace(/<\/script/gi, '<\\/script')
 const html =
-  '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data:; font-src data:; connect-src \'none\'; base-uri \'none\'; form-action \'none\'"><link rel="icon" href="' +
+  '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data:; font-src data:; connect-src https://rpc-base.blockmachine.io; base-uri \'none\'; form-action \'none\'"><link rel="icon" href="' +
   logo +
   '"><title>TAO Office · Offline Studio</title><style>' +
   style +
