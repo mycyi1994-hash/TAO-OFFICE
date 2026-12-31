@@ -31,17 +31,29 @@ await page.route('**/api/**', async (route) => {
     return reply({ version: ++version })
   }
   if (path === '/api/ai') {
-    const n = calls.push({ who: body.staff.name, context: body.context })
+    const n = calls.push({ who: body.staff.name, context: body.context, query: body.query })
     const step = plan.shift() || {}
     if (step.fail) return reply({ error: '제공사 응답 429 · 요청 한도를 확인하세요.' }, 502)
     return reply({
-      text: body.staff.name + ' 실시간 답변 ' + n,
+      text: step.text ?? body.staff.name + ' 실시간 답변 ' + n,
       model: 'double',
       tokens: 120,
       requestId: 'req-' + n,
       time: 30,
       at: new Date().toISOString(),
       truncated: !!step.truncated,
+    })
+  }
+  if (path === '/api/tools') {
+    calls.push({ who: 'SN' + body.net, query: body.query })
+    return reply({
+      result: [
+        { title: '공식 공고', url: 'https://example.org/terms', excerpt: '1인당 10 USDC를 지급합니다.' },
+      ],
+      info: {},
+      net: body.net,
+      time: 20,
+      at: new Date().toISOString(),
     })
   }
   return reply({ error: '검사에서 허용하지 않은 요청입니다.' }, 500)
@@ -56,7 +68,10 @@ const until = async (check, label) => {
   assert.fail('Timed out: ' + label)
 }
 const mode = async (name) => {
-  await page.getByRole('button', { name: /^(체험|실시간) 모드/ }).first().click()
+  await page
+    .getByRole('button', { name: /^(체험|실시간) 모드/ })
+    .first()
+    .click()
   await press(name)
   await press('확인')
 }
@@ -111,7 +126,10 @@ try {
   assert.equal(await approval('지금까지 내용으로 정리').count(), 0)
   await dialog.getByLabel('결정 사항과 다음 할 일').fill('금요일까지 초안을 공유합니다.')
   await press('결과 다시 정리')
-  await until(() => saved?.jobs?.[0]?.stage === '검토 대기' && /회의/.test(saved.jobs[0].title), 'minutes')
+  await until(
+    () => saved?.jobs?.[0]?.stage === '검토 대기' && /회의/.test(saved.jobs[0].title),
+    'minutes',
+  )
   assert.equal(calls.length, 8)
   assert.match(saved.jobs[0].body, /금요일까지 초안을 공유합니다/)
   assert.equal((saved.jobs[0].body.match(/실시간 답변/g) || []).length >= 5, true)
@@ -129,6 +147,55 @@ try {
   assert.equal(await dialog.locator('.recoverRow').count(), 0)
   await press('기록 후 닫기')
   console.log('PASS partial statements can go to review after a failure')
+
+  calls.length = 0
+  plan.push(
+    {
+      text: '{"steps":[{"owner":"레오","task":"공식 지급 조건 조사","tool":"web","query":"Orbit Days 지급 조건"},{"owner":"루나","task":"종료 공지 초안 작성","tool":"none"}]}',
+    },
+    { text: '조건은 1인당 10 USDC입니다 [1]' },
+    { fail: true },
+    { text: '공지 초안 1차' },
+    { text: '{"verdict":"rework","target":"레오","note":"지급 기한이 빠졌습니다."}' },
+    { text: '조건과 지급 기한을 정리했습니다 [1]' },
+    { text: '공지 초안 2차' },
+    { text: '{"verdict":"pass","note":"요청 항목을 모두 다뤘습니다."}' },
+  )
+  await page.getByRole('button', { name: '팀 업무', exact: true }).click()
+  await page.getByLabel('요청 내용').fill('Orbit Days 종료 공지를 준비해 줘')
+  await page.getByLabel('요청할 팀원').selectOption({ index: 0 })
+  await page.getByRole('button', { name: '진행 확인' }).click()
+  assert.equal(await dialog.getAttribute('aria-label'), '팀에 맡기기')
+  assert.equal(calls.length, 0, 'a live team run waits for an explicit start')
+  await press('진행 시작')
+  await dialog.locator('.runError').waitFor()
+  assert.deepEqual(
+    calls.map((c) => c.who),
+    ['루나', 'SN22', '레오', '루나'],
+  )
+  assert.equal(calls[1].query, 'Orbit Days 지급 조건')
+  assert.match(calls[2].context, /조회한 공개 자료\n\[1\] 공식 공고 1인당 10 USDC/)
+  assert.equal(await dialog.locator('.runRow[data-state="완료"]').count(), 2)
+  assert.equal(saved.jobs[0].stage, '진행 중')
+  await press('이어서 진행')
+  await approval('검토하고 결재하기').waitFor()
+  assert.deepEqual(
+    calls.map((c) => c.who),
+    ['루나', 'SN22', '레오', '루나', '루나', '루나', 'SN22', '레오', '루나', '루나'],
+  )
+  assert.match(calls[7].query, /검수 의견은 「지급 기한이 빠졌습니다\.」/)
+  assert.match(await dialog.locator('.runList').innerText(), /검수 의견 · 지급 기한이 빠졌습니다/)
+  assert.match(await dialog.locator('.runResult').innerText(), /공지 초안 2차/)
+  const run = saved.jobs[0]
+  assert.equal(run.stage, '검토 대기')
+  assert.equal(run.mode, '실시간')
+  assert.match(run.body, /^공지 초안 2차/)
+  assert.match(run.body, /1\. 레오 · 공식 지급 조건 조사 · 다시 작성/)
+  assert.match(run.proof.join('\n'), /\[1\] 공식 공고 https:\/\/example\.org\/terms/)
+  await press('검토하고 결재하기')
+  assert.equal(await dialog.getAttribute('aria-label'), 'Orbit Days 종료 공지를 준비해 줘')
+  await press('닫기')
+  console.log('PASS live team run plans, searches, resumes after a failure and reworks once')
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

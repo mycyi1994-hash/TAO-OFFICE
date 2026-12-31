@@ -19,6 +19,7 @@ import {
 import { isExample, ownsJob } from './examples'
 import { type Job, type Staff } from './studio'
 import { type Navigation } from './workspace'
+import { progress } from './flow'
 
 export function peopleFor(job: Job, people: Staff[]) {
   const crew = Array.from(new Set([job.ownerId, ...(job.participants ?? [])]))
@@ -80,6 +81,12 @@ function reviewSummary(job: Job) {
   )
 }
 
+// Team work shows how far it has come. A run that is not executing says so instead of looking busy.
+function runLabel(job: Job, running: boolean) {
+  const { done, total } = progress(job.flow!)
+  return (running ? '진행 중' : '멈춤') + (total ? ' ' + done + '/' + total : '')
+}
+
 // The preview is read-only. Approval and revision always open the full review dialog.
 export function DocumentText({ job }: { job: Job }) {
   const paragraphs = job.body
@@ -130,8 +137,8 @@ export function JobFilter({
   )
 }
 
-type Props = { jobs: Job[]; people: Staff[]; nav: Navigation; start: () => void }
-export function WorkOverview({ jobs, people, nav, start }: Props) {
+type Props = { jobs: Job[]; people: Staff[]; nav: Navigation; start: () => void; running?: string[] }
+export function WorkOverview({ jobs, people, nav, start, running = [] }: Props) {
   const [opened, peek] = useState('')
   const [status, filter] = useState('')
   const inbox = jobs.filter((j) => j.stage === '검토 대기')
@@ -191,7 +198,7 @@ export function WorkOverview({ jobs, people, nav, start }: Props) {
           </span>
           <span className="lineStatus" data-stage={j.stage}>
             {j.stage === '승인 완료' ? <CircleCheck /> : <CircleDashed />}
-            {j.stage}
+            {j.flow && j.stage === '진행 중' ? runLabel(j, running.includes(j.id)) : j.stage}
           </span>
           <time title={'수정 시각 ' + j.date}>
             {lastEdited(j.date).replace(

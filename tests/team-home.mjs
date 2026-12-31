@@ -369,6 +369,17 @@ try {
     'PASS pending reply follows teammate across switches, duplicate sends blocked and lock released',
   )
 
+  // The standalone file has no server, so team work must finish inside the page.
+  await btn('업무 공간').click()
+  await btn('팀 업무').click()
+  await input.fill('경쟁 서비스 세 곳을 조사해 줘')
+  await btn('팀에 맡기기').click()
+  await dialog.getByRole('button', { name: '검토하고 결재하기' }).waitFor({ timeout: 15000 })
+  assert.equal(await dialog.locator('.runRow[data-state="통과"]').count(), 1)
+  assert.match(await dialog.locator('.runResult').innerText(), /단계별 요약/)
+  await dialog.getByLabel('닫기', { exact: true }).click()
+  console.log('PASS team work runs to review in the standalone file')
+
   assert.deepEqual(errors, [])
   console.log('PASS mobile navigation, no uncaught exceptions or network requests')
 } catch (e) {

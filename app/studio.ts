@@ -1,3 +1,4 @@
+import type { Flow } from './flow'
 export const colors = [
   '#af8aff',
   '#ff9670',
@@ -109,6 +110,7 @@ export type Job = {
   run?: Run
   participants?: string[]
   parent?: string
+  flow?: Flow
 }
 export type Workspace = {
   title: string

@@ -16,6 +16,10 @@ Type a request in **업무 공간** and choose the recipient in the composer. **
 
 [Full conversation](docs/screens/conversation.png) · [Assign work](docs/screens/assign.png) · [Review the result](docs/screens/task-result.png)
 
+Choose **팀 업무** to hand a request to a lead. The lead splits it into two to four steps, each owner works in turn with the earlier results, and the lead reviews the outcome before it reaches 결재함. In demo mode the plan and the review follow fixed role rules and no outside source is read. In live mode the lead plans and reviews through SN64, an owner who holds SN22 or SN13 receives search results first, and the lead can send one step back once. The run continues after its panel closes, saves after every step and resumes after a failure or a reload. It runs in the browser, so it stops when the tab closes.
+
+[Team request](docs/screens/team-request.png) · [Run in progress](docs/screens/team-run.png) · [Reviewed result](docs/screens/team-result.png)
+
 Focus a task and press Space to preview it. Use the arrow keys to read the next item or Esc to close it. Open a team member to read a document beside their queue and prepare a follow-up. In the pixel office, select a desk to filter pending reviews or resume an unsent brief. Drafts last until reload. In chat, you can delegate selected checklist items to a teammate. Approval covers the entire reply. In meetings, save a quote and record an owner and a due date in the minutes. Assigning the task is a separate action.
 
 **Prototype validation.** A real read-only call to Blockmachine matched one public Base USDC log to its receipt. The other four integrations have production request code and local tests using simulated provider responses. They require service accounts and live validation. The example event, Orbit Days, is synthetic. No public launch, hackathon submission, traction or prize is claimed.
@@ -32,7 +36,7 @@ Focus a task and press Space to preview it. Use the arrow keys to read the next 
 
 ## Quick preview
 
-Use Node 24. After `npm ci && npm run build`, run `npm run preview` on a trusted machine. The preview binds port 3000 on all interfaces, uses local browser storage and allows a fixed, rate-limited public Base read. It has no D1 binding, login or paid provider keys. Stop it when finished. To run the UI suite, use another terminal with Chromium installed and run `npm run offline && APP_URL=http://127.0.0.1:3000/ npm run test:browser`. Set `CHROME` to the browser executable if it differs from /usr/bin/chromium. `npm run test:live` drives live mode on the same preview with every provider replaced by a local double. It checks mode switching, a reply cut off at the length limit and recovery after a failed speaker or summary.
+Use Node 24. After `npm ci && npm run build`, run `npm run preview` on a trusted machine. The preview binds port 3000 on all interfaces, uses local browser storage and allows a fixed, rate-limited public Base read. It has no D1 binding, login or paid provider keys. Stop it when finished. To run the UI suite, use another terminal with Chromium installed and run `npm run offline && APP_URL=http://127.0.0.1:3000/ npm run test:browser`. Set `CHROME` to the browser executable if it differs from /usr/bin/chromium. `npm run test:live` drives live mode on the same preview with every provider replaced by a local double. It checks mode switching, a reply cut off at the length limit, recovery after a failed speaker or summary and a live team run with search, failure and rework. `npm run test:team` runs team work in demo mode, including a revision request and a reload halfway.
 
 ## Local development
 
@@ -79,6 +83,7 @@ Choose **서브넷 연결 → 실시간 모드**. Configuration badges show avai
 | --- | --- |
 | `app/floor/`, `app/room.tsx` | Pixel desks, seated portraits, three Seoul views, seating, motion and meeting controls |
 | `app/people.tsx`, `teamForms.tsx` | Hiring, direct messages, meetings and delegated work |
+| `app/flow.ts`, `flowRunner.ts`, `teamRun.tsx` | Team run: plan, steps, review, one rework round, resume. `flow.ts` has no browser or provider access |
 | `app/campaign.tsx`, `audit.ts`, `studio.ts` | Research, integer accounting, approval conditions and evidence index |
 | `app/records.tsx`, `reviewData.tsx`, `admin.tsx` | Human review, exports, archive handoff and backup |
 | `app/api`, `lib/access.ts` | Worker routes, scoped state, conflict handling and daily limits |

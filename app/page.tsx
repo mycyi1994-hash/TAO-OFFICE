@@ -17,6 +17,8 @@ import { Review, Jobs, Rules, NetworkPanel } from './records'
 import { Walkthrough } from './walkthrough'
 import { ActivityPanel, Backup } from './admin'
 import { Campaign } from './campaign'
+import { useFlows } from './flowRunner'
+import { TeamRun } from './teamRun'
 type Panel =
   | ''
   | 'members'
@@ -26,6 +28,7 @@ type Panel =
   | 'chat'
   | 'meeting'
   | 'task'
+  | 'team'
   | 'report'
   | 'jobs'
   | 'approval'
@@ -63,6 +66,8 @@ export default function Page() {
   const [dest, choose] = useState('')
   const [assignee, assignTo] = useState<string>()
   const [originKey, setOriginKey] = useState('')
+  const flows = useFlows(d)
+  const [teamDraft, planTeam] = useState<{ request: string; lead: Staff; parent?: Job }>()
   const employee = people.find((x) => x.id === id),
     director = people.find((x) => x.id === dest)
   const disable = d.sync === '불러오는 중' || d.sync === '연결 오류'
@@ -93,7 +98,11 @@ export default function Page() {
   }
   function report(j: Job) {
     select(j.id)
-    go('report')
+    // Unfinished team work opens its progress, where it can be continued.
+    if (j.flow && j.stage === '진행 중') {
+      planTeam(undefined)
+      go('team')
+    } else go('report')
   }
   function setup(
     v: 'task' | 'meeting',
@@ -232,7 +241,22 @@ export default function Page() {
         : '/home')
   const question = drafts[draftKey] ?? ''
   const write = (text: string) => setDrafts((old) => ({ ...old, [draftKey]: text }))
-  function request(text: string, person: Staff, mode: 'chat' | 'task' | 'meeting') {
+  function startTeam(text: string, lead: Staff, parent?: Job) {
+    const job = flows.create(text, lead, parent)
+    setDrafts((old) => (old[draftKey]?.trim() === text ? { ...old, [draftKey]: '' } : old))
+    planTeam(undefined)
+    select(job.id)
+    void flows.run(job)
+  }
+  // Demo work starts at once. Live work waits for a start, because it spends provider calls.
+  function team(text: string, lead: Staff, parent?: Job) {
+    if (d.live) {
+      planTeam({ request: text, lead, parent })
+      select('')
+    } else startTeam(text, lead, parent)
+    go('team')
+  }
+  function request(text: string, person: Staff, mode: 'chat' | 'task' | 'meeting' | 'team') {
     if (disable || view || !people.some((p) => p.id === person.id)) return
     const prompt = text.trim()
     if (!prompt && mode !== 'meeting') return
@@ -243,6 +267,8 @@ export default function Page() {
       }
       select(person.id)
       go('chat', prompt)
+    } else if (mode === 'team') {
+      team(prompt, person)
     } else {
       setup(mode, prompt, { owner: person.id, key: draftKey, startDemo: mode === 'task' })
     }
@@ -315,6 +341,7 @@ export default function Page() {
         active={inOffice ? focus : inProfile ? profile : undefined}
         office={inOffice}
         seat={choose}
+        running={flows.active}
       >
         {inOffice ? (
           <div className="pageScroll" key="office">
@@ -433,7 +460,29 @@ export default function Page() {
         />
       )}
       {view === 'report' && (
-        <Review d={d} id={id} close={close} reassign={(q, job) => setup('task', q, { job })} />
+        <Review
+          d={d}
+          id={id}
+          close={close}
+          reassign={(q, job) => {
+            const lead = people.find((p) => p.id === job.flow?.leadId)
+            if (lead) team(q, lead, job)
+            else setup('task', q, { job })
+          }}
+        />
+      )}
+      {view === 'team' && (
+        <TeamRun
+          d={d}
+          flows={flows}
+          job={jobs.find((j) => j.id === id)}
+          draft={teamDraft}
+          close={close}
+          review={report}
+          begin={() => {
+            if (teamDraft) startTeam(teamDraft.request, teamDraft.lead, teamDraft.parent)
+          }}
+        />
       )}
       {view === 'rules' && <Rules d={d} close={close} />}
       {view === 'network' && <NetworkPanel d={d} close={close} />}

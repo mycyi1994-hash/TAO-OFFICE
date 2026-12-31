@@ -1,0 +1,284 @@
+'use client'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Workflow, Check, CircleDashed, RotateCcw, ClipboardCheck, TriangleAlert } from 'lucide-react'
+import { Sheet, Notice, Busy, type Desk } from './common'
+import { Portrait } from './room'
+import type { Job, Staff } from './studio'
+import { isLiveJob } from './examples'
+import { cut, progress, type FlowStep } from './flow'
+import type { Flows } from './flowRunner'
+
+type Mark = '대기' | '진행 중' | '완료' | '다시 작성 대기' | '통과' | '의견 남김' | '재작업 요청'
+function Row({
+  who,
+  title,
+  state,
+  meta,
+  children,
+}: {
+  who?: Staff
+  title: string
+  state: Mark
+  meta?: string
+  children?: ReactNode
+}) {
+  const settled = ['완료', '통과'].includes(state)
+  return (
+    <li className="runRow" data-state={state}>
+      <span className="runMark" aria-hidden>
+        {state === '진행 중' ? (
+          <i />
+        ) : settled ? (
+          <Check />
+        ) : state === '대기' ? (
+          <CircleDashed />
+        ) : (
+          <RotateCcw />
+        )}
+      </span>
+      {who && <Portrait p={who} size={32} />}
+      <div className="runText">
+        <div className="runTitle">
+          <b>{who?.name ?? '팀원'}</b>
+          <span>{title}</span>
+        </div>
+        {meta && <small>{meta}</small>}
+        {children}
+      </div>
+      <span className="runState">{state}</span>
+    </li>
+  )
+}
+const firstLine = (text: string) =>
+  text
+    .split('\n')
+    .map((v) => v.trim())
+    .find((v) => v.length > 8 && !v.startsWith('「')) || text.trim().split('\n')[0]
+
+export function TeamRun({
+  d,
+  flows,
+  job,
+  draft,
+  close,
+  review,
+  begin,
+}: {
+  d: Desk
+  flows: Flows
+  job?: Job
+  // A live run costs provider calls, so it waits here for an explicit start.
+  draft?: { request: string; lead: Staff }
+  close: () => void
+  review: (j: Job) => void
+  begin: () => void
+}) {
+  const people = d.data.people
+  const [halting, halt] = useState(false)
+  const gone = !job?.flow && !draft
+  // The job can be removed elsewhere while this panel is open.
+  useEffect(() => {
+    if (gone) close()
+  })
+  const symbol = (
+    <span className="symbol">
+      <Workflow />
+    </span>
+  )
+  if (!job?.flow) {
+    if (!draft) return null
+    const blocked = !draft.lead.tools.includes(64) || !d.configs[64]
+    return (
+      <Sheet
+        wide
+        title="팀에 맡기기"
+        subtitle={draft.lead.name + ' 총괄 · 실시간 모드'}
+        icon={symbol}
+        onClose={close}
+      >
+        <div className="sheetBody teamRun">
+          <div className="paper">{draft.request}</div>
+          <ol className="runSteps">
+            <li>{draft.lead.name} 담당자가 업무를 2~4단계로 나누고 담당자를 정합니다.</li>
+            <li>담당자가 차례로 처리합니다. 도구 권한이 있으면 공개 자료를 먼저 조회합니다.</li>
+            <li>{draft.lead.name} 담당자가 검수하고 필요하면 한 번 다시 맡긴 뒤 결재함에 올립니다.</li>
+          </ol>
+          <p className="hint">
+            SN64를 5~9회 호출합니다. 직원별 일일 한도에 포함되고 비용이 발생할 수 있어요. 외부 게시와
+            송금은 하지 않습니다.
+          </p>
+          {blocked && (
+            <Notice message="총괄 담당자의 SN64 사용 권한과 서버의 Chutes 설정이 필요합니다." />
+          )}
+        </div>
+        <div className="foot">
+          <button className="soft" onClick={close}>
+            취소
+          </button>
+          <button className="primary" disabled={blocked} onClick={begin}>
+            진행 시작
+          </button>
+        </div>
+      </Sheet>
+    )
+  }
+  const flow = job.flow
+  const live = isLiveJob(job)
+  const running = flows.active.includes(job.id)
+  const finished = flow.phase === 'done'
+  const { done, total } = progress(flow)
+  const lead = people.find((p) => p.id === flow.leadId)
+  const current = flow.phase === 'work' ? flow.steps.find((s) => s.status !== '완료') : undefined
+  const worker = people.find((p) => p.id === current?.ownerId)
+  const mark = (s: FlowStep): Mark =>
+    s.status === '완료'
+      ? '완료'
+      : s === current && running
+        ? '진행 중'
+        : s.status === '재작업'
+          ? '다시 작성 대기'
+          : '대기'
+  const tool = (s: FlowStep) =>
+    !s.tool
+      ? undefined
+      : !live
+        ? 'SN' + s.tool + ' · 체험 모드에서는 조회하지 않아요'
+        : !d.configs[s.tool]
+          ? 'SN' + s.tool + ' 미설정 · 조회 없이 진행'
+          : 'SN' + s.tool + (s.tool === 22 ? ' 웹 검색' : ' X 수집') + (s.query ? ' · ' + s.query : '')
+  const result = finished ? flow.steps.at(-1)?.output : undefined
+  const status = running
+    ? flow.phase === 'plan'
+      ? (lead?.name ?? '총괄') + ' 계획 중'
+      : flow.phase === 'review'
+        ? (lead?.name ?? '총괄') + ' 검수 중'
+        : (worker?.name ?? '담당자') + ' 작업 중 · ' + Math.min(done + 1, total) + ' / ' + total
+    : finished
+      ? '검수 완료 · 결재 대기'
+      : flow.error
+        ? '멈춤 · ' + done + ' / ' + total + '단계 완료'
+        : total
+          ? '대기 중 · ' + done + ' / ' + total + '단계 완료'
+          : '시작 전'
+  return (
+    <Sheet
+      wide
+      title="팀 업무 진행"
+      subtitle={job.title}
+      icon={symbol}
+      actions={<span className="sessionMode">{live ? '실시간 SN64' : '체험 모드'}</span>}
+      onClose={close}
+    >
+      <div className="sheetBody teamRun">
+        <details className="runRequest">
+          <summary>요청 원문</summary>
+          <div className="paper">{flow.request}</div>
+        </details>
+        <ol className="runList" aria-label="진행 단계">
+          <Row
+            who={lead}
+            title="업무 나누기"
+            state={flow.phase === 'plan' ? (running ? '진행 중' : '대기') : '완료'}
+            meta={flow.phase === 'plan' ? undefined : total + '단계 · ' + (flow.planBy ?? '')}
+          />
+          {flow.steps.map((s) => (
+            <Row
+              key={s.id}
+              who={people.find((p) => p.id === s.ownerId)}
+              title={s.task}
+              state={mark(s)}
+              meta={[tool(s), cut(s) ? '길이 한도로 잘림' : ''].filter(Boolean).join(' · ') || undefined}
+            >
+              {s.note && <p className="runNote">검수 의견 · {s.note}</p>}
+              {s.output && (
+                <details className="runOut">
+                  <summary>{firstLine(s.output)}</summary>
+                  <div className="paper">{s.output}</div>
+                  {!!s.proof?.length && (
+                    <div className="evidence">
+                      {s.proof.map((v, i) => (
+                        <div key={i}>{v}</div>
+                      ))}
+                    </div>
+                  )}
+                </details>
+              )}
+            </Row>
+          ))}
+          <Row
+            who={lead}
+            title="검수"
+            state={
+              flow.phase === 'review'
+                ? running
+                  ? '진행 중'
+                  : '대기'
+                : !flow.review
+                  ? '대기'
+                  : !finished
+                    ? '재작업 요청'
+                    : flow.review.verdict === '통과'
+                      ? '통과'
+                      : '의견 남김'
+            }
+            meta={flow.phase === 'review' ? undefined : flow.review?.note}
+          />
+        </ol>
+        {result && (
+          <section className="runResult">
+            <h4>결과물</h4>
+            <div className="paper">{result}</div>
+          </section>
+        )}
+        {flow.error && !running && (
+          <div className="runError" role="alert">
+            <TriangleAlert />
+            <span>{flow.error}</span>
+          </div>
+        )}
+        {!finished && !running && d.live !== live && (
+          <p className="hint">
+            {live ? '실시간' : '체험'} 모드에서 맡긴 업무입니다. 같은 모드로 바꾸면 이어서 진행할 수
+            있어요.
+          </p>
+        )}
+      </div>
+      <div className="foot">
+        <span className="grow muted runStatus" role="status">
+          {running ? <Busy text={status} /> : status}
+        </span>
+        <button className="soft" onClick={close}>
+          {running ? '닫고 계속 진행' : '닫기'}
+        </button>
+        {running ? (
+          <button
+            className="soft"
+            disabled={halting}
+            onClick={() => {
+              halt(true)
+              flows.stop(job.id)
+            }}
+          >
+            {halting ? '이번 단계 후 멈춤' : '중지'}
+          </button>
+        ) : finished ? (
+          <button className="primary" onClick={() => review(job)}>
+            <ClipboardCheck />
+            검토하고 결재하기
+          </button>
+        ) : (
+          <button
+            className="primary"
+            disabled={d.live !== live}
+            onClick={() => {
+              halt(false)
+              void flows.run(job)
+            }}
+          >
+            {total || flow.error ? '이어서 진행' : '진행 시작'}
+          </button>
+        )}
+      </div>
+    </Sheet>
+  )
+}

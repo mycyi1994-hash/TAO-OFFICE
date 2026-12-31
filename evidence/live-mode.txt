@@ -5,3 +5,4 @@ PASS live task marks an answer that stopped at the length limit
 PASS a failed speaker resumes without repeating finished statements
 PASS a failed summary retries with the latest notes and reaches review
 PASS partial statements can go to review after a failure
+PASS live team run plans, searches, resumes after a failure and reworks once

@@ -1,9 +1,9 @@
 'use client'
 import { useRef, useState } from 'react'
-import { ArrowUp, ChevronDown, UsersRound } from 'lucide-react'
+import { ArrowUp, ChevronDown, UsersRound, Workflow } from 'lucide-react'
 import { DotFace } from './dotFaces'
 
-export type RequestMode = 'chat' | 'task' | 'meeting'
+export type RequestMode = 'chat' | 'task' | 'meeting' | 'team'
 type Colleague = { id: string; name: string; role: string; face: number }
 type Props = {
   people: Colleague[]
@@ -30,13 +30,27 @@ export function RequestBox({
   group,
   confirmTask,
 }: Props) {
-  const [mode, choose] = useState<'chat' | 'task'>('chat')
+  const [mode, choose] = useState<'chat' | 'task' | 'team'>('chat')
   const employee = people.find((p) => p.id === who) ?? people[0]
   const input = useRef<HTMLTextAreaElement>(null)
   const max = 1400
   const disabledSubmit = disabled || !draft.trim()
-  const action = mode === 'task' ? (confirmTask ? '배정 확인' : '업무 시작') : '보내기'
-  const hint = mode === 'task' ? '담당자에게 맡길 일과 원하는 결과를 적어 주세요' : '메시지를 입력하세요'
+  const action =
+    mode === 'task'
+      ? confirmTask
+        ? '배정 확인'
+        : '업무 시작'
+      : mode === 'team'
+        ? confirmTask
+          ? '진행 확인'
+          : '팀에 맡기기'
+        : '보내기'
+  const hint =
+    mode === 'task'
+      ? '담당자에게 맡길 일과 원하는 결과를 적어 주세요'
+      : mode === 'team'
+        ? '팀이 나눠서 처리할 일과 원하는 결과를 적어 주세요'
+        : '메시지를 입력하세요'
   const submit = () => {
     if (disabledSubmit || !employee) return
     send(draft.trim(), employee.id, mode)
@@ -114,6 +128,19 @@ export function RequestBox({
                 }}
               >
                 업무 지시
+              </button>
+              <button
+                className="teamMode"
+                aria-pressed={mode === 'team'}
+                aria-label="팀 업무"
+                title="총괄이 일을 나누고 팀이 차례로 처리한 뒤 결재함에 올립니다"
+                onClick={() => {
+                  choose('team')
+                  input.current?.focus()
+                }}
+              >
+                <Workflow />
+                <span>팀 업무</span>
               </button>
               {mode === 'task' && group && (
                 <button

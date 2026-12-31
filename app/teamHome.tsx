@@ -29,6 +29,7 @@ type Props = {
   active?: Staff
   office: boolean
   seat: (id: string) => void
+  running: string[]
 }
 export function TeamHome({
   d,
@@ -49,6 +50,7 @@ export function TeamHome({
   conversation,
   chatting,
   children,
+  running,
 }: Props) {
   const { title, people } = d.data
 
@@ -151,7 +153,14 @@ export function TeamHome({
                     if (p) request(text, p, mode)
                   }}
                 />
-                <WorkOverview key={'work-' + d.live} jobs={work} people={people} nav={nav} start={start} />
+                <WorkOverview
+                  key={'work-' + d.live}
+                  jobs={work}
+                  people={people}
+                  nav={nav}
+                  start={start}
+                  running={running}
+                />
               </div>
             </div>
           ) : (
