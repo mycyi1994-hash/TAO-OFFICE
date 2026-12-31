@@ -2,6 +2,7 @@
 > tao-office@0.1.0 test:browser
 > node tests/browser.mjs
 
+PASS home filter, assignee, cancelled draft and agenda handoff
 PASS pixel office, deep link, chat, task, lighting, zoom and fit
 PASS profile, appearance, reload, chat, delegation, revision and approval
 PASS meeting, speaker selection, minutes and search

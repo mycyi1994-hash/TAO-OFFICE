@@ -2,29 +2,27 @@
 import { useState, useEffect } from 'react'
 import {
   Plus,
-  CalendarDays,
+  ChevronDown,
+  UsersRound,
+  ArrowUp,
+  ArrowUpRight,
   Video,
   LayoutTemplate,
-  Box,
   MessageSquareText,
-  ArrowUpRight,
-  Ellipsis,
   ChevronRight,
   FileText,
   MessagesSquare,
   ScanLine,
   ChartNoAxesCombined,
-  ListChecks,
   Search,
   CircleCheck,
   Settings2,
   Inbox,
-  X,
-  BookOpen,
   ArrowLeft,
   Network,
   ArrowRight,
 } from 'lucide-react'
+import { Skyline } from './floor/skyline'
 import { Portrait } from './room'
 import { Sheet, type Desk } from './common'
 import { isExample, ownsJob, isLiveJob } from './examples'
@@ -33,11 +31,14 @@ import { catalog, nets, type Staff, type Job } from './studio'
 export type Navigation = {
   chat: (p: Staff) => void
   profile: (p: Staff) => void
+  back: () => void
+  officeOrigin: boolean
   edit: (p: Staff) => void
   assign: (p?: Staff) => void
   report: (job: Job) => void
   open: (
     to:
+      | 'members'
       | 'jobs'
       | 'approval'
       | 'hire'
@@ -70,46 +71,21 @@ function Today() {
     const interval = setInterval(refresh, 60_000)
     return () => clearInterval(interval)
   }, [])
-  return (
-    <div className="dateLine">
-      <CalendarDays />
-      {date}
-    </div>
-  )
+  return <div className="dateLine">{date}</div>
 }
 
-function Employees({ d, nav }: { d: Desk; nav: Navigation }) {
+export function Directory({ d, nav, close }: { d: Desk; nav: Navigation; close: () => void }) {
   const { people } = d.data
-  const [menu, select] = useState('')
-  useEffect(() => {
-    if (!menu) return
-    function close() {
-      select('')
-    }
-    function escape(e: KeyboardEvent) {
-      if (e.key === 'Escape') close()
-    }
-    window.addEventListener('click', close)
-    window.addEventListener('keydown', escape)
-    return () => {
-      window.removeEventListener('click', close)
-      window.removeEventListener('keydown', escape)
-    }
-  }, [menu])
   return (
-    <section className="teamSection">
-      <div className="sectionHead">
-        <h2>
-          AI 직원 <span>{people.length}</span>
-        </h2>
-        <div className="flex">
-          <button className="subAction" aria-label="템플릿" onClick={() => nav.open('templates')}>
+    <Sheet title="팀 관리" onClose={close}>
+      <div className="sheetBody directory">
+        <div className="split">
+          <button className="soft" aria-label="템플릿" onClick={() => nav.open('templates')}>
             <LayoutTemplate />
             조직 템플릿
           </button>
-          <i className="divider" />
           <button
-            className="subAction accent"
+            className="primary"
             aria-label="직원 채용"
             disabled={people.length >= 10}
             onClick={() => nav.open('hire')}
@@ -118,80 +94,110 @@ function Employees({ d, nav }: { d: Desk; nav: Navigation }) {
             직원 추가
           </button>
         </div>
-      </div>
-      <div className="staffGrid">
         {people.map((p) => (
           <article className="teamCard" key={p.id}>
-            <button
-              className="cardPerson"
-              onClick={() => nav.profile(p)}
-              aria-label={p.name + ' 프로필'}
-            >
-              <span className="personalPhoto">
-                <Portrait p={p} size={64} />
-                <i
-                  className={d.working.includes(p.id) ? 'workingDot' : 'activeDot'}
-                  title={
-                    d.working.includes(p.id)
-                      ? '작성 중'
-                      : d.live && !d.configs[64]
-                        ? '연결 필요'
-                        : '대기 중'
-                  }
-                />
-              </span>
-              <span className="cardIdentity">
-                <b>{p.name}</b>
-                <small>{p.role}</small>
-              </span>
+            <button className="rowName" aria-label={p.name + ' 프로필'} onClick={() => nav.profile(p)}>
+              <Portrait p={p} />
+              <b>{p.name}</b>
+              <small>{p.role}</small>
+            </button>
+            <button aria-label={p.name + ' 1:1 대화'} title="1:1 대화" onClick={() => nav.chat(p)}>
+              <MessageSquareText />
             </button>
             <button
-              className="more icon"
-              aria-expanded={menu === p.id}
-              aria-label={p.name + ' 더보기'}
-              onClick={(e) => {
-                e.stopPropagation()
-                select(menu === p.id ? '' : p.id)
-              }}
+              aria-label={p.name + '에게 업무 맡기기'}
+              title="업무 맡기기"
+              onClick={() => nav.assign(p)}
             >
-              <Ellipsis />
+              <Plus />
             </button>
-            {menu === p.id && (
-              <div className="staffMenu">
-                <button onClick={() => nav.profile(p)}>
-                  <BookOpen />
-                  직원 프로필
-                </button>
-                <button onClick={() => nav.edit(p)}>
-                  <Settings2 />
-                  직원 설정
-                </button>
-                <button onClick={() => nav.assign(p)}>
-                  <ListChecks />
-                  업무 맡기기
-                </button>
-              </div>
-            )}
-            <div className="cardControls">
-              <button aria-label={p.name + ' 1:1 대화'} onClick={() => nav.chat(p)}>
-                <MessageSquareText />
-                <span>1:1 대화</span>
-              </button>
-              <button
-                title={p.name + '에게 업무 맡기기'}
-                aria-label={p.name + '에게 업무 맡기기'}
-                onClick={() => nav.assign(p)}
-              >
-                <ListChecks />
-              </button>
-            </div>
+            <button aria-label={p.name + ' 직원 설정'} title="직원 설정" onClick={() => nav.edit(p)}>
+              <Settings2 />
+            </button>
           </article>
         ))}
-        {!people.length && (
-          <button className="emptyTeam" onClick={() => nav.open('hire')}>
-            <Plus />첫 직원 추가
+      </div>
+    </Sheet>
+  )
+}
+export function Brief({
+  d,
+  nav,
+  selected,
+  onSelect,
+  question,
+  write,
+  submit,
+  office = false,
+}: {
+  d: Desk
+  nav: Navigation
+  selected?: Staff
+  onSelect: (id: string) => void
+  question: string
+  write: (v: string) => void
+  submit: () => void
+  office?: boolean
+}) {
+  const team = d.data.people
+  if (!team.length)
+    return (
+      <div className="emptyTeam">
+        <button onClick={() => nav.open('templates')}>
+          <LayoutTemplate />
+          조직 템플릿
+        </button>
+        <button className="primary" onClick={() => nav.open('hire')}>
+          <Plus />첫 직원 추가
+        </button>
+      </div>
+    )
+  return (
+    <section className={'ink-brief' + (office ? ' compactBrief' : '')}>
+      <textarea
+        rows={1}
+        maxLength={1400}
+        aria-label="업무 지시"
+        value={question}
+        onChange={(e) => write(e.target.value)}
+        placeholder={(selected ? selected.name + '에게' : '팀에') + ' 어떤 일을 맡길까요?'}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+            e.preventDefault()
+            submit()
+          }
+        }}
+      />
+      <div className="ink-options">
+        {!office && (
+          <label className="pickBtn">
+            {selected ? <Portrait p={selected} size={22} /> : <UsersRound />}
+            <b>{selected?.name || '팀 전체'}</b>
+            <ChevronDown />
+            <select
+              aria-label="업무 담당자"
+              value={selected?.id ?? ''}
+              onChange={(e) => onSelect(e.target.value)}
+            >
+              <option value="">팀 전체</option>
+              {team.map((p) => (
+                <option value={p.id} key={p.id}>
+                  {p.name} · {p.role}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {!office && (
+          <button onClick={() => nav.open('meeting')} className="ink-secondary">
+            <Video />
+            회의 소집
           </button>
         )}
+        <button className="ink-cta" aria-label="업무 지시하기" onClick={submit}>
+          업무 맡기기
+          <ArrowUp />
+        </button>
       </div>
     </section>
   )
@@ -211,7 +217,7 @@ export function JobList({ jobs, d, nav }: { jobs: Job[]; d: Desk; nav: Navigatio
     )
   return (
     <div className="jobTable">
-      <div className="tableLine tableLabels">
+      <div hidden className="tableLine tableLabels">
         <span>업무명</span>
         <span>담당 직원</span>
         <span>상태</span>
@@ -237,7 +243,7 @@ export function JobList({ jobs, d, nav }: { jobs: Job[]; d: Desk; nav: Navigatio
           <button className="tableLine taskRow" key={j.id} onClick={() => nav.report(j)}>
             <span className="jobTitle">
               <Icon />
-              <span>{j.title}</span>
+              <span title={j.title}>{j.title}</span>
               {!isExample(j) && (
                 <small className={live ? 'sourceLive' : ''}>
                   {live ? '실시간' : j.mode === '합성 시연' ? '합성' : '체험'}
@@ -267,53 +273,78 @@ export function JobList({ jobs, d, nav }: { jobs: Job[]; d: Desk; nav: Navigatio
   )
 }
 
-export function Home({ d, nav }: { d: Desk; nav: Navigation }) {
-  const { title, jobs } = d.data
+export function Home({ d, nav, brief }: { d: Desk; nav: Navigation; brief: React.ReactNode }) {
+  const jobs = d.data.jobs.filter((j) => isLiveJob(j) === d.live)
+  const [filter, setFilter] = useState('')
+  const [expanded, expand] = useState(false)
+  const filtered = jobs.filter((j) => !filter || j.stage === filter)
+  const order = ['검토 대기', '수정 요청', '진행 중', '승인 완료']
+  const visible = filtered.sort((a, b) => order.indexOf(a.stage) - order.indexOf(b.stage))
   const examples = jobs.some(isExample)
   const [clean, confirm] = useState(false)
   return (
     <div className="pageScroll" key="team">
       <div className="homeContent">
-        <section className="officeBanner">
-          <Today />
-          <h1 title={title}>{title}</h1>
-          <div className="bannerActions">
-            <button className="primary" onClick={() => nav.assign()}>
-              <Plus />새 업무 맡기기
-            </button>
-            <button className="soft" onClick={() => nav.open('meeting')}>
-              <Video />
-              회의 소집
-            </button>
+        <div className="ink-mast">
+          <div>
+            <Today />
+            <h1>오늘의 업무</h1>
           </div>
-          <button className="officeSwitch" onClick={() => nav.open('office')}>
-            <Box />
-            픽셀 오피스
-            <ArrowUpRight />
+          <button
+            className="ink-picture"
+            aria-label="좌석 보기"
+            title="픽셀 오피스"
+            onClick={() => nav.open('office')}
+          >
+            <Skyline />
           </button>
-        </section>
-        <Employees d={d} nav={nav} />
-        <section>
-          <div className="sectionHead">
-            <div className="flex">
-              <h2>최근 업무</h2>
-              {examples && (
+        </div>
+        {brief}
+        <section className="ink-work">
+          <div className="ink-view">
+            <div className="ink-tabs">
+              {[
+                ['', '전체'],
+                ['검토 대기', '검토 대기'],
+                ['진행 중', '진행 중'],
+              ].map(([k, name]) => (
                 <button
-                  className="sampleLabel"
-                  title="초기 예시 업무 삭제"
-                  onClick={() => confirm(true)}
+                  key={name}
+                  aria-pressed={filter === k}
+                  onClick={() => {
+                    setFilter(k)
+                    expand(false)
+                  }}
                 >
-                  {jobs.every(isExample) ? '예시 데이터' : '예시 포함'}
-                  <X />
+                  {name}
+                  {k === '검토 대기' && <b>{jobs.filter((j) => j.stage === k).length}</b>}
                 </button>
-              )}
+              ))}
             </div>
-            <button className="subAction" onClick={() => nav.open('jobs')}>
-              전체 보기
+            <button className="ink-link" onClick={() => nav.open('jobs')}>
+              업무 보드
               <ChevronRight />
             </button>
           </div>
-          <JobList jobs={jobs.slice(0, 5)} d={d} nav={nav} />
+          {visible.length ? (
+            <>
+              <JobList jobs={expanded ? visible : visible.slice(0, 7)} d={d} nav={nav} />
+              {visible.length > 7 && (
+                <button className="ink-link" aria-expanded={expanded} onClick={() => expand(!expanded)}>
+                  {expanded ? '접기' : visible.length - 7 + '건 더 보기'}
+                </button>
+              )}
+            </>
+          ) : filter ? (
+            <p className="ink-empty">{filter}인 업무가 없습니다.</p>
+          ) : (
+            <p className="ink-empty">팀에 맡긴 업무가 여기에 표시됩니다.</p>
+          )}
+          {examples && (
+            <button className="ink-sample" onClick={() => confirm(true)}>
+              {jobs.every(isExample) ? '예시 업무' : '예시 포함'} · 예시 지우기
+            </button>
+          )}
         </section>
         {clean && (
           <Sheet small title="예시 업무 삭제" onClose={() => confirm(false)}>
@@ -345,24 +376,23 @@ export function Home({ d, nav }: { d: Desk; nav: Navigation }) {
 }
 
 export function EmployeeHome({ d, p, nav }: { d: Desk; p: Staff; nav: Navigation }) {
-  const jobs = d.data.jobs.filter((j) => ownsJob(j, p.id))
+  const jobs = d.data.jobs.filter((j) => ownsJob(j, p.id) && isLiveJob(j) === d.live)
   const [filter, choose] = useState('')
   const tasks = jobs.filter((j) => !filter || j.stage === filter)
   return (
     <div className="pageScroll">
       <div className="homeContent employeeContent">
-        <button className="subAction back" onClick={() => nav.open('home')}>
-          <ArrowLeft />팀 홈
+        <button className="subAction back" onClick={nav.back}>
+          <ArrowLeft />
+          {nav.officeOrigin ? '픽셀 오피스' : '팀 홈'}
         </button>
         <section className="resume">
           <div className="resumeHead">
-            <Portrait p={p} size={88} />
+            <Portrait p={p} size={72} />
             <div className="grow">
               <p>{p.role}</p>
               <h1>{p.name}</h1>
-              <span>
-                {p.rank || '팀원'}　·　{p.voice} 성격
-              </span>
+              <span>{p.skill}</span>
             </div>
             <div className="flex">
               <button className="primary" onClick={() => nav.assign(p)}>
@@ -383,49 +413,53 @@ export function EmployeeHome({ d, p, nav }: { d: Desk; p: Staff; nav: Navigation
               </button>
             </div>
           </div>
-          <div className="bioLines">
-            <div>
-              <span>담당 업무</span>
-              <p>{p.skill}</p>
-            </div>
-            {p.instructions && (
+          <details className="ink-bio">
+            <summary>
+              {p.rank || '팀원'} · {p.voice} 성격　/　업무 지침과 권한
+            </summary>
+            <div className="bioLines">
+              {p.instructions && (
+                <div>
+                  <span>업무 지침</span>
+                  <p>{p.instructions}</p>
+                </div>
+              )}
               <div>
-                <span>업무 지침</span>
-                <p>{p.instructions}</p>
-              </div>
-            )}
-            <div>
-              <span>사용 권한</span>
-              <div className="toolBadges">
-                {p.tools.length
-                  ? p.tools.map((n) => (
-                      <button key={n} onClick={() => nav.open('network')}>
-                        <Network />
-                        {catalog[nets.findIndex((v) => v === n)][0]} · SN{n}
-                      </button>
-                    ))
-                  : '없음'}
+                <span>사용 권한</span>
+                <div className="toolBadges">
+                  {p.tools.length
+                    ? p.tools.map((n) => (
+                        <button key={n} onClick={() => nav.open('network')}>
+                          <Network />
+                          {catalog[nets.findIndex((v) => v === n)][0]} · SN{n}
+                        </button>
+                      ))
+                    : '없음'}
+                </div>
               </div>
             </div>
-          </div>
-          <div className="actionStats">
-            {[
-              ['참여 업무', ''],
-              ['검토 대기', '검토 대기'],
-              ['승인 완료', '승인 완료'],
-            ].map(([label, value]) => (
-              <button key={label} onClick={() => choose(value)} aria-pressed={value === filter}>
-                {label}
-                <b>{jobs.filter((j) => !value || j.stage === value).length}</b>
-              </button>
-            ))}
+          </details>
+          <div className="ink-view">
+            <div className="ink-tabs">
+              {[
+                ['전체 업무', ''],
+                ['검토 대기', '검토 대기'],
+                ['승인 완료', '승인 완료'],
+              ].map(([label, value]) => (
+                <button key={label} onClick={() => choose(value)} aria-pressed={value === filter}>
+                  {label}
+                  <b>{jobs.filter((j) => !value || j.stage === value).length}</b>
+                </button>
+              ))}
+            </div>
+            {tasks.some(isExample) && <small>예시 포함</small>}
           </div>
         </section>
-        <div className="sectionHead">
-          <h2>{filter || '함께한 업무'}</h2>
-          {tasks.some(isExample) && <small>예시 업무 포함</small>}
-        </div>
-        <JobList jobs={tasks} d={d} nav={nav} />
+        {tasks.length ? (
+          <JobList jobs={tasks} d={d} nav={nav} />
+        ) : (
+          <p className="ink-empty">해당 업무가 없습니다.</p>
+        )}
       </div>
     </div>
   )
@@ -438,6 +472,9 @@ export function QuickFind({ d, nav, close }: { d: Desk; nav: Navigation; close: 
   const staff = d.data.people.filter((p) => matches(p.name, p.role, p.skill))
   const jobs = d.data.jobs.filter((j) => matches(j.title, j.by, j.body)).slice(0, 15)
   const options = [
+    ['members', '팀 관리'],
+    ['jobs', '업무 보드'],
+    ['meeting', '회의 소집'],
     ['campaign', '캠페인 점검'],
     ['approval', '결재함'],
     ['office', '픽셀 오피스'],
@@ -478,7 +515,7 @@ export function QuickFind({ d, nav, close }: { d: Desk; nav: Navigation; close: 
         {jobs.map((j) => (
           <button key={j.id} onClick={() => nav.report(j)}>
             <FileText />
-            <span>{j.title}</span>
+            <span title={j.title}>{j.title}</span>
             <small>{j.mode}</small>
           </button>
         ))}

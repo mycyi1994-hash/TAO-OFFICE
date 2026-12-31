@@ -8,7 +8,7 @@ TAO Office turns a brief into tasks for a small virtual team. For campaign close
 
 ![TAO Office team workspace](docs/screens/home.png)
 
-[75-second demo](docs/TAO-Office.mp4) · [Pixel office](docs/screens/pixel-office.png) · [Phone](docs/screens/phone.png) · [Profile](docs/screens/profile.png) · [Meeting](docs/screens/meeting.png) · [Ten seats](docs/screens/ten-seats.png) · [Review](docs/screens/campaign.png) · [Track 3 assessment](docs/JUDGING.md)
+[75-second demo · prior interface](docs/TAO-Office.mp4) · [Pixel office](docs/screens/pixel-office.png) · [Phone](docs/screens/phone.png) · [Profile](docs/screens/profile.png) · [Meeting](docs/screens/meeting.png) · [Ten seats](docs/screens/ten-seats.png) · [Review](docs/screens/campaign.png) · [Track 3 assessment](docs/JUDGING.md)
 
 **Prototype validation.** A real read-only call to Blockmachine matched one public Base USDC log to its receipt. The other four integrations have production request code and local tests using simulated provider responses. They require service accounts and live validation. The example event, Orbit Days, is synthetic. No public launch, hackathon submission, traction or prize is claimed.
 
@@ -80,7 +80,7 @@ Choose **서브넷 연결 → 실시간 모드**. Configuration badges show avai
 
 ## Pixel office
 
-Use **픽셀 오피스** on Team home or open the web app with `?office=1`. Select a desk to see the person, role and current assignment. The task composer follows the selection. Pick two people under **자리 배치** to exchange seats. A phone can pan across the floor or fit the whole scene. Morning, dusk, night and motion preferences are local to the browser.
+Use **픽셀 오피스** on Team home or open the web app with `?office=1`. Select a desk to see the person, role and current assignment. Unsent briefs stay with each selected person until you start the work or reload. Use the home composer for a team brief. Open **공간 설정** and pick two people under **자리 배치** to exchange seats. A phone can pan across the floor or fit the whole scene. Morning, dusk, night and motion preferences are local to the browser.
 
 [Five-person office](docs/screens/pixel-office.png) · [Mobile roster](docs/screens/pixel-phone.png) · [Meeting participants](docs/screens/pixel-meeting.png) · [All ten seats](docs/screens/ten-seats.png)
 

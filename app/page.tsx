@@ -9,22 +9,19 @@ import {
   Menu,
   BookOpen,
   Network,
-  Send,
-  ClipboardList,
-  SquareCheckBig,
+  Box,
+  Ellipsis,
   X,
   ChartNoAxesCombined,
-  Users,
   ScanLine,
   PanelLeft,
   House,
   Search,
   Globe2,
-  Video,
   Building2,
   UserRound,
 } from 'lucide-react'
-import { Home, EmployeeHome, QuickFind, type Navigation } from './workspace'
+import { Directory, Brief, Home, EmployeeHome, QuickFind, type Navigation } from './workspace'
 import { Staff, Job, colors } from './studio'
 import { useDesk, Sheet, Field, ModeTag } from './common'
 import { Portrait } from './room'
@@ -39,6 +36,7 @@ import { ActivityPanel, Backup } from './admin'
 import { Campaign } from './campaign'
 type Panel =
   | ''
+  | 'members'
   | 'hire'
   | 'edit'
   | 'templates'
@@ -66,19 +64,21 @@ export default function Page() {
   const [view, setView] = useState<Panel>(''),
     [id, select] = useState(''),
     [side, showSide] = useState(false)
-  const [question, setQuestion] = useState(''),
-    [init, setInit] = useState(''),
+  const [drafts, setDrafts] = useState<Record<string, string>>({})
+  const [officeOrigin, rememberOffice] = useState(false)
+  const [init, setInit] = useState(''),
     [del, setDel] = useState('')
   const [light, lightSet] = useState(0)
   const [newTitle, rename] = useState(''),
     [quiet, still] = useState(false)
   const [parent, fromJob] = useState<Job>()
-  const [dest, choose] = useState(''),
-    [pop, dropdown] = useState(false)
-  const input = useRef<HTMLTextAreaElement>(null)
+  const [dest, choose] = useState('')
+  const [homeOwner, chooseOwner] = useState('')
+  const [assignee, assignTo] = useState<string>()
+  const [originKey, setOriginKey] = useState('')
   const employee = people.find((x) => x.id === id),
     director = people.find((x) => x.id === dest)
-  const needs = jobs.filter((j) => j.stage === '검토 대기').length
+  const needs = jobs.filter((j) => j.stage === '검토 대기' && isLiveJob(j) === d.live).length
   const disable = d.sync === '불러오는 중' || d.sync === '연결 오류'
   useEffect(() => {
     if (!disable && !toured.current) {
@@ -97,7 +97,7 @@ export default function Page() {
     if (disable && v !== 'settings') return
     showSide(false)
     setView(v)
-    dropdown(false)
+
     if (v === 'settings') rename(title)
   }
   function chat(p: Staff) {
@@ -108,11 +108,13 @@ export default function Page() {
     select(j.id)
     go('report')
   }
-  function setup(v: 'task' | 'meeting', q = '', other = '', job?: Job) {
+  function setup(v: 'task' | 'meeting', q = '', other = '', job?: Job, owner?: string, key = '') {
     if (!people.length) {
       go('hire')
       return
     }
+    assignTo(owner)
+    setOriginKey(key)
     fromJob(job)
     setInit(q)
     setDel(other)
@@ -122,7 +124,6 @@ export default function Page() {
     const fn = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         showSide(false)
-        dropdown(false)
       }
     }
     window.addEventListener('keydown', fn)
@@ -143,11 +144,6 @@ export default function Page() {
     }))
     d.notify('직원 자리를 바꿨어요.')
   }
-  function submit() {
-    if (!question.trim() || disable) return
-    setup('task', question.trim())
-    setQuestion('')
-  }
   function home(to: 'home' | 'office' | 'profile') {
     if (disable) return
     display(to)
@@ -156,11 +152,15 @@ export default function Page() {
   const nav: Navigation = {
     chat,
     report,
+    officeOrigin,
+    back() {
+      home(officeOrigin ? 'office' : 'home')
+    },
     assign(p) {
-      choose(p?.id || '')
-      setup('task')
+      setup('task', '', '', undefined, p?.id)
     },
     profile(p) {
+      if (screen !== 'profile') rememberOffice(screen === 'office')
       pickPerson(p.id)
       home('profile')
     },
@@ -170,10 +170,12 @@ export default function Page() {
     },
     open(to) {
       if (to === 'home' || to === 'office') {
-        if (to === 'office') choose(people[0]?.id || '')
+        if (to === 'office' && !director) choose(people[0]?.id || '')
         home(to)
-      } else if (to === 'meeting') setup('meeting')
-      else go(to)
+      } else if (to === 'meeting') {
+        if (screen === 'profile') setup('meeting')
+        else setup('meeting', question, '', undefined, undefined, draftKey)
+      } else go(to)
     },
   }
   useEffect(() => {
@@ -187,11 +189,11 @@ export default function Page() {
     window.addEventListener('keydown', keys)
     return () => window.removeEventListener('keydown', keys)
   }, [disable, view])
-  const routes: [Panel, typeof House, string][] = [
+  const routes: [Panel | 'office', typeof House, string][] = [
     ['', House, '팀 홈'],
-    ['jobs', ClipboardList, '업무 보드'],
+    ['office', Box, '픽셀 오피스'],
     ['approval', ClipboardCheck, '결재함'],
-    ['meeting', Video, '회의실'],
+
     ['campaign', ScanLine, '캠페인 점검'],
     ['rules', BookOpen, '회사 기억'],
     ['activity', ChartNoAxesCombined, '팀 활동'],
@@ -210,12 +212,29 @@ export default function Page() {
   }
   const inOffice = screen === 'office'
   const focus = director ?? people[0]
-  const currentJob = focus && jobs.find((j) => ownsJob(j, focus.id) && d.live === isLiveJob(j))
+  const owner = inOffice ? focus : people.find((p) => p.id === homeOwner)
+  const draftKey = (d.live ? 'live' : 'demo') + (inOffice ? '/office/' + (owner?.id ?? '') : '/home')
+  const question = drafts[draftKey] ?? ''
+  const brief = (
+    <Brief
+      d={d}
+      nav={nav}
+      selected={owner}
+      onSelect={chooseOwner}
+      question={question}
+      office={inOffice}
+      write={(v) => setDrafts((old) => ({ ...old, [draftKey]: v }))}
+      submit={() => setup('task', question, '', undefined, owner?.id, draftKey)}
+    />
+  )
+  const mine = focus ? jobs.filter((j) => ownsJob(j, focus.id) && d.live === isLiveJob(j)) : []
+  const currentJob =
+    mine.find((j) => j.stage === '검토 대기') ?? mine.find((j) => j.stage !== '승인 완료') ?? mine[0]
   const inProfile = screen === 'profile' && profile
   return (
     <div
       className={[
-        'app',
+        'app ink',
         quiet ? 'quiet' : '',
         compact ? 'railClosed' : '',
         d.live && !d.configs[64] ? 'aiMissing' : '',
@@ -242,28 +261,50 @@ export default function Page() {
             검색<kbd>Ctrl K</kbd>
           </button>
           <nav aria-label="워크스페이스">
-            {routes.map(([v, Icon, name]) => (
+            {routes.slice(0, 4).map(([v, Icon, name]) => (
               <button
                 key={name}
-                className={'navbtn ' + (view === v && (v || (!inOffice && !inProfile)) ? 'on' : '')}
-                onClick={() => (!v ? home('home') : v === 'meeting' ? setup('meeting') : go(v))}
+                className={
+                  'navbtn ' +
+                  (v === 'office' ? 'officeNav ' : '') +
+                  ((v === 'office' ? inOffice : v ? view === v : !inOffice && !inProfile && !view)
+                    ? 'on'
+                    : '')
+                }
+                onClick={() => (v === 'office' ? nav.open('office') : v ? go(v) : home('home'))}
               >
                 <Icon />
                 <span className="grow">{name}</span>
                 {v === 'approval' && needs > 0 && <span className="count">{needs}</span>}
               </button>
             ))}
+            <details className="ink-more">
+              <summary>
+                <Ellipsis />
+                더보기
+              </summary>
+              {routes.slice(4).map(([v, Icon, name]) => (
+                <button className="navbtn" key={name} onClick={() => v !== 'office' && go(v)}>
+                  <Icon />
+                  {name}
+                </button>
+              ))}
+              <button className="navbtn" onClick={() => go('network')}>
+                <Network />
+                서브넷 연결
+              </button>
+            </details>
           </nav>
-          <div className="teamHead">
-            <span>
-              AI 직원 <b>{people.length}/10</b>
-            </span>
+          <div className="teamHead ink-teamhead">
+            <button onClick={() => go('members')} aria-label="팀 관리">
+              AI 팀 <span>{people.length}</span>
+              <ChevronRight />
+            </button>
             <button
               className="icon"
+              aria-label="직원 채용"
               disabled={people.length >= 10}
               onClick={() => go('hire')}
-              title="팀원 추가"
-              aria-label="팀원 추가"
             >
               <Plus />
             </button>
@@ -276,7 +317,8 @@ export default function Page() {
                   ? 'currentStaff'
                   : '')
               }
-              title={p.name + (inOffice ? ' 좌석으로 이동' : ' 직원 홈')}
+              aria-label={p.name + (inOffice ? ' 좌석으로 이동' : ' 프로필')}
+              title={p.name + ' · ' + p.role}
               key={p.id}
               onClick={() => {
                 if (inOffice) {
@@ -298,11 +340,6 @@ export default function Page() {
           )}
         </div>
         <footer>
-          <button className="navbtn" onClick={() => go('network')}>
-            <Network />
-            <span className="grow">서브넷 연결</span>
-            <ChevronRight />
-          </button>
           <button className="account" onClick={() => go('settings')} aria-label="오피스 설정">
             <div className="boss">
               <UserRound />
@@ -378,7 +415,7 @@ export default function Page() {
                 onMove={swap}
                 onHome={() => home('home')}
                 onAdd={() => go('hire')}
-                onMeeting={() => setup('meeting', question)}
+                onMeeting={() => nav.open('meeting')}
                 onProfile={() => nav.profile(focus)}
                 onChat={() => chat(focus)}
                 renderFace={(p, size) => <Portrait p={people.find((x) => x.id === p.id)!} size={size} />}
@@ -408,99 +445,17 @@ export default function Page() {
                   )
                 }
               >
-                <section className="pf-command">
-                  <div className="promptRow">
-                    <button className="pickBtn" aria-expanded={pop} onClick={() => dropdown(!pop)}>
-                      {director ? <Portrait p={director} size={23} /> : <Users size={17} />}
-                      <span>{director?.name || '팀 전체'}</span>
-                      <ChevronDown size={14} />
-                    </button>
-                    {pop && (
-                      <>
-                        <button
-                          className="cover"
-                          aria-label="담당자 메뉴 닫기"
-                          onClick={() => dropdown(false)}
-                        />
-                        <div className="pop">
-                          <button
-                            onClick={() => {
-                              choose('')
-                              dropdown(false)
-                            }}
-                          >
-                            <Users />팀 전체
-                          </button>
-                          {people.map((p) => (
-                            <button
-                              key={p.id}
-                              onClick={() => {
-                                choose(p.id)
-                                dropdown(false)
-                                input.current?.focus()
-                              }}
-                            >
-                              <Portrait p={p} size={25} />
-                              {p.name}
-                              <small>{p.role}</small>
-                            </button>
-                          ))}
-                        </div>
-                      </>
-                    )}
-                    <textarea
-                      ref={input}
-                      rows={1}
-                      placeholder={
-                        director
-                          ? director.name + '에게 맡길 업무를 입력하세요'
-                          : '팀에 맡길 업무를 입력하세요'
-                      }
-                      aria-label="업무 지시"
-                      maxLength={1400}
-                      value={question}
-                      onChange={(e) => setQuestion(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (!e.nativeEvent.isComposing && e.key === 'Enter' && !e.shiftKey) {
-                          e.preventDefault()
-                          submit()
-                        }
-                      }}
-                    />
-                    <button
-                      className="send"
-                      aria-label="업무 지시하기"
-                      title="업무 지시하기"
-                      disabled={disable}
-                      onClick={() => (question.trim() ? submit() : setup('task'))}
-                    >
-                      <Send size={19} />
-                    </button>
-                  </div>
-                </section>
+                {brief}
               </PixelOffice>
-              <div className="pf-links">
-                <button onClick={() => go('jobs')}>
-                  <SquareCheckBig />
-                  업무 확인
-                </button>
-                <button onClick={() => go('campaign')}>
-                  <ScanLine />
-                  캠페인 점검
-                </button>
-                <button onClick={() => go('settings')}>
-                  <Settings2 />
-                  공간 설정
-                </button>
-              </div>
             </div>
           </div>
         ) : inProfile ? (
           <EmployeeHome d={d} p={profile} key={profile.id} nav={nav} />
         ) : (
-          <Home d={d} nav={nav} />
+          <Home d={d} nav={nav} brief={brief} />
         )}
       </main>
+      {view === 'members' && <Directory d={d} nav={nav} close={close} />}
       {view === 'search' && <QuickFind d={d} nav={nav} close={close} />}
       {view === 'hire' && <Hire d={d} onClose={close} />}
       {view === 'edit' && employee && <Hire d={d} initial={employee} onClose={close} />}
@@ -517,6 +472,9 @@ export default function Page() {
       )}
       {(view === 'meeting' || view === 'task') && (
         <Meeting
+          onDraft={(text) => {
+            if (originKey) setDrafts((old) => ({ ...old, [originKey]: text }))
+          }}
           light={light}
           parent={parent}
           d={d}
@@ -529,7 +487,7 @@ export default function Page() {
             parent
               ? people.find((p) => p.id === parent.ownerId)?.id
               : !del && view === 'task'
-                ? director?.id
+                ? assignee
                 : undefined
           }
         />

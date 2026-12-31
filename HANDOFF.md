@@ -44,3 +44,18 @@
 - Node 24.22.3에서 타입 검사·린트·[단위 및 통합 118개](evidence/workspace-tests.txt)·오프라인 및 프로덕션 빌드·[Chromium 회귀](evidence/browser.txt) 통과. 0~10명별 위치와 이름표 공간, 좌석·프로필 분리, 채팅, 위임, 회의 진행자, 수정과 결재, 입력창의 담당자, 예시와 실시간 분리를 확인했다. 320~1440px에서 화면과 좌석 이동을 검사했다. 단일 HTML은 Chromium의 파일 URL 제한 때문에 문서 한 개만 공급하고 다른 요청을 차단해 검사했다. 세 장면의 이미지 로딩, 동작 정지, 자리 교환과 회의가 통과했다.
 - [기본 배치](docs/screens/pixel-office.png), [휴대폰](docs/screens/pixel-phone.png), [10인](docs/screens/ten-seats.png), [회의 테이블](docs/screens/pixel-meeting.png) 참고. 같은 소스는 BANNS 기본 브랜치 [2ae66f8](https://github.com/mycyi1994-hash/PROJECT-BANNS/commit/2ae66f8)에 반영했다. 이후 공통 UI를 바꿀 때 두 저장소의 app/floor와 apps/assistant/src/desk/floor를 같이 수정한다.
 - 이번 작업은 화면과 상호작용 개선으로 한정했다. SN19의 기존 읽기 증거와 다른 4개 서비스의 모의 범위를 유지했다. 추가 유료 호출·실제 보관·신규 해커톤 제출은 하지 않았다. 이전 공개 Sites 주소는 그대로 두고 GitHub main과 3000번 미리보기에 적용한다. 절전 후에는 이 저장소에서 npm run preview로 재시작한다. 기존 75초 영상은 개편 이전 자료이며 새 픽셀 화면은 위 스크린샷에서 볼 수 있다.
+
+## 2026-12-31 · 업무 중심 UI 개편
+
+기준 화면은 TAO 0c3d17a와 BANNS 2ae66f8의 10개 캡처. 홈에 반복되는 개인 카드, 사무실 도구가 차지하는 공간, 회의 참여자 중복, 판단보다 먼저 보이는 증빙과 설정, 모바일에서 밀려난 액션을 확인했다. 팀 탐색은 한곳에 두고 업무와 다음 결정이 먼저 보이도록 개편한다. 직원 정보, 유료 호출 동의, 저장 자료의 출처, 접근성 및 예시 모드 경계는 보존한다.
+
+- 홈에서 입력 → 담당자 선택 → 업무 시작, 또는 같은 문장으로 회의 소집이 가능하다. 홈과 좌석의 초안은 메모리에 두고, 좌석은 직원 ID별로, 체험과 실시간은 모드별로 나눈다. 취소 시 편집한 문구까지 남기고, 시작 시 해당 초안만 비운다. 새로고침 후에는 임시 문구가 남지 않는다.
+- 홈과 프로필에서 상태별로 업무를 찾을 수 있다. 홈에서는 검토 대기와 수정 요청이 먼저 나오고, 7건 초과 시 더 볼 수 있다. 직원 카드는 사이드바에서 AI 팀을 누르면 나오는 팀 관리로 통합했다. 회의는 진행자 목록과 픽셀 회의실 중 하나만 표시한다. 캠페인 예시는 보류 사유와 결과부터 표시하고, 실제 자료에서 동의와 증빙을 유지한다.
+- 1차 회귀에서 사무실 선택, 채팅, 재배정, 결재와 10인 교환을 확인했다. 320px 검사에서 야경 그림이 경계를 벗어나던 부분을 수정했다. 변경된 초안을 취소하는 경우까지 다시 검사 중이다.
+
+### 구현 및 회귀 결과
+
+- [화면별 검토와 재현 순서](docs/UX-REVIEW.ko.md) · [홈](docs/screens/home.png) · [회의](docs/screens/pixel-meeting.png) · [지급 검토](docs/screens/campaign.png) · [모바일 대화](docs/screens/mobile-chat.png)
+- Node 24.22.3 타입 검사, lint, [자동 테스트 118개](evidence/workspace-tests.txt), 오프라인 및 프로덕션 빌드, [Chromium 회귀](evidence/browser.txt) 통과. 320~1440px, 홈에서 회의로 안건 전달·수정 후 취소, 개인별 초안, 10인 자리 교환, 위임·재배정·승인, 서브넷 비활성 시 보류, 영문 투어와 오프라인 상태를 확인했다. 테스트 중 외부 AI 요청을 보내지 않았다.
+- SN19 기존 읽기 검증과 나머지 4개 모의 범위를 유지했다. 유료 호출과 해커톤 제출은 미진행이다. 실제 사용자의 작업 시간 및 Safari 실기기 검증은 미진행이다. 이전 공개 ChatGPT Sites와 기존 시연 영상에는 이 개편이 없다. 현재 작업은 GitHub main, 단일 HTML과 3000번 비공개 미리보기에서 확인한다. 절전 후에는 npm run preview로 재시작한다.
+- BANNS의 공통 파일은 [95bbfe9](https://github.com/mycyi1994-hash/PROJECT-BANNS/commit/95bbfe9)에 동기화했다. 두 저장소의 app/floor와 apps/assistant/src/desk/floor가 같다.

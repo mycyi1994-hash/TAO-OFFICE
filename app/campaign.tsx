@@ -202,7 +202,7 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
       units(Math.min(v, due[i])) +
       ' USDC',
   )
-  const rule = apply && (demo ? can(75) : true) ? remote || rulesFor(d.data,!demo)[0] || '' : ''
+  const rule = apply && (demo ? can(75) : true) ? remote || rulesFor(d.data, !demo)[0] || '' : ''
   const style = demo ? (can(64) ? sampleCopy : undefined) : copy
   const stampText = publicTime(at, rule)
   const notice = style ? [style.leadKo, ko, '', style.leadEn, en, stampText].join('\n').trim() : ''
@@ -538,13 +538,17 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
     >
       <div className="sheetBody auditBody">
         <div className="seg">
-          <button disabled={!!busy} className={demo ? 'selected' : ''} onClick={() => switchMode('demo')}>
+          <button
+            disabled={!!busy}
+            className={demo ? 'selected' : ''}
+            onClick={() => switchMode('demo')}
+          >
             <FlaskConical />
             예시 체험
           </button>
           <button
             disabled={!!busy || d.offline || d.probe}
-            title={d.offline||d.probe ? '실제 자료는 서버 버전에서 대조할 수 있어요.' : undefined}
+            title={d.offline || d.probe ? '실제 자료는 서버 버전에서 대조할 수 있어요.' : undefined}
             className={!demo ? 'selected' : ''}
             onClick={() => switchMode('live')}
           >
@@ -554,21 +558,25 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
         </div>
         {demo ? (
           <>
-            <h3>Orbit Days · 10 USDC × 10명</h3>
-            <p className="hint">“전원 지급 완료”라고 공지해도 될까요? 합성 사례를 바꿔 비교해 보세요.</p>
-            <div className="flex segments">
-              {cases.map((n, i) => (
-                <button
-                  className={'slim ' + (idx === i ? 'selected' : '')}
-                  key={i}
-                  onClick={() => {
-                    choose(i)
-                    invalidate()
-                  }}
-                >
-                  {n}
-                </button>
-              ))}
+            <div className="ink-scenario">
+              <div>
+                <h3>Orbit Days</h3>
+                <small>1인당 10 USDC · 10명</small>
+              </div>
+              <select
+                aria-label="예시 사례"
+                value={idx}
+                onChange={(e) => {
+                  choose(Number(e.target.value))
+                  invalidate()
+                }}
+              >
+                {cases.map((n, i) => (
+                  <option value={i} key={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
             </div>
           </>
         ) : (
@@ -596,24 +604,20 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
             )}
           </>
         )}
-        <Agents
-          demo={demo}
-          people={d.data.people}
-          active={on}
-          choose={(v) => {
-            enable(v)
-            invalidate()
-          }}
-          netStatus={can}
-          marks={marks}
-        />
-        {demo ? (
-          <p className="hint">
-            {on.length === 5
-              ? '다섯 업무를 눌러 하나씩 끌 수 있어요. 실제 API 호출은 없습니다.'
-              : nets.map((n, i) => (can(n) ? '' : steps[i])).join(' ')}
-          </p>
-        ) : (
+        {!demo && (
+          <Agents
+            demo={demo}
+            people={d.data.people}
+            active={on}
+            choose={(v) => {
+              enable(v)
+              invalidate()
+            }}
+            netStatus={can}
+            marks={marks}
+          />
+        )}
+        {!demo && (
           <fieldset disabled={!!busy}>
             <label className="toggle">
               <input type="checkbox" checked={consent} onChange={(e) => agree(e.target.checked)} />
@@ -875,6 +879,13 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
         )}
         {(demo || known) && (
           <>
+            <div className={pass ? 'success' : 'warning'}>
+              {pass ? <ShieldCheck /> : <TriangleAlert />}
+              <div>
+                <b>{status}</b>
+                <p>{known ? problems : '공고와 지급 기록이 모두 있어야 판단할 수 있어요.'}</p>
+              </div>
+            </div>
             <div className="metrics">
               {[
                 ['확인 합계', can(19) ? units(math.total) + ' USDC' : '—'],
@@ -887,13 +898,6 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
                 </div>
               ))}
             </div>
-            <div className={pass ? 'success' : 'warning'}>
-              {pass ? <ShieldCheck /> : <TriangleAlert />}
-              <div>
-                <b>{status}</b>
-                <p>{known ? problems : '공고와 지급 기록이 모두 있어야 판단할 수 있어요.'}</p>
-              </div>
-            </div>
             {!!conflicts.length && (
               <details>
                 <summary>이전 캠페인에서 사용한 지급 기록</summary>
@@ -903,7 +907,31 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
               </details>
             )}
             {known && <Ledger paid={math.paid} due={due} addrs={addr} demo={demo} />}
-            {(remote || rulesFor(d.data,!demo)[0]) && (!demo || can(75)) && (
+            {demo && (
+              <>
+                <details className="ink-agents">
+                  <summary>담당 직원과 서브넷 · {on.length}/5</summary>
+                  <p className="hint">
+                    예시입니다. 직원을 눌러 해당 업무를 제외할 수 있습니다. 실제 호출은 없습니다.
+                  </p>
+                  <Agents
+                    demo={demo}
+                    people={d.data.people}
+                    active={on}
+                    choose={(v) => {
+                      enable(v)
+                      invalidate()
+                    }}
+                    netStatus={can}
+                    marks={marks}
+                  />
+                </details>
+                {on.length < 5 && (
+                  <p className="hint">{nets.map((n, i) => (can(n) ? '' : steps[i])).join(' ')}</p>
+                )}
+              </>
+            )}
+            {(remote || rulesFor(d.data, !demo)[0]) && (!demo || can(75)) && (
               <label className="toggle">
                 <input
                   type="checkbox"
@@ -914,7 +942,7 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
                     invalidate()
                   }}
                 />
-                인계 규칙 적용 · {remote || rulesFor(d.data,!demo)[0]}
+                인계 규칙 적용 · {remote || rulesFor(d.data, !demo)[0]}
               </label>
             )}
             {!demo && official && (
