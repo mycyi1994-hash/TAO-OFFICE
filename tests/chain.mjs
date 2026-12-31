@@ -116,6 +116,29 @@ async function english(target, label, storage) {
   assert.match(await page.locator('.workQueue .jobLine').first().innerText(), /On-chain payout check/)
   console.log('PASS ' + label + ' · a live payout is loaded, a missed winner is caught and the held notice goes to approval')
 
+  // A team task that names a transaction. The on-chain teammate reads it on Base, in demo mode too.
+  await page.getByRole('button', { name: 'Team task', exact: true }).click()
+  await page.getByLabel('Request', { exact: true }).fill('Check that this payout went out ' + txHash(1))
+  await page.getByRole('button', { name: 'Hand to team', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Review and approve' }).waitFor({ timeout: 20000 })
+  const run = await dialog.locator('.runList').innerText()
+  assert.match(run, /Read the transfers of the named transactions on Base/)
+  assert.match(run, /SN19 · reads Base for real through the public RPC/)
+  assert.match(run, /read for real through the public SN19 RPC/)
+  const result = await dialog.locator('.runResult').innerText()
+  assert.match(
+    result,
+    /Read on Base · SN19\n\[1\] 0xeeeeeeee…eeeee1 · block 499,960, finalized · 6 USDC transfers to 6 addresses · total 60 USDC · payer 0xc0000000…000384/,
+  )
+  assert.deepEqual(await hangul(dialog), [])
+  const teamJob = (await saved(page, storage)).jobs[0]
+  assert.equal(teamJob.flow.steps.find((s) => s.tool === 19).query, txHash(1))
+  assert(teamJob.proof.some((v) => v.includes('https://basescan.org/tx/' + txHash(1))))
+  assert(teamJob.proof.some((v) => v.includes('SN19 · Blockmachine · Base 8453 · public RPC without a key')))
+  await dialog.getByLabel('Close', { exact: true }).first().click()
+  await dialog.waitFor({ state: 'hidden' })
+  console.log('PASS ' + label + ' · in a team task the on-chain teammate reads the named transaction on Base')
+
   // Own records. The second transaction is older than the keyless range and pays one address twice.
   await page.getByRole('button', { name: /Check real transfers on Base/ }).click()
   await dialog.waitFor()

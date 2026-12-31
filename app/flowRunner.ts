@@ -5,6 +5,57 @@ import { date, uid, type Job, type Staff } from './studio'
 import type { Source } from '../lib/providers'
 import { advance, flowJob, newFlow, type Flow, type Ports } from './flow'
 import { showDate, tr } from './lang'
+import { describe, type Seen } from './ledger'
+import { units } from './audit'
+
+const short = (v: string) => v.slice(0, 10) + '…' + v.slice(-6)
+// One line per transaction for the teammate's result, and the links kept as evidence.
+function chainLines(read: { finalized: number; list: Seen[]; ms: number }) {
+  const line = (tx: Seen, i: number) => {
+    const head = '[' + (i + 1) + '] ' + short(tx.hash) + ' · '
+    if (tx.state === 'missing') return head + tr('Base에서 찾지 못함', 'not found on Base')
+    if (tx.state === 'pending') return head + tr('아직 확정되지 않음', 'not finalized yet')
+    if (tx.state === 'failed') return head + tr('실패한 거래', 'a failed transaction')
+    const block = tr('블록 ', 'block ') + tx.block?.toLocaleString('en-US') + tr('에서 확정', ', finalized')
+    if (!tx.transfers.length) return head + block + tr(' · USDC 전송 없음', ' · no USDC transfer')
+    const payers = [...new Set(tx.transfers.map((t) => t.from))]
+    const recipients = new Set(tx.transfers.map((t) => t.to)).size
+    const total = tx.transfers.reduce((sum, t) => sum + t.amount, 0)
+    return (
+      head +
+      block +
+      tr(
+        ' · USDC 전송 ' + tx.transfers.length + '건 · 수령 주소 ' + recipients + '개',
+        ' · ' +
+          tx.transfers.length +
+          (tx.transfers.length === 1 ? ' USDC transfer to ' : ' USDC transfers to ') +
+          recipients +
+          (recipients === 1 ? ' address' : ' addresses'),
+      ) +
+      tr(' · 합계 ', ' · total ') +
+      units(total) +
+      ' USDC · ' +
+      (payers.length === 1
+        ? tr('지급자 ', 'payer ') + short(payers[0])
+        : tr('지급자 ' + payers.length + '명', payers.length + ' payers'))
+    )
+  }
+  return {
+    lines: read.list.map(line),
+    proof: [
+      'SN19 · Blockmachine · Base 8453 · ' +
+        tr('키 없는 공개 RPC', 'public RPC without a key') +
+        tr(' · 확정 ', ' · finalized ') +
+        read.finalized +
+        ' · ' +
+        new Date().toISOString() +
+        ' · ' +
+        read.ms +
+        'ms',
+      ...read.list.map((tx, i) => '[' + (i + 1) + '] https://basescan.org/tx/' + tx.hash),
+    ],
+  }
+}
 
 // Runs team work for the whole page. A run keeps going when its panel closes and
 // saves after every unit, so a stopped or reloaded run continues where it left off.
@@ -21,8 +72,11 @@ export function useFlows(d: Desk) {
     live: now.live,
     people: now.data.people,
     talk: (staff, prompt, context) => now.talk(staff, prompt, [], context),
-    can: (staff, net) => now.live && staff.tools.includes(net) && !!now.configs[net],
+    // SN19 is read through its public RPC without a key, so it does not wait for live mode.
+    can: (staff, net) =>
+      net === 19 ? staff.tools.includes(19) : now.live && staff.tools.includes(net) && !!now.configs[net],
     async lookup(net, query) {
+      if (net === 19) return chainLines(await describe(query.split(/\s+/).filter(Boolean)))
       const r = await now.request('tools', { net, query })
       const docs = (r.result as Source[]).slice(0, 5)
       return {

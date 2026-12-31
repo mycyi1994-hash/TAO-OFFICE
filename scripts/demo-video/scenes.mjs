@@ -1,6 +1,6 @@
 // One scene per narration segment. Each receives helpers from record.mjs.
 const request = "Prepare next week's beta launch announcement"
-export default [
+const scenes = [
   [
     'intro',
     async ({ page, go, sleep }) => {
@@ -55,7 +55,7 @@ export default [
   ],
   [
     'case',
-    async ({ page, dialog, button, go, sleep }) => {
+    async ({ dialog, button, go, sleep }) => {
       await go(button('Tools'))
       await go(button('Campaign check'))
       await dialog.waitFor()
@@ -68,7 +68,7 @@ export default [
   ],
   [
     'double',
-    async ({ page, dialog, go, sleep }) => {
+    async ({ dialog, go, sleep }) => {
       const pick = dialog.getByLabel('Sample case', { exact: true })
       await go(pick, { click: false })
       await pick.selectOption({ label: 'Double payment' })
@@ -121,3 +121,4 @@ export default [
     },
   ],
 ]
+export default scenes

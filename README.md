@@ -8,7 +8,7 @@ TAO Office turns a brief into tasks for a small virtual team. For campaign close
 
 ![TAO Office team workspace](docs/screens/home.png)
 
-[Narrated demo · 103 s](docs/TAO-Office-EN.mp4) ([captions](docs/TAO-Office-EN.srt)) · [75-second demo · prior interface](docs/TAO-Office.mp4) · [Pixel office](docs/screens/pixel-office.png) · [Phone](docs/screens/phone.png) · [Profile](docs/screens/profile.png) · [Meeting](docs/screens/meeting.png) · [Ten seats](docs/screens/ten-seats.png) · [Review](docs/screens/campaign.png) · [Track 3 assessment](docs/JUDGING.md)
+[Narrated demo · 109 s](docs/TAO-Office-EN.mp4) ([captions](docs/TAO-Office-EN.srt)) · [75-second demo · prior interface](docs/TAO-Office.mp4) · [Pixel office](docs/screens/pixel-office.png) · [Phone](docs/screens/phone.png) · [Profile](docs/screens/profile.png) · [Meeting](docs/screens/meeting.png) · [Ten seats](docs/screens/ten-seats.png) · [Review](docs/screens/campaign.png) · [Track 3 assessment](docs/JUDGING.md)
 
 [Screen review in Korean](docs/UX-REVIEW.ko.md) · [Assignment from chat](docs/screens/mobile-chat.png) · [Meeting notes](docs/screens/pixel-meeting.png)
 
@@ -16,7 +16,7 @@ Type a request in **업무 공간** and choose the recipient in the composer. **
 
 [Full conversation](docs/screens/conversation.png) · [Assign work](docs/screens/assign.png) · [Review the result](docs/screens/task-result.png)
 
-Choose **팀 업무** to hand a request to a lead. The lead splits it into two to four steps, each owner works in turn with the earlier results, and the lead reviews the outcome before it reaches 결재함. In demo mode the plan and the review follow fixed role rules and no outside source is read. In live mode the lead plans and reviews through SN64, an owner who holds SN22 or SN13 receives search results first, and the lead can send one step back once. The run continues after its panel closes, saves after every step and resumes after a failure or a reload. It runs in the browser, so it stops when the tab closes.
+Choose **팀 업무** to hand a request to a lead. The lead splits it into two to four steps, each owner works in turn with the earlier results, and the lead reviews the outcome before it reaches 결재함. In demo mode the plan and the review follow fixed role rules, and each output is a draft built from the request, with unknown facts left as visible placeholders. No outside source is read, with one exception: when the request names a transaction hash, the on-chain teammate reads it on Base through the public SN19 RPC, which needs no key. In live mode the lead plans and reviews through SN64, an owner who holds SN22 or SN13 receives search results first, and the lead can send one step back once. The run continues after its panel closes, saves after every step and resumes after a failure or a reload. It runs in the browser, so it stops when the tab closes.
 
 [Team request](docs/screens/team-request.png) · [Run in progress](docs/screens/team-run.png) · [Reviewed result](docs/screens/team-result.png)
 

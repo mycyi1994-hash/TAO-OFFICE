@@ -250,10 +250,12 @@ export function Campaign({
       ]
         .filter(Boolean)
         .join(' · ') ||
-      tr(
-        '지정한 기간과 제출된 거래만 확인했어요.',
-        'Only the given period and the submitted transactions were checked.',
-      )
+      (chain
+        ? tr('제출된 거래만 확인했어요.', 'Only the submitted transactions were checked.')
+        : tr(
+            '지정한 기간과 제출된 거래만 확인했어요.',
+            'Only the given period and the submitted transactions were checked.',
+          ))
   const status = pass
     ? tr('전원 지급 근거 확인', 'Payout evidence confirmed for all')
     : known
@@ -907,7 +909,7 @@ export function Campaign({
                         'Public chain data, not a campaign of this office. The roster was built from this transaction.',
                       )}
                     </span>
-                    <button className="textBtn" disabled={!!busy || !checked} onClick={addUnpaid}>
+                    <button className="soft slim" disabled={!!busy || !checked} onClick={addUnpaid}>
                       {tr('못 받은 당첨자 추가해 보기', 'Add a winner who was not paid')}
                     </button>
                   </div>
