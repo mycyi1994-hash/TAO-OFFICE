@@ -1,0 +1,7 @@
+Team work in demo mode · 31 Dec 2026 · Node v22.24.0 · Chromium · production preview and standalone file
+Anonymous workspace. Any POST to /api fails the run.
+PASS team work keeps running after its panel closes and reaches review
+PASS a revision request sends the work back to the team and keeps its history
+PASS a half-finished run resumes after a reload
+PASS composer modes and the run panel fit 320, 390 and 768 px
+PASS team work runs to review in the standalone file

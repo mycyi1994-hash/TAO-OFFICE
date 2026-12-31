@@ -4,6 +4,7 @@ import { Armchair, Check, Maximize, Minus, Plus, Move } from 'lucide-react'
 import { scenery, workstation, W, H, seatLocations, starField, renderMeeting, loungePet } from './art'
 import { drawHead } from './floor/pixels'
 import { Staff, colors } from './studio'
+import { tr } from './lang'
 
 export function PixelPortrait({ p, size = 38 }: { p: Staff; size?: number }) {
   const el = useRef<HTMLCanvasElement>(null)
@@ -180,7 +181,7 @@ export function Room({ people, working, meet, open, move, hire, quiet, lighting 
             ref={bg}
             width={W}
             height={H}
-            aria-label="노을이 보이는 픽셀 오피스"
+            aria-label={tr('노을이 보이는 픽셀 오피스', 'Pixel office with a sunset view')}
           />
           <canvas ref={front} width={W} height={H} aria-hidden />
           {people.map((p) => {
@@ -190,7 +191,13 @@ export function Room({ people, working, meet, open, move, hire, quiet, lighting 
               <button
                 key={p.id}
                 className={`station ${target === p.seat ? 'focused' : ''} ${busy ? 'doing' : ''}`}
-                aria-label={p.name + (meet ? ' 진행자 선택' : edit ? ' 자리 선택' : ' 대화')}
+                aria-label={
+                  meet
+                    ? tr(p.name + ' 진행자 선택', 'Choose ' + p.name + ' as facilitator')
+                    : edit
+                      ? tr(p.name + ' 자리 선택', 'Select the seat of ' + p.name)
+                      : tr(p.name + ' 대화', 'Chat with ' + p.name)
+                }
                 title={p.name + ' · ' + p.role}
                 style={{
                   left: (x / W) * 100 + '%',
@@ -221,7 +228,7 @@ export function Room({ people, working, meet, open, move, hire, quiet, lighting 
           })}
           {!people.length && (
             <button className="primary emptyHire" onClick={hire}>
-              <Plus size={18} /> 첫 직원 채용
+              <Plus size={18} /> {tr('첫 직원 채용', 'Add first member')}
             </button>
           )}
         </div>
@@ -231,36 +238,40 @@ export function Room({ people, working, meet, open, move, hire, quiet, lighting 
           <div className="roomtools">
             <button
               className={edit ? 'toolOn' : ''}
-              title="직원 자리 교환"
+              title={tr('직원 자리 교환', 'Swap teammate seats')}
               onClick={() => {
                 setEdit(!edit)
                 setTarget(-1)
               }}
             >
               {edit ? <Check /> : <Armchair />}
-              <span>{edit ? '배치 완료' : '자리 배치'}</span>
+              <span>{edit ? tr('배치 완료', 'Done arranging') : tr('자리 배치', 'Arrange seats')}</span>
             </button>
             <div className="zoom">
               <button
-                title="축소"
-                aria-label="축소"
+                title={tr('축소', 'Zoom out')}
+                aria-label={tr('축소', 'Zoom out')}
                 disabled={zoom <= 0.75}
                 onClick={() => adjust(-0.25)}
               >
                 <Minus />
               </button>
-              <button className="percent" title="기본 크기" onClick={reset}>
+              <button className="percent" title={tr('기본 크기', 'Default size')} onClick={reset}>
                 {Math.round(zoom * 100)}%
               </button>
               <button
-                title="확대"
-                aria-label="확대"
+                title={tr('확대', 'Zoom in')}
+                aria-label={tr('확대', 'Zoom in')}
                 disabled={zoom >= 2.35}
                 onClick={() => adjust(0.25)}
               >
                 <Plus />
               </button>
-              <button title="화면에 맞추기" aria-label="화면에 맞추기" onClick={reset}>
+              <button
+                title={tr('화면에 맞추기', 'Fit to screen')}
+                aria-label={tr('화면에 맞추기', 'Fit to screen')}
+                onClick={reset}
+              >
                 <Maximize />
               </button>
             </div>
@@ -269,10 +280,13 @@ export function Room({ people, working, meet, open, move, hire, quiet, lighting 
             <div className="moveHint">
               <Move size={16} />
               {people.length < 2
-                ? '직원을 두 명 이상 채용하면 자리를 교환할 수 있어요.'
+                ? tr(
+                    '직원을 두 명 이상 채용하면 자리를 교환할 수 있어요.',
+                    'Add at least two members to swap seats.',
+                  )
                 : target < 0
-                  ? '이동할 직원을 선택하세요'
-                  : '자리를 바꿀 상대를 선택하세요'}
+                  ? tr('이동할 직원을 선택하세요', 'Select a teammate to move')
+                  : tr('자리를 바꿀 상대를 선택하세요', 'Select who to swap seats with')}
             </div>
           )}
         </>

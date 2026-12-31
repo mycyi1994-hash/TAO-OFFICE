@@ -19,6 +19,8 @@ import {
 import { isExample, ownsJob } from './examples'
 import { type Job, type Staff } from './studio'
 import { type Navigation } from './workspace'
+import { progress } from './flow'
+import { showDate, stageLabel, tr } from './lang'
 
 export function peopleFor(job: Job, people: Staff[]) {
   const crew = Array.from(new Set([job.ownerId, ...(job.participants ?? [])]))
@@ -44,18 +46,20 @@ function Owners({ job, people }: { job: Job; people: Staff[] }) {
   const full = crew.map((p) => p.name).join(' · ') || job.by
   return (
     <span title={full} className="oh-names">
-      {crew.length > 3 ? crew[0].name + ' 외 ' + (crew.length - 1) + '명' : full}
+      {crew.length > 3
+        ? tr(crew[0].name + ' 외 ' + (crew.length - 1) + '명', crew[0].name + ' +' + (crew.length - 1))
+        : full}
     </span>
   )
 }
 function Kind({ job }: { job: Job }) {
-  const Glyph = job.title.includes('회의')
+  const Glyph = /회의|meeting/i.test(job.title)
     ? UsersRound
     : job.title.includes('FAQ')
       ? MessagesSquare
-      : job.title.includes('보고서') || job.title.includes('분석')
+      : /보고서|분석|report|analysis/i.test(job.title)
         ? ChartNoAxesColumn
-        : job.title.includes('대조')
+        : /대조|reconciliation/i.test(job.title)
           ? Files
           : job.stage === '검토 대기'
             ? NotebookPen
@@ -69,14 +73,28 @@ function Kind({ job }: { job: Job }) {
 
 function reviewSummary(job: Job) {
   if (!job.revision?.length && isExample(job) && job.id === 'example-0')
-    return 'A01은 10 USDC를 더 받았고, A10은 수령 기록이 없습니다.'
+    return tr(
+      'A01은 10 USDC를 더 받았고, A10은 수령 기록이 없습니다.',
+      'A01 received 10 USDC too much and A10 has no payout record.',
+    )
   if (!job.revision?.length && isExample(job) && job.id === 'example-2')
-    return '보상 조회 방법과 미수령 시 문의 절차를 정리했습니다.'
+    return tr(
+      '보상 조회 방법과 미수령 시 문의 절차를 정리했습니다.',
+      'Covers how to check a reward and where to ask when it is missing.',
+    )
   return (
     job.body
       .split('\n')
       .map((s) => s.trim())
       .find((s) => s.length > 15) || job.body
+  )
+}
+
+// Team work shows how far it has come. A run that is not executing says so instead of looking busy.
+function runLabel(job: Job, running: boolean) {
+  const { done, total } = progress(job.flow!)
+  return (
+    (running ? tr('진행 중', 'In progress') : tr('멈춤', 'Stopped')) + (total ? ' ' + done + '/' + total : '')
   )
 }
 
@@ -95,7 +113,7 @@ export function DocumentText({ job }: { job: Job }) {
           <p key={i}>{text}</p>
         ),
       )}
-      {!paragraphs.length && <p>아직 작성된 내용이 없습니다.</p>}
+      {!paragraphs.length && <p>{tr('아직 작성된 내용이 없습니다.', 'Nothing has been written yet.')}</p>}
     </div>
   )
 }
@@ -116,13 +134,13 @@ export function JobFilter({
   return (
     <label className="jobFilter" data-on={!!stage}>
       <ListFilter />
-      {stage || '모든 상태'}
+      {stage ? stageLabel(stage) : tr('모든 상태', 'All stages')}
       <ChevronDown />
       <select aria-label={label} value={stage} onChange={(e) => change(e.target.value)}>
-        <option value="">모든 상태</option>
+        <option value="">{tr('모든 상태', 'All stages')}</option>
         {options.map((s) => (
           <option key={s} value={s}>
-            {s}
+            {stageLabel(s)}
           </option>
         ))}
       </select>
@@ -130,8 +148,8 @@ export function JobFilter({
   )
 }
 
-type Props = { jobs: Job[]; people: Staff[]; nav: Navigation; start: () => void }
-export function WorkOverview({ jobs, people, nav, start }: Props) {
+type Props = { jobs: Job[]; people: Staff[]; nav: Navigation; start: () => void; running?: string[] }
+export function WorkOverview({ jobs, people, nav, start, running = [] }: Props) {
   const [opened, peek] = useState('')
   const [status, filter] = useState('')
   const inbox = jobs.filter((j) => j.stage === '검토 대기')
@@ -179,21 +197,21 @@ export function WorkOverview({ jobs, people, nav, start }: Props) {
           onClick={() => nav.report(j)}
           onKeyDown={(e) => keys(e, j.id)}
           aria-keyshortcuts="Space ArrowUp ArrowDown"
-          aria-label={review ? j.title + ' 검토' : undefined}
+          aria-label={review ? tr(j.title + ' 검토', 'Review ' + j.title) : undefined}
         >
           <Kind job={j} />
           <span className="lineTitle">
             <strong>{j.title}</strong>
-            {mixed && isExample(j) && <small>예시</small>}
+            {mixed && isExample(j) && <small>{tr('예시', 'Sample')}</small>}
           </span>
           <span className="lineOwner" title={j.by}>
             <Owners job={j} people={people} />
           </span>
           <span className="lineStatus" data-stage={j.stage}>
             {j.stage === '승인 완료' ? <CircleCheck /> : <CircleDashed />}
-            {j.stage}
+            {j.flow && j.stage === '진행 중' ? runLabel(j, running.includes(j.id)) : stageLabel(j.stage)}
           </span>
-          <time title={'수정 시각 ' + j.date}>
+          <time title={tr('수정 시각 ' + j.date, 'Edited ' + showDate(j.date))}>
             {lastEdited(j.date).replace(
               /(\d+)월 (\d+)일 /,
               (_, m, d) => m.padStart(2, '0') + '.' + d.padStart(2, '0') + '  ',
@@ -203,8 +221,14 @@ export function WorkOverview({ jobs, people, nav, start }: Props) {
         <button
           type="button"
           aria-expanded={expanded}
-          aria-label={j.title + (expanded ? ' 미리보기 닫기' : ' 미리보기')}
-          title={expanded ? '미리보기 닫기 · Esc' : '미리보기 · Space'}
+          aria-label={
+            expanded
+              ? tr(j.title + ' 미리보기 닫기', 'Close preview of ' + j.title)
+              : tr(j.title + ' 미리보기', 'Preview ' + j.title)
+          }
+          title={
+            expanded ? tr('미리보기 닫기 · Esc', 'Close preview · Esc') : tr('미리보기 · Space', 'Preview · Space')
+          }
           className="jobPeek"
           onClick={(e) => {
             peek(expanded ? '' : j.id)
@@ -220,13 +244,13 @@ export function WorkOverview({ jobs, people, nav, start }: Props) {
             <DocumentText job={j} />
             <div className="peekActions">
               <button className="readEntire" onClick={() => nav.report(j)}>
-                {review ? '검토하고 결재하기' : '문서 열기'}
+                {review ? tr('검토하고 결재하기', 'Review and approve') : tr('문서 열기', 'Open document')}
                 <ArrowRight />
               </button>
               {peopleFor(j, people).map((owner) => (
                 <button key={owner.id} onClick={() => nav.chat(owner)}>
                   <MessageSquareText />
-                  {owner.name}에게 질문
+                  {tr(owner.name + '에게 질문', 'Ask ' + owner.name)}
                 </button>
               ))}
             </div>
@@ -258,7 +282,7 @@ export function WorkOverview({ jobs, people, nav, start }: Props) {
               peek('')
             }}
           >
-            최근 업무
+            {tr('최근 업무', 'Recent tasks')}
           </button>
           <button
             aria-pressed={waiting}
@@ -268,13 +292,13 @@ export function WorkOverview({ jobs, people, nav, start }: Props) {
               peek('')
             }}
           >
-            검토 대기 <span>{inbox.length}</span>
+            {tr('검토 대기', 'In review')} <span>{inbox.length}</span>
           </button>
           <div className="rightTools">
-            {jobs.length > 0 && jobs.every(isExample) && <small>예시 업무</small>}
+            {jobs.length > 0 && jobs.every(isExample) && <small>{tr('예시 업무', 'Sample tasks')}</small>}
             <button
-              title="필터"
-              aria-label="필터"
+              title={tr('필터', 'Filter')}
+              aria-label={tr('필터', 'Filter')}
               aria-expanded={filters}
               data-filtered={!!(stage || picked)}
               onClick={() => setFilters(!filters)}
@@ -283,9 +307,11 @@ export function WorkOverview({ jobs, people, nav, start }: Props) {
             </button>
             <button
               onClick={() => nav.open(waiting ? 'approval' : 'jobs')}
-              aria-label={waiting ? '검토 요청 모두 보기' : '업무 모두 보기'}
+              aria-label={
+                waiting ? tr('검토 요청 모두 보기', 'See all review requests') : tr('업무 모두 보기', 'See all tasks')
+              }
             >
-              전체 보기
+              {tr('전체 보기', 'See all')}
               <ChevronRight />
             </button>
           </div>
@@ -294,17 +320,17 @@ export function WorkOverview({ jobs, people, nav, start }: Props) {
           <div className="queueFilters">
             <label className="jobFilter personFilter" data-on={!!picked}>
               <UsersRound />
-              <span>{picked?.name || '모든 담당자'}</span>
+              <span>{picked?.name || tr('모든 담당자', 'All owners')}</span>
               <ChevronDown />
               <select
-                aria-label="최근 업무 담당자"
+                aria-label={tr('최근 업무 담당자', 'Owner of recent tasks')}
                 value={picked?.id || ''}
                 onChange={(e) => {
                   assignee(e.target.value)
                   peek('')
                 }}
               >
-                <option value="">모든 담당자</option>
+                <option value="">{tr('모든 담당자', 'All owners')}</option>
                 {options.map((p) => (
                   <option value={p.id} key={p.id}>
                     {p.name}
@@ -319,7 +345,7 @@ export function WorkOverview({ jobs, people, nav, start }: Props) {
                   filter(s)
                   peek('')
                 }}
-                label="최근 업무 상태"
+                label={tr('최근 업무 상태', 'Stage of recent tasks')}
                 jobs={rest}
               />
             )}
@@ -331,7 +357,7 @@ export function WorkOverview({ jobs, people, nav, start }: Props) {
                   peek('')
                 }}
               >
-                필터 초기화
+                {tr('필터 초기화', 'Clear filters')}
               </button>
             )}
           </div>
@@ -339,7 +365,7 @@ export function WorkOverview({ jobs, people, nav, start }: Props) {
         {visible.slice(0, 5).map(row)}
         {visible.length > 5 && (
           <button className="seeRemainder" onClick={() => nav.open(waiting ? 'approval' : 'jobs')}>
-            전체 {visible.length}건 보기
+            {tr('전체 ' + visible.length + '건 보기', 'See all ' + visible.length)}
             <ChevronRight />
           </button>
         )}
@@ -347,7 +373,7 @@ export function WorkOverview({ jobs, people, nav, start }: Props) {
           <div className="indexEmpty" role="status">
             {picked || stage ? (
               <>
-                <span>조건에 맞는 업무가 없습니다.</span>
+                <span>{tr('조건에 맞는 업무가 없습니다.', 'No task matches the filter.')}</span>
                 {!filters && (
                   <button
                     onClick={() => {
@@ -355,16 +381,16 @@ export function WorkOverview({ jobs, people, nav, start }: Props) {
                       filter('')
                     }}
                   >
-                    필터 초기화
+                    {tr('필터 초기화', 'Clear filters')}
                   </button>
                 )}
               </>
             ) : waiting ? (
-              '검토할 업무가 없습니다.'
+              tr('검토할 업무가 없습니다.', 'Nothing to review.')
             ) : (
               <>
-                <span>새로 맡긴 업무가 여기에 표시됩니다.</span>
-                <button onClick={start}>업무 배정하기</button>
+                <span>{tr('새로 맡긴 업무가 여기에 표시됩니다.', 'Tasks you assign appear here.')}</span>
+                <button onClick={start}>{tr('업무 배정하기', 'Assign a task')}</button>
               </>
             )}
           </div>

@@ -9,6 +9,7 @@ import { type Desk, Sheet } from './common'
 import { type Staff, chatKey } from './studio'
 import type { Navigation } from './workspace'
 import { isExample, isLiveJob } from './examples'
+import { english, setLang, syncLabel, tr } from './lang'
 
 type Props = {
   d: Desk
@@ -29,6 +30,7 @@ type Props = {
   active?: Staff
   office: boolean
   seat: (id: string) => void
+  running: string[]
 }
 export function TeamHome({
   d,
@@ -49,6 +51,7 @@ export function TeamHome({
   conversation,
   chatting,
   children,
+  running,
 }: Props) {
   const { title, people } = d.data
 
@@ -90,35 +93,42 @@ export function TeamHome({
         add={() => nav.open('hire')}
         manage={() => nav.open('members')}
         settings={settings}
-        links={[[Inbox, '결재함', () => nav.open('approval'), inbox.length]]}
+        english={english()}
+        links={[[Inbox, tr('결재함', 'Approvals'), () => nav.open('approval'), inbox.length]]}
         tools={[
-          [History, '팀 활동', () => nav.open('activity')],
-          [ScanLine, '캠페인 점검', () => nav.open('campaign')],
-          [BookOpen, '회사 기억', () => nav.open('rules')],
+          [History, tr('팀 활동', 'Team activity'), () => nav.open('activity')],
+          [ScanLine, tr('캠페인 점검', 'Campaign check'), () => nav.open('campaign')],
+          [BookOpen, tr('회사 기억', 'Company memory'), () => nav.open('rules')],
         ]}
-        bottom={[Network, '서브넷 연결', () => nav.open('network')]}
+        bottom={[Network, tr('서브넷 연결', 'Subnets'), () => nav.open('network')]}
         extra={
           <>
-            <span>{d.sync}</span>
-            <button onClick={() => nav.open('jobs')}>업무 보드</button>
+            <span>{syncLabel(d.sync)}</span>
+            <button onClick={() => nav.open('jobs')}>{tr('업무 보드', 'Task board')}</button>
             <button onClick={tour}>English tour</button>
-            {work.some(isExample) && <button onClick={() => confirm(true)}>예시 업무 지우기</button>}
+            <button onClick={() => setLang(english() ? 'ko' : 'en')}>{english() ? '한국어로 보기' : 'English'}</button>
+            {work.some(isExample) && (
+              <button onClick={() => confirm(true)}>{tr('예시 업무 지우기', 'Remove sample tasks')}</button>
+            )}
           </>
         }
-        status={d.live ? '실시간 모드' : '체험 모드'}
+        status={d.live ? tr('실시간 모드', 'Live mode') : tr('체험 모드', 'Demo mode')}
         live={d.live}
         connection={() => nav.open('network')}
         page={office ? 'office' : active ? 'person' : 'home'}
         back={
           !office && active
-            ? { name: nav.officeOrigin ? '픽셀 오피스' : '팀 홈', run: nav.back }
+            ? {
+                name: nav.officeOrigin ? tr('픽셀 오피스', 'Pixel office') : tr('팀 홈', 'Team home'),
+                run: nav.back,
+              }
             : undefined
         }
         actions={
           <>
             <button
               className="oh-btn"
-              aria-label="회의 소집"
+              aria-label={tr('회의 소집', 'Call meeting')}
               onClick={() => {
                 const who = people.find((p) => p.id === recipient) ?? people[0]
                 if (atHome && who) request(draft, who, 'meeting')
@@ -126,7 +136,7 @@ export function TeamHome({
               }}
             >
               <Video />
-              <span>팀 회의</span>
+              <span>{tr('팀 회의', 'Team meeting')}</span>
             </button>
           </>
         }
@@ -136,7 +146,7 @@ export function TeamHome({
             <div className="oh-scroll">
               <div className="entryDesk">
                 <RequestBox
-                  key={String(d.live)}
+                  key={'request-' + d.live}
                   recipient={recipient}
                   onSelect={setRecipient}
                   group={start}
@@ -151,7 +161,14 @@ export function TeamHome({
                     if (p) request(text, p, mode)
                   }}
                 />
-                <WorkOverview key={String(d.live)} jobs={work} people={people} nav={nav} start={start} />
+                <WorkOverview
+                  key={'work-' + d.live}
+                  jobs={work}
+                  people={people}
+                  nav={nav}
+                  start={start}
+                  running={running}
+                />
               </div>
             </div>
           ) : (
@@ -159,14 +176,20 @@ export function TeamHome({
           ))}
       </WorkspaceShell>
       {askClear && (
-        <Sheet small title="예시 업무 삭제" onClose={() => confirm(false)}>
+        <Sheet small title={tr('예시 업무 삭제', 'Remove sample tasks')} onClose={() => confirm(false)}>
           <div className="sheetBody">
-            예시 업무 {work.filter(isExample).length}건과 그 안의 수정 내역을 삭제합니다. 직접 만든
-            업무와 회사 규칙은 유지됩니다.
+            {tr(
+              '예시 업무 ' +
+                work.filter(isExample).length +
+                '건과 그 안의 수정 내역을 삭제합니다. 직접 만든 업무와 회사 규칙은 유지됩니다.',
+              'This removes ' +
+                work.filter(isExample).length +
+                ' sample tasks and their revision history. Tasks you created and company rules stay.',
+            )}
           </div>
           <div className="foot">
             <button className="soft" onClick={() => confirm(false)}>
-              취소
+              {tr('취소', 'Cancel')}
             </button>
             <button
               className="danger"
@@ -175,7 +198,7 @@ export function TeamHome({
                 confirm(false)
               }}
             >
-              삭제
+              {tr('삭제', 'Remove')}
             </button>
           </div>
         </Sheet>

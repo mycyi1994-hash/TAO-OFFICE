@@ -1,0 +1,96 @@
+1
+00:00:00,572 --> 00:00:04,486
+TAO Office is an AI operations team for Web3 campaigns.
+
+2
+00:00:04,486 --> 00:00:09,111
+You give the team a brief, they do the work on Bittensor subnets,
+
+3
+00:00:09,111 --> 00:00:11,032
+and you approve the result.
+
+4
+00:00:11,585 --> 00:00:15,244
+Hand a request to the team. The lead splits it into steps.
+
+5
+00:00:15,244 --> 00:00:19,029
+The researcher and the community manager each do their part,
+
+6
+00:00:19,029 --> 00:00:22,435
+and the lead reviews the result before it reaches you.
+
+7
+00:00:23,347 --> 00:00:28,732
+This recording runs in demo mode with scripted replies. In live mode,
+
+8
+00:00:28,732 --> 00:00:31,931
+planning and review run on Chutes (SN64),
+
+9
+00:00:31,931 --> 00:00:36,457
+and research steps search the web through Desearch (SN22).
+
+10
+00:00:37,009 --> 00:00:41,292
+Nothing leaves the office without approval. You can edit the result,
+
+11
+00:00:41,292 --> 00:00:45,889
+request changes, or approve it and add a rule the team follows next time.
+
+12
+00:00:46,440 --> 00:00:49,344
+Now the case this office was built for.
+
+13
+00:00:49,344 --> 00:00:55,150
+A campaign promised ten people 10 USDC each, and the sender spent exactly 100.
+
+14
+00:00:55,702 --> 00:00:59,577
+But one address was paid twice and one received nothing.
+
+15
+00:00:59,577 --> 00:01:02,344
+A check of the total would approve this.
+
+16
+00:01:02,344 --> 00:01:07,602
+TAO Office checks every address and holds the notice that everyone was paid.
+
+17
+00:01:08,897 --> 00:01:12,979
+The transfer evidence comes from Blockmachine (SN19).
+
+18
+00:01:12,979 --> 00:01:17,907
+This read of a finalized block on Base is live and needs no key.
+
+19
+00:01:18,852 --> 00:01:20,786
+The team sits in a pixel office,
+
+20
+00:01:20,786 --> 00:01:24,412
+where you can see who is working and hand out the next task.
+
+21
+00:01:24,966 --> 00:01:27,560
+Today one subnet is verified live,
+
+22
+00:01:27,560 --> 00:01:32,518
+and four more are integrated and tested with simulated responses.
+
+23
+00:01:32,518 --> 00:01:37,552
+The next step is a pilot with five campaign operators. TAO Office,
+
+24
+00:01:37,552 --> 00:01:41,366
+built for the Bittensor Global Hackathon, Track 3.
+

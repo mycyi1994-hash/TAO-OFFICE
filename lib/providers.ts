@@ -249,16 +249,25 @@ export async function generate(
     45000,
   )) as {
     id?: string
-    choices?: Array<{ message?: { content?: string } }>
+    choices?: Array<{ message?: { content?: string | null }; finish_reason?: string | null }>
     usage?: { total_tokens: number }
   }
-  const txt = result.choices?.[0]?.message?.content?.trim()
-  if (!txt) throw new Failure('SN64가 빈 응답을 반환했습니다.')
+  const choice = result.choices?.[0]
+  // A cut-off answer is reported to the reviewer. It is never passed off as complete.
+  const truncated = choice?.finish_reason === 'length'
+  const txt = choice?.message?.content?.trim()
+  if (!txt)
+    throw new Failure(
+      truncated
+        ? 'SN64 모델이 답변을 쓰기 전에 길이 한도에 도달했습니다. 다른 모델을 선택해 주세요.'
+        : 'SN64가 빈 응답을 반환했습니다.',
+    )
   return {
     text: txt.slice(0, 9600),
     model: active,
     tokens: result.usage?.total_tokens ?? null,
     requestId: result.id || '',
+    truncated,
   }
 }
 async function rpc<T>(s: Secrets, method: string, params: unknown[]): Promise<T> {

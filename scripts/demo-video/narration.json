@@ -1,0 +1,47 @@
+[
+  {
+    "id": "intro",
+    "spoken": "TAO Office is an A.I. operations team for Web3 campaigns. You give the team a brief, they do the work on Bittensor subnets, and you approve the result.",
+    "caption": "TAO Office is an AI operations team for Web3 campaigns. You give the team a brief, they do the work on Bittensor subnets, and you approve the result."
+  },
+  {
+    "id": "team",
+    "spoken": "Hand a request to the team. The lead splits it into steps. The researcher and the community manager each do their part, and the lead reviews the result before it reaches you.",
+    "caption": "Hand a request to the team. The lead splits it into steps. The researcher and the community manager each do their part, and the lead reviews the result before it reaches you."
+  },
+  {
+    "id": "live",
+    "spoken": "This recording runs in demo mode with scripted replies. In live mode, planning and review run on Chutes, subnet sixty-four, and research steps search the web through Desearch, subnet twenty-two.",
+    "caption": "This recording runs in demo mode with scripted replies. In live mode, planning and review run on Chutes (SN64), and research steps search the web through Desearch (SN22)."
+  },
+  {
+    "id": "approve",
+    "spoken": "Nothing leaves the office without approval. You can edit the result, request changes, or approve it and add a rule the team follows next time.",
+    "caption": "Nothing leaves the office without approval. You can edit the result, request changes, or approve it and add a rule the team follows next time."
+  },
+  {
+    "id": "case",
+    "spoken": "Now the case this office was built for. A campaign promised ten people ten U.S.D.C. each, and the sender spent exactly one hundred.",
+    "caption": "Now the case this office was built for. A campaign promised ten people 10 USDC each, and the sender spent exactly 100."
+  },
+  {
+    "id": "double",
+    "spoken": "But one address was paid twice and one received nothing. A check of the total would approve this. TAO Office checks every address and holds the notice that everyone was paid.",
+    "caption": "But one address was paid twice and one received nothing. A check of the total would approve this. TAO Office checks every address and holds the notice that everyone was paid."
+  },
+  {
+    "id": "sn19",
+    "spoken": "The transfer evidence comes from Blockmachine, subnet nineteen. This read of a finalized block on Base is live and needs no key.",
+    "caption": "The transfer evidence comes from Blockmachine (SN19). This read of a finalized block on Base is live and needs no key."
+  },
+  {
+    "id": "office",
+    "spoken": "The team sits in a pixel office, where you can see who is working and hand out the next task.",
+    "caption": "The team sits in a pixel office, where you can see who is working and hand out the next task."
+  },
+  {
+    "id": "close",
+    "spoken": "Today one subnet is verified live, and four more are integrated and tested with simulated responses. The next step is a pilot with five campaign operators. TAO Office, built for the Bittensor Global Hackathon, track three.",
+    "caption": "Today one subnet is verified live, and four more are integrated and tested with simulated responses. The next step is a pilot with five campaign operators. TAO Office, built for the Bittensor Global Hackathon, Track 3."
+  }
+]

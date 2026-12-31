@@ -4,6 +4,14 @@ import { ClipboardList, ArrowDownToLine } from 'lucide-react'
 import type { Run } from './studio'
 import { stepsFor, units, idFor, evidenceIndex } from './audit'
 import { CopyAction, fileDownload } from './common'
+import { tr, english } from './lang'
+const stepNames: Record<string, string> = {
+  '참가자 공지': 'Participant notice',
+  '자주 묻는 질문': 'FAQ',
+  '파트너 보고서': 'Partner report',
+  '다음 회차 인계': 'Next-round handoff',
+}
+const stepLabel = (label: string) => (english() ? (stepNames[label] ?? label) : label)
 export function Memos({ r }: { r: Run }) {
   const [index, pick] = useState(0)
   const entries = stepsFor(r),
@@ -12,7 +20,7 @@ export function Memos({ r }: { r: Run }) {
   return (
     <section className="results">
       <div className="split">
-        <h4>검토할 문서</h4>
+        <h4>{tr('검토할 문서', 'Documents to review')}</h4>
         <CopyAction text={active[1]} />
       </div>
       <div className="flex segments">
@@ -22,13 +30,13 @@ export function Memos({ r }: { r: Run }) {
             className={'slim ' + (active[0] === label ? 'selected' : '')}
             onClick={() => pick(i)}
           >
-            {label}
+            {stepLabel(label)}
           </button>
         ))}
       </div>
       <div className="paper">{active[1]}</div>
       <details className="why" key={active[0]}>
-        <summary>이 문서의 근거</summary>
+        <summary>{tr('이 문서의 근거', 'Evidence for this document')}</summary>
         <p>{active[2]}</p>
         {active[0] === '참가자 공지' && (
           <>
@@ -69,9 +77,13 @@ export function Ledger({
 }) {
   return (
     <details className="ledgerD">
-      <summary>수령 주소별 대조표 · {paid.length}개</summary>
+      <summary>
+        {tr('수령 주소별 대조표 · ', 'Reconciliation by recipient address · ')}
+        {paid.length}
+        {tr('개', '')}
+      </summary>
       <div className="split">
-        <small>단위 USDC · 명단 순서 기준</small>
+        <small>{tr('단위 USDC · 명단 순서 기준', 'Amounts in USDC · in roster order')}</small>
         <button
           className="soft slim"
           onClick={() =>
@@ -94,8 +106,14 @@ export function Ledger({
       <table>
         <thead>
           <tr>
-            {['대상', '약속', '확인', '인정', '상태'].map((a) => (
-              <th key={a}>{a}</th>
+            {[
+              ['대상', 'Recipient'],
+              ['약속', 'Promised'],
+              ['확인', 'Observed'],
+              ['인정', 'Credited'],
+              ['상태', 'Status'],
+            ].map(([a, en]) => (
+              <th key={a}>{tr(a, en)}</th>
             ))}
           </tr>
         </thead>
@@ -110,7 +128,11 @@ export function Ledger({
               <td>{units(v)}</td>
               <td>{units(Math.min(due[i], v))}</td>
               <td className={v === due[i] ? 'okText' : 'warnText'}>
-                {v === due[i] ? '일치' : v > due[i] ? '초과' : '미확인'}
+                {v === due[i]
+                  ? tr('일치', 'Matched')
+                  : v > due[i]
+                    ? tr('초과', 'Over')
+                    : tr('미확인', 'Unconfirmed')}
               </td>
             </tr>
           ))}
@@ -124,22 +146,45 @@ export function RunPanel({ r, mode }: { r: Run; mode: string }) {
   return (
     <details>
       <summary>
-        실행 기록 · {mode === '합성 시연' ? '합성 데이터' : list.length + '개 서비스 기여'}
+        {tr('실행 기록 · ', 'Run record · ')}
+        {mode === '합성 시연'
+          ? tr('합성 데이터', 'Synthetic data')
+          : tr(
+              list.length + '개 서비스 기여',
+              list.length + (list.length === 1 ? ' service contributed' : ' services contributed'),
+            )}
       </summary>
       <p>
         {r.key} · {r.at}
       </p>
       <p>
         {mode === '합성 시연'
-          ? '합성 사례입니다. 실제 API 호출은 없어요.'
-          : list.map((v) => 'SN' + v).join(' · ') + ' ｜ 실제 비용은 제공사 내역과 대조하세요.'}
+          ? tr(
+              '합성 사례입니다. 실제 API 호출은 없어요.',
+              'This is a synthetic case. No real API calls were made.',
+            )
+          : list.map((v) => 'SN' + v).join(' · ') +
+            tr(
+              ' ｜ 실제 비용은 제공사 내역과 대조하세요.',
+              ' | Check actual costs against each provider statement.',
+            )}
       </p>
       {r.trace?.map((s, i) => <p key={i}>{s}</p>)}
-      <p>공식 기준 · {r.official}</p>
-      <p>문의 · {r.notes}</p>
+      <p>
+        {tr('공식 기준 · ', 'Official terms · ')}
+        {r.official}
+      </p>
+      <p>
+        {tr('문의 · ', 'Questions · ')}
+        {r.notes}
+      </p>
       {r.logIds.length > 0 && (
         <details>
-          <summary>지급 근거 ID · {r.logIds.length}건</summary>
+          <summary>
+            {tr('지급 근거 ID · ', 'Payout evidence IDs · ')}
+            {r.logIds.length}
+            {tr('건', '')}
+          </summary>
           {r.logIds.map((v, i) => {
             const link = r.allocations?.find(([, n]) => n === i)
             return (
@@ -147,7 +192,7 @@ export function RunPanel({ r, mode }: { r: Run; mode: string }) {
                 event.{i}{' '}
                 {link
                   ? '· ' +
-                    (link[0] === 0 ? '명단 밖' : idFor(link[0] - 1)) +
+                    (link[0] === 0 ? tr('명단 밖', 'Off roster') : idFor(link[0] - 1)) +
                     ' · ' +
                     units(link[2]) +
                     ' USDC'
@@ -170,7 +215,7 @@ export function RunPanel({ r, mode }: { r: Run; mode: string }) {
         }
       >
         <ClipboardList />
-        실행 기록 JSON
+        {tr('실행 기록 JSON', 'Run record JSON')}
       </button>
     </details>
   )

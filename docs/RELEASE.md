@@ -15,13 +15,34 @@ Draft for the organizer via the official event page. It has not been sent.
 - [ ] Confirm registration, checkpoint status and written organizer guidance.
 - [ ] Confirm all human members are 18 or older and meet the location, sanctions and affiliation rules. The entry has 1 to 5 humans. Each person joins only one team and project. Virtual employees have no bearing on team size.
 - [ ] Confirm the project name, description and Track 3 selection. Disclose reused framework tooling, any earlier work and AI-assisted development accurately in the README and form. Do not reuse an award entry without the required substantial new work.
-- [ ] Confirm publication rights, provider terms and the application license with the owner. MIT is one possible choice. No application license grant is made by this repository. Preserve third-party notices.
+- [ ] Confirm the application license with the owner. The repository now carries the MIT License, the same choice as the owner's PROJECT-BANNS repository. It was added on 31 December 2026 as the default and has not been confirmed separately, so change it before submission if another license is wanted. Also confirm publication rights and provider terms. Preserve third-party notices.
 - [ ] Review the public GitHub repository against the open-source requirement. Include source, setup instructions, technical documentation, reviewed license and reproducible sample. Remove secrets, account identifiers, private reports, deployment identifiers, personal details and unpublished materials.
 - [ ] Complete the live five-service protocol using authorized data and accounts. Confirm actual model, budget, storage permissions and source rights. Show how removing each provider changes the product. The maximum published bonus for five meaningful integrations is 10. A configured endpoint or multiple models alone do not establish eligibility.
-- [ ] Review the new public demo, video and short market-entry pitch in a clean session. The owner-only prototype URL is not a public judging link. Verify the actual load, state isolation, spending limits and failure messages before widening access.
+- [ ] Turn on the public demo: Settings → Pages → Source: GitHub Actions. The Pages workflow then publishes the standalone demo from `main` at https://mycyi1994-hash.github.io/TAO-OFFICE/ (demo mode only, no backend, no keys). This address can serve as the Project URL until a server deployment exists.
+- [ ] Review the public demo, the [narrated video](TAO-Office-EN.mp4) and the [pitch](PITCH.md) in a clean session. The owner-only prototype URL is not a public judging link. Verify the actual load, state isolation, spending limits and failure messages before widening access.
 - [ ] Check the social showcase instructions and submit its evidence only after authorization. Do the same for final submission. Save confirmation in the private project. Track 1's testnet NetUID requirement is outside this Track 3 proposal.
 - [ ] Keep payout addresses and KYC materials private. Confirm any payout process through the organizer.
 
+## Checkpoint 3 · Build in Public
+
+The official page asks for a post on X with the project name and track, the problem and current milestone, at least one visual, the tags @OTFederation @opentensor @HackQuest_ and the hashtags #Bittensor #2026BittensorGlobalHackathon #BittensorFederation. Paste the post URL into https://xsxo494365r.typeform.com/to/EJg4wU9k before 16 January 2027 (the schedule shows 15 January 23:59 UTC+8). Nothing has been posted.
+
+Draft post (277 characters):
+
+> Building TAO Office for the #2026BittensorGlobalHackathon, Track 3: Build with Subnets.
+>
+> AI ops team for Web3 payouts. Catches a winner paid twice and one left unpaid even when the total matches. PoC works.
+>
+> @OTFederation @opentensor @HackQuest_ #Bittensor #BittensorFederation
+
+Suggested visual: [team task in English](screens/english-team-run.png), or a 15 to 30 second cut of the campaign check from the narrated video.
+
+Optional reply with the milestone and the repository link:
+
+> Milestone: working prototype in English and Korean. A lead splits a request, teammates work in turn, and nothing ships without approval. Live Base USDC reads through Blockmachine (SN19) today. Chutes (SN64) and Desearch (SN22) are next.
+>
+> https://github.com/mycyi1994-hash/TAO-OFFICE
+
 ## Current release boundary
 
-The prototype, offline exercise, evidence files, pitch and [demo video](TAO-Office.mp4) are ready for review. The source is available at [TAO-OFFICE](https://github.com/mycyi1994-hash/TAO-OFFICE). No public product deployment, external outreach, social post, vote, entry submission, purchase, prize claim or fund transfer is included. No user interviews or production load test have been conducted. The archive readback test is a local simulation until credentials and a private bucket are supplied through a server environment.
+The prototype, offline exercise, evidence files, pitch and [narrated demo video](TAO-Office-EN.mp4) are ready for review. The source is available at [TAO-OFFICE](https://github.com/mycyi1994-hash/TAO-OFFICE). A Pages workflow for the standalone demo is in the repository and publishes once Pages is switched on. No server deployment, external outreach, social post, vote, entry submission, purchase, prize claim or fund transfer is included. No user interviews or production load test have been conducted. The archive readback test is a local simulation until credentials and a private bucket are supplied through a server environment.

@@ -1,5 +1,6 @@
 import type { Job, Run, Transfer } from './studio'
 import type { Source } from '../lib/providers'
+import { tr, modeLabel, stageLabel, showDate } from './lang.ts'
 
 export const units = (v: number) => Number((v / 1e6).toFixed(6))
 export function micro(v: string) {
@@ -53,18 +54,31 @@ export const fakeSocial: Source[] = [
   ...Array.from({ length: 2 }, () => ({ title: '시연', url: '', excerpt: '언제 지급되나요?' })),
   { title: '시연', url: '', excerpt: '문의 채널을 알려 주세요.' },
 ]
+export const fakeSocialEn: Source[] = [
+  ...Array.from({ length: 5 }, () => ({
+    title: 'Demo',
+    url: '',
+    excerpt: 'Where can I check my payout?',
+  })),
+  ...Array.from({ length: 2 }, () => ({
+    title: 'Demo',
+    url: '',
+    excerpt: 'When will the payout arrive?',
+  })),
+  { title: 'Demo', url: '', excerpt: 'What is the support channel?' },
+]
 export function topics(src: Source[]) {
   const kinds: [string, RegExp][] = [
-    ['일정', /언제|일정|마감|시간|시각|when|date|time|deadline/i],
-    ['수령 확인', /내역|수령|지갑|주소|확인|입금|지급|wallet|payment|paid|claim|receive|payout/i],
-    ['참여 조건', /조건|참여|신청|대상|방법|eligible|apply|enter|register/i],
-    ['문의 창구', /문의|연락|support|contact/i],
+    [tr('일정', 'Schedule'), /언제|일정|마감|시간|시각|when|date|time|deadline/i],
+    [tr('수령 확인', 'Payout check'), /내역|수령|지갑|주소|확인|입금|지급|wallet|payment|paid|claim|receive|payout/i],
+    [tr('참여 조건', 'Eligibility'), /조건|참여|신청|대상|방법|eligible|apply|enter|register/i],
+    [tr('문의 창구', 'Support channel'), /문의|연락|support|contact/i],
   ]
   const counts = new Map<string, { label: string; count: number; example: string }>()
   for (const doc of src) {
     if (!/[?？]|나요|할까|주세요|문의|어디|어떻게|언제|where|when|how|which|why|what/i.test(doc.excerpt))
       continue
-    const key = kinds.find((x) => x[1].test(doc.excerpt))?.[0] || '기타'
+    const key = kinds.find((x) => x[1].test(doc.excerpt))?.[0] || tr('기타', 'Other')
     const v = counts.get(key) || { label: key, count: 0, example: doc.excerpt.slice(0, 145) }
     v.count++
     counts.set(key, v)
@@ -73,10 +87,10 @@ export function topics(src: Source[]) {
 }
 export const clean = (s: string) =>
   s
-    .replace(/0x[a-f0-9]{40,}/gi, '[주소]')
-    .replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, '[이메일]')
-    .replace(/@\w+/g, '[계정]')
-    .replace(/(?:\+?82[-. ]?|0)1[016789][-. ]?\d{3,4}[-. ]?\d{4}/g, '[연락처]')
+    .replace(/0x[a-f0-9]{40,}/gi, tr('[주소]', '[address]'))
+    .replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, tr('[이메일]', '[email]'))
+    .replace(/@\w+/g, tr('[계정]', '[account]'))
+    .replace(/(?:\+?82[-. ]?|0)1[016789][-. ]?\d{3,4}[-. ]?\d{4}/g, tr('[연락처]', '[phone]'))
 export const sampleCopy = {
   leadKo: '참여해 주신 분들께 안내드립니다.',
   leadEn: 'A note for everyone who took part.',
@@ -86,6 +100,11 @@ export const sampleCopy = {
   advice: '다음 공지에는 지갑에서 내역을 확인하는 방법과 비공개 문의 경로를 함께 적으세요.',
 }
 export type Copy = typeof sampleCopy
+export const sampleCopyEn: Copy = {
+  ...sampleCopy,
+  advice:
+    'In the next notice, explain how to check the transfer in a wallet and add a private support route.',
+}
 export function checkCopy(res: string): Copy {
   let obj: Record<string, unknown> = {}
   try {
@@ -96,7 +115,7 @@ export function checkCopy(res: string): Copy {
         .replace(/\s*\x60{3}$/, ''),
     )
   } catch {
-    throw Error('초안 형식이 맞지 않습니다.')
+    throw Error(tr('초안 형식이 맞지 않습니다.', 'The draft is not in the expected format.'))
   }
   const copy = { ...sampleCopy }
   for (const name of Object.keys(copy) as (keyof Copy)[]) {
@@ -110,7 +129,12 @@ export function checkCopy(res: string): Copy {
         v.normalize('NFKC'),
       )
     )
-      throw Error('초안에 근거 밖의 숫자, 연락처, 링크 또는 지급 확정 표현이 있습니다.')
+      throw Error(
+        tr(
+          '초안에 근거 밖의 숫자, 연락처, 링크 또는 지급 확정 표현이 있습니다.',
+          'The draft has figures, contact details, links or payout claims beyond the evidence.',
+        ),
+      )
     copy[name] = v.trim()
   }
   return copy
@@ -162,28 +186,40 @@ export function exportReport(j: Job, internal = true) {
   if (!internal) {
     const safeText = (s: string) =>
       clean(s)
-        .replace(/https?:\/\/[^\s]+/gi, '[링크]')
+        .replace(/https?:\/\/[^\s]+/gi, tr('[링크]', '[link]'))
         .replace(/[<>]/g, '')
     return [
-      '# TAO Office · 파트너 대조 보고서',
-      j.mode + ' · ' + j.stage,
+      tr('# TAO Office · 파트너 대조 보고서', '# TAO Office · Partner reconciliation report'),
+      modeLabel(j.mode) + ' · ' + stageLabel(j.stage),
       r?.at,
       r?.report ? safeText(r.report) : '',
-      r?.ledger?.length ? '## 익명 대조표\n\n' + r.ledger.map(safeText).join('\n\n') : '',
-      '이 보고서는 제공한 거래 내역만 다룹니다. 명단의 신원이나 지갑 소유를 확인하지 않습니다.',
+      r?.ledger?.length
+        ? tr('## 익명 대조표\n\n', '## Anonymized reconciliation table\n\n') +
+          r.ledger.map(safeText).join('\n\n')
+        : '',
+      tr(
+        '이 보고서는 제공한 거래 내역만 다룹니다. 명단의 신원이나 지갑 소유를 확인하지 않습니다.',
+        'This report covers only the supplied transactions. It does not verify identity or wallet ownership.',
+      ),
     ]
       .filter(Boolean)
       .join('\n\n')
   }
   return [
     '# ' + j.title,
-    j.date + ' · ' + j.mode + ' · ' + j.stage,
+    showDate(j.date) + ' · ' + modeLabel(j.mode) + ' · ' + stageLabel(j.stage),
     j.body,
-    r ? '## 주소별 대조 결과\n\n' + r.ledger.join('\n\n') : '',
-    r?.official ? '## 공식 조건\n\n' + r.official : '',
-    internal && j.proof.length ? '## 근거 및 호출 기록\n\n' + j.proof.join('\n\n') : '',
-    internal && r ? '## 실행 ID\n\n' + r.key + ' · ' + r.at + '\n\n' + r.trace?.join('\n\n') : '',
-    internal && j.revision?.length ? '## 결재 이력\n\n' + j.revision.join('\n\n') : '',
+    r ? tr('## 주소별 대조 결과\n\n', '## Reconciliation by address\n\n') + r.ledger.join('\n\n') : '',
+    r?.official ? tr('## 공식 조건\n\n', '## Official terms\n\n') + r.official : '',
+    internal && j.proof.length
+      ? tr('## 근거 및 호출 기록\n\n', '## Evidence and call records\n\n') + j.proof.join('\n\n')
+      : '',
+    internal && r
+      ? tr('## 실행 ID\n\n', '## Run ID\n\n') + r.key + ' · ' + r.at + '\n\n' + r.trace?.join('\n\n')
+      : '',
+    internal && j.revision?.length
+      ? tr('## 결재 이력\n\n', '## Approval history\n\n') + j.revision.join('\n\n')
+      : '',
   ]
     .filter(Boolean)
     .join('\n\n')
@@ -215,19 +251,21 @@ export function stepsFor(r: Run) {
     [
       '참가자 공지',
       r.steps[0],
-      'SN19 · 지급 대조 / ' +
+      tr('SN19 · 지급 대조 / ', 'SN19 · payout reconciliation / ') +
         (r.team.includes(22)
-          ? 'SN22 · 공식 조건'
-          : r.official.includes('예시 공고')
-            ? '합성 공고'
-            : '담당자 입력'),
+          ? tr('SN22 · 공식 조건', 'SN22 · official terms')
+          : r.official.includes('예시 공고') || r.official.includes('sample announcement')
+            ? tr('합성 공고', 'synthetic announcement')
+            : tr('담당자 입력', 'entered by the operator')),
     ],
     ['자주 묻는 질문', r.steps[1], r.notes],
     ['파트너 보고서', r.steps[2], r.official],
     [
       '다음 회차 인계',
       r.rule,
-      r.restoredRule ? 'SN75 · 승인 기록에서 복원' : '현재 오피스에서 적용',
+      r.restoredRule
+        ? tr('SN75 · 승인 기록에서 복원', 'SN75 · restored from the approved record')
+        : tr('현재 오피스에서 적용', 'Applied in the current office'),
     ],
   ].filter((v) => v[1])
 }

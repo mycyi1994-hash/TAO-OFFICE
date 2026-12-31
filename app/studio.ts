@@ -1,3 +1,6 @@
+import type { Flow } from './flow'
+import { demoReplyEn, namesEn, skillsEn, templatesEn } from './english.ts'
+export type Lang = 'ko' | 'en'
 export const colors = [
   '#af8aff',
   '#ff9670',
@@ -109,6 +112,7 @@ export type Job = {
   run?: Run
   participants?: string[]
   parent?: string
+  flow?: Flow
 }
 export type Workspace = {
   title: string
@@ -153,21 +157,22 @@ export function specialty(role: string) {
     [/리서치 팀장|전략/, '연구 방향 설정과 가설 검증'],
     [/조사|리서치|리서처/, '경쟁사와 시장 조사'],
   ]
-  return jobs.find(([p]) => p.test(role))?.[1] || role
+  return [...jobs, ...skillsEn].find(([p]) => p.test(role))?.[1] || role
 }
-export function person(role: string, i: number, key: string): Staff {
-  const specialization = /온체인|토큰/.test(role)
+export function person(role: string, i: number, key: string, lang: Lang = 'ko'): Staff {
+  const specialization = /온체인|토큰|on-?chain|token/i.test(role)
     ? 19
-    : /커뮤니티|뉴스/.test(role)
+    : /커뮤니티|뉴스|community|news/i.test(role)
       ? 13
-      : /기록|비서/.test(role)
+      : /기록|비서|records|assistant/i.test(role)
         ? 75
-        : /리서|조사|분석|딜소싱/.test(role)
+        : /리서|조사|분석|딜소싱|research|analyst|sourcing/i.test(role)
           ? 22
           : 64
+  const en = lang === 'en'
   return {
     id: key,
-    name: ['루나', '레오', '민트', '노아', '로지', '하루', '이든', '레아', '테오', '유진'][i],
+    name: (en ? namesEn : ['루나', '레오', '민트', '노아', '로지', '하루', '이든', '레아', '테오', '유진'])[i],
     role,
     voice: ['전략적인', '분석적인', '친근한', '꼼꼼한', '차분한'][i % 5],
     skill: specialty(role),
@@ -181,11 +186,11 @@ export function person(role: string, i: number, key: string): Staff {
     instructions: '',
   }
 }
-export function team(idx = 0): Workspace {
-  const t = templates[idx]
+export function team(idx = 0, lang: Lang = 'ko'): Workspace {
+  const t = (lang === 'en' ? templatesEn : templates)[idx]
   return {
     title: t.title,
-    people: t.roles.map((r, i) => person(r, i, 'p' + i)),
+    people: t.roles.map((r, i) => person(r, i, 'p' + i, lang)),
     jobs: [],
     chats: {},
     rules: [],
@@ -208,7 +213,9 @@ export const demoReply = (
   history: Msg[] = [],
   people: Staff[] = [],
   reports: Job[] = [],
+  lang: Lang = 'ko',
 ) => {
+  if (lang === 'en') return demoReplyEn(s, q, rule, history, people, reports)
   const example = q.replace(/\s+/g, ' ').slice(0, 70)
   const exampleText = (v: string) => v + (rule ? '\n\n팀 기준 · ' + rule : '')
   if (/^(고마워|감사|수고|굿|thanks?)/i.test(q))

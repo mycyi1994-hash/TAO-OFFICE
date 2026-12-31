@@ -17,6 +17,9 @@ import { Review, Jobs, Rules, NetworkPanel } from './records'
 import { Walkthrough } from './walkthrough'
 import { ActivityPanel, Backup } from './admin'
 import { Campaign } from './campaign'
+import { useFlows } from './flowRunner'
+import { TeamRun } from './teamRun'
+import { english, setLang, showDate, stageLabel, syncLabel, tr } from './lang'
 type Panel =
   | ''
   | 'members'
@@ -26,6 +29,7 @@ type Panel =
   | 'chat'
   | 'meeting'
   | 'task'
+  | 'team'
   | 'report'
   | 'jobs'
   | 'approval'
@@ -63,6 +67,8 @@ export default function Page() {
   const [dest, choose] = useState('')
   const [assignee, assignTo] = useState<string>()
   const [originKey, setOriginKey] = useState('')
+  const flows = useFlows(d)
+  const [teamDraft, planTeam] = useState<{ request: string; lead: Staff; parent?: Job }>()
   const employee = people.find((x) => x.id === id),
     director = people.find((x) => x.id === dest)
   const disable = d.sync === '불러오는 중' || d.sync === '연결 오류'
@@ -93,7 +99,11 @@ export default function Page() {
   }
   function report(j: Job) {
     select(j.id)
-    go('report')
+    // Unfinished team work opens its progress, where it can be continued.
+    if (j.flow && j.stage === '진행 중') {
+      planTeam(undefined)
+      go('team')
+    } else go('report')
   }
   function setup(
     v: 'task' | 'meeting',
@@ -133,7 +143,9 @@ export default function Page() {
           !document.querySelector('.oh-extra[open],.utilities[aria-expanded=true]')
         ) {
           document
-            .querySelector<HTMLButtonElement>('dialog[data-inline] .sheetHead button[aria-label="닫기"]')
+            .querySelector<HTMLButtonElement>(
+              'dialog[data-inline] .sheetHead :is(button[aria-label="닫기"], button[aria-label="Close"])',
+            )
             ?.click()
         }
         showSide(false)
@@ -232,17 +244,39 @@ export default function Page() {
         : '/home')
   const question = drafts[draftKey] ?? ''
   const write = (text: string) => setDrafts((old) => ({ ...old, [draftKey]: text }))
-  function request(text: string, person: Staff, mode: 'chat' | 'task' | 'meeting') {
+  function startTeam(text: string, lead: Staff, parent?: Job) {
+    const job = flows.create(text, lead, parent)
+    setDrafts((old) => (old[draftKey]?.trim() === text ? { ...old, [draftKey]: '' } : old))
+    planTeam(undefined)
+    select(job.id)
+    void flows.run(job)
+  }
+  // Demo work starts at once. Live work waits for a start, because it spends provider calls.
+  function team(text: string, lead: Staff, parent?: Job) {
+    if (d.live) {
+      planTeam({ request: text, lead, parent })
+      select('')
+    } else startTeam(text, lead, parent)
+    go('team')
+  }
+  function request(text: string, person: Staff, mode: 'chat' | 'task' | 'meeting' | 'team') {
     if (disable || view || !people.some((p) => p.id === person.id)) return
     const prompt = text.trim()
     if (!prompt && mode !== 'meeting') return
     if (mode === 'chat') {
       if (pendingChats.has(chatDraftId(person.id))) {
-        d.notify(person.name + '의 답변이 도착하면 다시 보내 주세요.')
+        d.notify(
+          tr(
+            person.name + '의 답변이 도착하면 다시 보내 주세요.',
+            'Send again after ' + person.name + ' has replied.',
+          ),
+        )
         return
       }
       select(person.id)
       go('chat', prompt)
+    } else if (mode === 'team') {
+      team(prompt, person)
     } else {
       setup(mode, prompt, { owner: person.id, key: draftKey, startDemo: mode === 'task' })
     }
@@ -296,7 +330,9 @@ export default function Page() {
         ' ',
       )}
     >
-      {side && <button className="veil" aria-label="메뉴 닫기" onClick={() => showSide(false)} />}
+      {side && (
+        <button className="veil" aria-label={tr('메뉴 닫기', 'Close menu')} onClick={() => showSide(false)} />
+      )}
       <TeamHome
         conversation={screen === 'home' ? thread : null}
         chatting={view === 'chat' ? employee?.id : undefined}
@@ -315,6 +351,7 @@ export default function Page() {
         active={inOffice ? focus : inProfile ? profile : undefined}
         office={inOffice}
         seat={choose}
+        running={flows.active}
       >
         {inOffice ? (
           <div className="pageScroll" key="office">
@@ -349,26 +386,29 @@ export default function Page() {
                 quiet={quiet}
                 onQuiet={setQuiet}
                 paused={!!view || side}
+                english={english()}
                 assignment={
                   currentJob ? (
                     <button onClick={() => report(currentJob)}>
                       <small>
                         {isExample(currentJob)
-                          ? '예시 업무'
+                          ? tr('예시 업무', 'Sample task')
                           : isLiveJob(currentJob)
-                            ? '실시간 업무'
-                            : '체험 업무'}{' '}
-                        · {currentJob.stage}
+                            ? tr('실시간 업무', 'Live task')
+                            : tr('체험 업무', 'Demo task')}{' '}
+                        · {stageLabel(currentJob.stage)}
                       </small>
                       <b>
                         {currentJob.title} <ChevronRight aria-hidden />
                       </b>
-                      <time>{lastEdited(currentJob.date)} 수정</time>
+                      <time>
+                        {tr(lastEdited(currentJob.date) + ' 수정', 'Edited ' + showDate(currentJob.date))}
+                      </time>
                     </button>
                   ) : (
                     <button onClick={() => setup('task', question, { owner: owner?.id, key: draftKey })}>
-                      <small>담당 업무</small>
-                      <b>새 업무 맡기기</b>
+                      <small>{tr('담당 업무', 'Assignments')}</small>
+                      <b>{tr('새 업무 맡기기', 'Assign a new task')}</b>
                     </button>
                   )
                 }
@@ -389,10 +429,10 @@ export default function Page() {
               const topic = question.trim()
                 ? question
                 : (
-                    '「' +
-                    j.title +
-                    '」의 후속 작업을 맡아 주세요.\n\n' +
-                    j.body.trim().slice(0, 960)
+                    tr(
+                      '「' + j.title + '」의 후속 작업을 맡아 주세요.\n\n',
+                      'Please take the follow-up to "' + j.title + '".\n\n',
+                    ) + j.body.trim().slice(0, 960)
                   ).slice(0, 1400)
               if (!question.trim()) setDrafts((old) => ({ ...old, [draftKey]: topic }))
               setup('task', topic, { owner: profile.id, key: draftKey })
@@ -433,7 +473,29 @@ export default function Page() {
         />
       )}
       {view === 'report' && (
-        <Review d={d} id={id} close={close} reassign={(q, job) => setup('task', q, { job })} />
+        <Review
+          d={d}
+          id={id}
+          close={close}
+          reassign={(q, job) => {
+            const lead = people.find((p) => p.id === job.flow?.leadId)
+            if (lead) team(q, lead, job)
+            else setup('task', q, { job })
+          }}
+        />
+      )}
+      {view === 'team' && (
+        <TeamRun
+          d={d}
+          flows={flows}
+          job={jobs.find((j) => j.id === id)}
+          draft={teamDraft}
+          close={close}
+          review={report}
+          begin={() => {
+            if (teamDraft) startTeam(teamDraft.request, teamDraft.lead, teamDraft.parent)
+          }}
+        />
       )}
       {view === 'rules' && <Rules d={d} close={close} />}
       {view === 'network' && <NetworkPanel d={d} close={close} />}
@@ -451,7 +513,7 @@ export default function Page() {
       {view === 'campaign' && <Campaign d={d} close={close} show={report} />}
       {view === 'settings' && (
         <Sheet
-          title="오피스 설정"
+          title={tr('오피스 설정', 'Office settings')}
           icon={
             <span className="symbol">
               <Settings2 />
@@ -460,12 +522,25 @@ export default function Page() {
           onClose={close}
         >
           <div className="sheetBody">
-            <Field title="오피스 이름">
+            <Field title={tr('오피스 이름', 'Office name')}>
               <input maxLength={32} value={newTitle} onChange={(e) => rename(e.target.value)} />
             </Field>
-            <h4>창밖 풍경</h4>
+            <Field title={tr('언어', 'Language')}>
+              <select
+                aria-label={tr('언어', 'Language')}
+                value={english() ? 'en' : 'ko'}
+                onChange={(e) => {
+                  close()
+                  setLang(e.target.value === 'en' ? 'en' : 'ko')
+                }}
+              >
+                <option value="ko">한국어</option>
+                <option value="en">English</option>
+              </select>
+            </Field>
+            <h4>{tr('창밖 풍경', 'Window view')}</h4>
             <div className="scenes">
-              {['노을', '아침', '심야'].map((s, i) => (
+              {[tr('노을', 'Dusk'), tr('아침', 'Morning'), tr('심야', 'Night')].map((s, i) => (
                 <button key={s} onClick={() => setLighting(i)} aria-pressed={light === i}>
                   <i />
                   {s}
@@ -474,20 +549,25 @@ export default function Page() {
             </div>
             <label className="toggle">
               <input type="checkbox" checked={quiet} onChange={(e) => setQuiet(e.target.checked)} />
-              움직임 줄이기
+              {tr('움직임 줄이기', 'Reduce motion')}
             </label>
             <button className="job" onClick={() => go('network')}>
               <Network />
-              <b className="grow">서브넷 설정</b>
+              <b className="grow">{tr('서브넷 설정', 'Subnet settings')}</b>
               <ModeTag live={d.live} />
               <ChevronRight />
             </button>
             <Backup d={d} close={close} />
-            <p className="hint">백업에는 직원 설정과 대화가 포함됩니다. 현재 저장 상태 · {d.sync}</p>
+            <p className="hint">
+              {tr(
+                '백업에는 직원 설정과 대화가 포함됩니다. 현재 저장 상태 · ',
+                'A backup includes teammate settings and chats. Current save state · ',
+              ) + syncLabel(d.sync)}
+            </p>
           </div>
           <div className="foot">
             <button className="soft" onClick={close}>
-              닫기
+              {tr('닫기', 'Close')}
             </button>
             <button
               className="primary"
@@ -497,18 +577,18 @@ export default function Page() {
                 close()
               }}
             >
-              저장
+              {tr('저장', 'Save')}
             </button>
           </div>
         </Sheet>
       )}
       {d.undoTeam && (
         <div className="toast undoBar">
-          <span>이전 팀을 보관했어요.</span>
+          <span>{tr('이전 팀을 보관했어요.', 'The previous team is kept.')}</span>
           <button className="textBtn" onClick={d.undoTeam}>
-            되돌리기
+            {tr('되돌리기', 'Undo')}
           </button>
-          <button className="icon" onClick={d.discardUndo} aria-label="알림 닫기">
+          <button className="icon" onClick={d.discardUndo} aria-label={tr('알림 닫기', 'Dismiss')}>
             <X size={16} />
           </button>
         </div>
@@ -520,7 +600,8 @@ export default function Page() {
       )}
       {d.sync === '연결 오류' && (
         <div className="toast">
-          오피스를 불러오지 못했습니다. <button onClick={() => location.reload()}>다시 시도</button>
+          {tr('오피스를 불러오지 못했습니다.', 'The office could not be loaded.')}{' '}
+          <button onClick={() => location.reload()}>{tr('다시 시도', 'Try again')}</button>
         </div>
       )}
     </div>

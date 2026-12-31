@@ -58,6 +58,41 @@ const runSchema = z.object({
   trace: z.array(z.string().max(800)).max(25).optional(),
   reportHash: z.string().max(70).optional(),
 })
+const flowSchema = z.object({
+  request: z.string().max(1400),
+  leadId: z.string().max(42),
+  phase: z.enum(['plan', 'work', 'review', 'done']),
+  planBy: z.string().max(90).optional(),
+  steps: z
+    .array(
+      z.object({
+        id: z.string().max(12),
+        ownerId: z.string().max(42),
+        task: z.string().max(200),
+        tool: z.union([z.literal(13), z.literal(22)]).optional(),
+        query: z.string().max(110).optional(),
+        status: z.enum(['대기', '완료', '재작업']),
+        output: z.string().max(3400).optional(),
+        mode: z.string().max(90).optional(),
+        proof: z.array(z.string().max(1600)).max(10).optional(),
+        note: z.string().max(400).optional(),
+        tries: z.number().int().min(0).max(9),
+      }),
+    )
+    .max(5),
+  review: z
+    .object({
+      verdict: z.enum(['통과', '재작업']),
+      note: z.string().max(400),
+      target: z.string().max(42).optional(),
+      mode: z.string().max(90).optional(),
+    })
+    .optional(),
+  reviews: z.number().int().min(0).max(9),
+  error: z.string().max(300).optional(),
+  log: z.array(z.string().max(300)).max(30),
+  lang: z.literal('en').optional(),
+})
 const jobSchema = z.object({
   id: z.string().max(42),
   title: z.string().max(1800),
@@ -75,6 +110,7 @@ const jobSchema = z.object({
   run: runSchema.optional(),
   participants: z.array(z.string().max(42)).max(10).optional(),
   parent: z.string().max(42).optional(),
+  flow: flowSchema.optional(),
 })
 export const officeSchema = z
   .object({

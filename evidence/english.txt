@@ -1,0 +1,10 @@
+English interface · 31 Dec 2026 · Node v22.24.0 · Chromium with locale en-US · production preview
+Anonymous workspace in demo mode. Any POST to /api fails the run. Each screen is scanned for Hangul in visible text, aria-label, placeholder and title.
+PASS an English browser opens the English office with sample tasks
+PASS a teammate answers in English
+PASS a team task runs, is reviewed and approved in English
+PASS a single task is assigned and sent for approval in English
+PASS a team meeting produces English minutes
+PASS the campaign check compares the sample cases and sends a held notice for approval
+PASS approvals, directory, search, settings, team forms, tools, teammate workspace and pixel office
+PASS the language switch keeps a separate office per language and survives a reload

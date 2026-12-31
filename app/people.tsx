@@ -23,13 +23,14 @@ import { Staff, colors, Msg, Job, uid, date, chatKey } from './studio'
 import { Sheet, DD, Field, Busy, Notice, Desk, CopyAction, err } from './common'
 import { Portrait } from './room'
 import { PixelMeeting } from './floor/meeting'
+import { tr, english, modeLabel, whoLabel, showDate } from './lang'
 export function Composer({
   send,
   placeholder,
   disabled = false,
   initial = '',
   onDraft,
-  label = '보내기',
+  label = tr('보내기', 'Send'),
 }: {
   send: (q: string) => void
   placeholder: string
@@ -74,7 +75,8 @@ export function Composer({
       />
       {q.length >= 1300 && (
         <small className="lettersLeft" role="status">
-          {1400 - q.length}자 남음
+          {1400 - q.length}
+          {tr('자 남음', ' characters left')}
         </small>
       )}
       <button
@@ -136,8 +138,8 @@ function Handoff({
   const steps = lines.flatMap((line, i) => (phaseOf(line) ? [i] : []))
   const [excluded, omit] = useState<number[]>([])
   const available = people.filter((person) => person.id !== sender.id)
-  const analyst = result.text.includes('온체인 분석 담당자')
-    ? available.find((person) => /온체인/.test(person.role))
+  const analyst = /온체인 분석 담당자|on-chain analyst/i.test(result.text)
+    ? available.find((person) => /온체인|on-?chain/i.test(person.role))
     : undefined
   const [receiver, choose] = useState('')
   const selected = available.find((p) => p.id === receiver) ?? analyst ?? available[0]
@@ -161,7 +163,12 @@ function Handoff({
               return (
                 line && (
                   <div key={i} className={i === 0 ? 'answerTitle' : 'answerNote'}>
-                    {i !== 0 && <b>{sender.name}의 제안</b>}
+                    {i !== 0 && (
+                      <b>
+                        {sender.name}
+                        {tr('의 제안', "'s suggestion")}
+                      </b>
+                    )}
                     {line}
                   </div>
                 )
@@ -172,20 +179,20 @@ function Handoff({
                 {i === steps[0] && (
                   <div className="scopeHeader">
                     <span aria-live="polite">
-                      선택한 항목{' '}
+                      {tr('선택한 항목', 'Selected')}{' '}
                       <strong>
                         {count} / {steps.length}
                       </strong>
                     </span>
                     <button type="button" onClick={() => omit(excluded.length ? [] : steps)}>
-                      {excluded.length ? '전체 선택' : '전체 해제'}
+                      {excluded.length ? tr('전체 선택', 'Select all') : tr('전체 해제', 'Clear all')}
                     </button>
                   </div>
                 )}
                 <label className="phase handoffLine">
                   <input
                     type="checkbox"
-                    aria-label={row.phase + ' 위임 항목'}
+                    aria-label={tr(row.phase + ' 위임 항목', 'Delegate item: ' + row.phase)}
                     checked={included}
                     onChange={() => omit(included ? [...excluded, i] : excluded.filter((n) => n !== i))}
                   />
@@ -202,20 +209,25 @@ function Handoff({
       </div>
       <div className="responseRail">
         <div className="responseTools">
-          <CopyAction text={result.text} label={scope ? '전체 복사' : '답변 복사'} />
+          <CopyAction
+            text={result.text}
+            label={scope ? tr('전체 복사', 'Copy all') : tr('답변 복사', 'Copy reply')}
+          />
           <button onClick={submit}>
             <FileCheck />
-            {scope ? '답변 전체 결재 요청' : '결재 요청'}
+            {scope
+              ? tr('답변 전체 결재 요청', 'Send full reply for approval')
+              : tr('결재 요청', 'Send for approval')}
           </button>
         </div>
         {scope && canDelegate && (
           <details className="pickedPreview">
             <summary>
               <ChevronDown />
-              위임 미리보기
+              {tr('위임 미리보기', 'Delegation preview')}
             </summary>
             <div>{picked}</div>
-            <CopyAction text={picked} label="선택 항목 복사" />
+            <CopyAction text={picked} label={tr('선택 항목 복사', 'Copy selected')} />
           </details>
         )}
       </div>
@@ -224,17 +236,18 @@ function Handoff({
           <label className="handoffOwner">
             <Portrait p={selected} size={38} />
             <span>
-              <small>위임 담당자</small>
+              <small>{tr('위임 담당자', 'Delegate to')}</small>
               <span className="receiverLine">
                 <strong>{selected.name}</strong>
                 <span>{selected.role}</span>
               </span>
             </span>
             <span className="switchReceiver">
-              변경 <ChevronDown aria-hidden="true" />
+              {tr('변경 ', 'Change ')}
+              <ChevronDown aria-hidden="true" />
             </span>
             <select
-              aria-label="위임 담당자"
+              aria-label={tr('위임 담당자', 'Delegate to')}
               value={selected.id}
               onChange={(ev) => choose(ev.currentTarget.value)}
             >
@@ -247,22 +260,29 @@ function Handoff({
           </label>
           <button
             className="handoffNext"
-            title={selected.name + '에게 전달할 내용 검토'}
+            title={tr(selected.name + '에게 전달할 내용 검토', 'Review what goes to ' + selected.name)}
             disabled={!canDelegate}
             onClick={() => batch(picked, sender.id, selected.id)}
           >
-            {scope ? '선택 ' + count + '건 위임' : '업무 위임'}
+            {scope
+              ? tr('선택 ' + count + '건 위임', 'Delegate ' + count + ' selected')
+              : tr('업무 위임', 'Delegate task')}
             <ArrowRight aria-hidden="true" />
           </button>
         </div>
       )}
       {scope && !count && (
         <p className="handoffTip" role="status">
-          위임할 항목을 한 개 이상 선택하세요.
+          {tr('위임할 항목을 한 개 이상 선택하세요.', 'Select at least one item to delegate.')}
         </p>
       )}
       {selected && picked.length > 1400 && (
-        <p className="handoffTip">다음 화면에서 앞 1,400자만 업무 요청으로 가져옵니다.</p>
+        <p className="handoffTip">
+          {tr(
+            '다음 화면에서 앞 1,400자만 업무 요청으로 가져옵니다.',
+            'Only the first 1,400 characters carry over to the task request on the next screen.',
+          )}
+        </p>
       )}
     </>
   )
@@ -323,20 +343,38 @@ export function Dialogs({
             {p && <Portrait p={p} size={32} />}
             <div>
               <div className="speaker">
-                {m.who}
-                <small>{meeting && p ? p.role : m.mode}</small>
+                {whoLabel(m.who)}
+                <small>
+                  {meeting && p
+                    ? p.role +
+                      (m.mode.includes('잘림')
+                        ? tr(' · 길이 한도로 잘림', ' · cut at the length limit')
+                        : '')
+                    : modeLabel(m.mode)}
+                </small>
                 {p && excerpt && (
                   <button
                     type="button"
                     className="saveRemark"
                     disabled={excerpt.full && !excerpt.selected(i)}
-                    aria-label={m.who + ' 발언을 메모에 담기'}
+                    aria-label={tr(
+                      m.who + ' 발언을 메모에 담기',
+                      'Save ' + m.who + "'s remark to notes",
+                    )}
                     aria-pressed={excerpt.selected(i)}
-                    title={excerpt.selected(i) ? '메모에서 빼기' : '메모에 담기'}
+                    title={
+                      excerpt.selected(i)
+                        ? tr('메모에서 빼기', 'Remove from notes')
+                        : tr('메모에 담기', 'Save to notes')
+                    }
                     onClick={() => excerpt.toggle(i)}
                   >
                     <Bookmark aria-hidden="true" />
-                    <span>{excerpt.selected(i) ? '메모에 담음' : '메모에 담기'}</span>
+                    <span>
+                      {excerpt.selected(i)
+                        ? tr('메모에 담음', 'Saved to notes')
+                        : tr('메모에 담기', 'Save to notes')}
+                    </span>
                   </button>
                 )}
               </div>
@@ -349,7 +387,11 @@ export function Dialogs({
               )}
               {!!m.proof?.length && (
                 <details className="chatTrace">
-                  <summary>응답 근거 · {m.proof.length}건</summary>
+                  <summary>
+                    {tr('응답 근거 · ', 'Reply evidence · ')}
+                    {m.proof.length}
+                    {tr('건', '')}
+                  </summary>
                   {m.proof.map((s, i) => {
                     const url = s.split(' ').at(-1) || ''
                     return (
@@ -359,7 +401,7 @@ export function Dialogs({
                             {s.slice(0, -url.length)} ↗
                           </a>
                         ) : (
-                          s
+                          modeLabel(s)
                         )}
                       </p>
                     )
@@ -426,13 +468,25 @@ export function Chat({
     [retry, again] = useState('')
   const external = p.tools.filter((n) => n === 13 || n === 22)
   const [sourceBusy, sourceState] = useState('')
-  const shortcuts = /기록|비서/.test(p.role)
-    ? ['회의 기록 양식을 만들어 줘', '다음 회차에 전달할 내용을 정리해 줘']
-    : /온체인|리스크|토큰/.test(p.role)
-      ? ['지급 확인에 필요한 자료를 알려 줘', '중복 지급을 어떻게 찾을까?']
-      : /커뮤니티/.test(p.role)
-        ? ['지급 지연 문의 답변을 써 줘', '참여자 문의를 어떻게 분류할까?']
-        : ['새 캠페인에 필요한 준비물을 정리해 줘', '이번 주 우선순위를 제안해 줘']
+  const shortcuts = /기록|비서|records|assistant/i.test(p.role)
+    ? [
+        tr('회의 기록 양식을 만들어 줘', 'Make a meeting minutes template'),
+        tr('다음 회차에 전달할 내용을 정리해 줘', 'Write up the handoff for the next round'),
+      ]
+    : /온체인|리스크|토큰|on-?chain|risk|token/i.test(p.role)
+      ? [
+          tr('지급 확인에 필요한 자료를 알려 줘', 'Tell me what is needed to verify a payout'),
+          tr('중복 지급을 어떻게 찾을까?', 'How do we find duplicate payouts?'),
+        ]
+      : /커뮤니티|community/i.test(p.role)
+        ? [
+            tr('지급 지연 문의 답변을 써 줘', 'Write a reply to questions about late payouts'),
+            tr('참여자 문의를 어떻게 분류할까?', 'How should we sort participant questions?'),
+          ]
+        : [
+            tr('새 캠페인에 필요한 준비물을 정리해 줘', 'List what a new campaign needs'),
+            tr('이번 주 우선순위를 제안해 줘', "Suggest this week's priorities"),
+          ]
   function append(m: Msg) {
     const message = { ...m, at: Date.now() }
     d.update((s) => ({
@@ -443,7 +497,9 @@ export function Chat({
   async function send(text: string, retryOnly = false) {
     if (busy || blocked) return
     if (chosen && (!topic.trim() || !d.live || !d.configs[chosen])) {
-      setError('도구 설정과 공개 검색어를 확인하세요.')
+      setError(
+        tr('도구 설정과 공개 검색어를 확인하세요.', 'Check the tool setup and the public search terms.'),
+      )
       again(text)
       return
     }
@@ -455,13 +511,22 @@ export function Chat({
       let context = '',
         proof: string[] = []
       if (chosen && d.live) {
-        sourceState('SN' + chosen + ' 자료 조회 중')
+        sourceState(tr('SN' + chosen + ' 자료 조회 중', 'Looking up SN' + chosen + ' sources'))
         const r = await d.request('tools', { net: chosen, query: topic.trim() })
         const docs = (r.result as Source[]).slice(0, 8)
-        if (!docs.length) throw Error('검색 결과가 없어 AI 작성을 보류했어요. 검색어를 바꿔 보세요.')
+        if (!docs.length)
+          throw Error(
+            tr(
+              '검색 결과가 없어 AI 작성을 보류했어요. 검색어를 바꿔 보세요.',
+              'No search results, so the AI draft is on hold. Try different search terms.',
+            ),
+          )
         context =
-          '공개 자료에서 확인한 사실만 적고, 문장마다 [번호]로 근거를 표시해 주세요.\n' +
-          docs.map((s, i) => '[' + (i + 1) + '] ' + s.title + ' ' + s.excerpt).join('\n')
+          tr(
+            '공개 자료에서 확인한 사실만 적고, 문장마다 [번호]로 근거를 표시해 주세요.\n',
+            'Write only facts confirmed in the public sources, ' +
+              'and cite the evidence for each sentence as [number].\n',
+          ) + docs.map((s, i) => '[' + (i + 1) + '] ' + s.title + ' ' + s.excerpt).join('\n')
         proof = [
           'SN' + chosen + ' · ' + r.at + ' · ' + r.time + 'ms',
           ...docs.map((s, i) => '[' + (i + 1) + '] ' + s.title + ' ' + s.url),
@@ -491,7 +556,7 @@ export function Chat({
         hist
           .filter((m) => m.who === '나')
           .at(-1)
-          ?.text.slice(0, 140) || '대화 결과',
+          ?.text.slice(0, 140) || tr('대화 결과', 'Chat result'),
       date: date(),
       by: p.name,
       stage: '검토 대기',
@@ -499,7 +564,7 @@ export function Chat({
       mode: last.mode,
       ownerId: p.id,
       participants: [p.id],
-      proof: [last.mode, ...(last.proof || [])],
+      proof: [modeLabel(last.mode), ...(last.proof || [])],
     }
     d.push(j)
     report(j)
@@ -507,9 +572,17 @@ export function Chat({
   return (
     <Sheet
       title={p.name}
-      subtitle={p.role + ' · ' + (d.live ? '실시간 모드' : '체험 모드')}
+      subtitle={
+        p.role + ' · ' + (d.live ? tr('실시간 모드', 'Live mode') : tr('체험 모드', 'Demo mode'))
+      }
       actions={
-        <button className="icon" aria-label="직원 설정" title="직원 설정" disabled={busy} onClick={edit}>
+        <button
+          className="icon"
+          aria-label={tr('직원 설정', 'Edit teammate')}
+          title={tr('직원 설정', 'Edit teammate')}
+          disabled={busy}
+          onClick={edit}
+        >
           <Settings2 />
         </button>
       }
@@ -518,23 +591,33 @@ export function Chat({
       icon={<Portrait p={p} size={44} />}
       onClose={() => {
         if (!busy) close()
-        else setError('답변을 받은 뒤 닫을 수 있어요.')
+        else
+          setError(tr('답변을 받은 뒤 닫을 수 있어요.', 'You can close this after the reply arrives.'))
       }}
     >
       {blocked && (
-        <Notice message="실시간 대화에는 Chutes 설정과 직원의 SN64 사용 권한이 모두 필요합니다." />
+        <Notice
+          message={tr(
+            '실시간 대화에는 Chutes 설정과 직원의 SN64 사용 권한이 모두 필요합니다.',
+            'Live chat needs both the Chutes setup and SN64 access for this teammate.',
+          )}
+        />
       )}
       <div className="sheetBody threadBody">
         {hist.length === 0 ? (
           <div className="greet">
             <Portrait p={p} size={76} />
-            <h3>안녕하세요, {p.name}입니다.</h3>
+            <h3>
+              {tr('안녕하세요, ', 'Hello, I am ')}
+              {p.name}
+              {tr('입니다.', '.')}
+            </h3>
             <p>
-              {p.skill} 업무를 맡고 있어요.
+              {english() ? 'My area: ' + p.skill + '.' : <>{p.skill} 업무를 맡고 있어요.</>}
               <br />
-              오늘은 무엇부터 시작할까요?
+              {tr('오늘은 무엇부터 시작할까요?', 'Where should we start today?')}
             </p>
-            {['역할을 소개해 줘', ...shortcuts].map((q) => (
+            {[tr('역할을 소개해 줘', 'Introduce your role'), ...shortcuts].map((q) => (
               <button className="suggestion" disabled={blocked} key={q} onClick={() => send(q)}>
                 {q}
               </button>
@@ -544,7 +627,7 @@ export function Chat({
           <Dialogs
             msgs={hist}
             roster={[p]}
-            busy={busy ? sourceBusy || p.name + ' 작성 중' : ''}
+            busy={busy ? sourceBusy || tr(p.name + ' 작성 중', p.name + ' is writing') : ''}
             latest={
               last && last.who !== '나' && !busy ? (
                 <Handoff
@@ -562,7 +645,7 @@ export function Chat({
         <Notice message={error} />
         {retry && (
           <button className="soft slim" onClick={() => send(retry, hist.at(-1)?.text === retry)}>
-            다시 요청
+            {tr('다시 요청', 'Try again')}
           </button>
         )}
       </div>
@@ -575,7 +658,7 @@ export function Chat({
                 onClick={() => net(0)}
                 disabled={busy}
               >
-                대화
+                {tr('대화', 'Chat')}
               </button>
               {external.map((n) => (
                 <button
@@ -584,14 +667,18 @@ export function Chat({
                   disabled={busy || !d.configs[n]}
                   onClick={() => net(n)}
                 >
-                  SN{n} {n === 13 ? 'X' : '웹'} 검색
+                  SN{n} {n === 13 ? 'X' : tr('웹', 'web')}
+                  {tr(' 검색', ' search')}
                 </button>
               ))}
             </div>
             {!!chosen && (
               <input
                 maxLength={110}
-                placeholder="검색 서비스에 보낼 키워드만 입력하세요"
+                placeholder={tr(
+                  '검색 서비스에 보낼 키워드만 입력하세요',
+                  'Enter only the keywords to send to the search service',
+                )}
                 value={topic}
                 onChange={(e) => topicSet(e.target.value)}
               />
@@ -601,11 +688,18 @@ export function Chat({
         <Composer
           initial={draft}
           onDraft={saveDraft}
-          placeholder={p.name + '에게 메시지 보내기'}
+          placeholder={tr(p.name + '에게 메시지 보내기', 'Message ' + p.name)}
           send={send}
           disabled={busy || blocked}
         />
-        {d.live && <small>Chutes AI 응답 · 민감한 정보는 입력하지 마세요.</small>}
+        {d.live && (
+          <small>
+            {tr(
+              'Chutes AI 응답 · 민감한 정보는 입력하지 마세요.',
+              'Chutes AI replies · Do not enter sensitive information.',
+            )}
+          </small>
+        )}
       </div>
     </Sheet>
   )
@@ -644,8 +738,8 @@ export function Meeting({
       : people
           .filter((p) => p.id !== delegate)
           .sort((a, b) =>
-            delegate && initial.includes('온체인 분석 담당자')
-              ? Number(/온체인/.test(b.role)) - Number(/온체인/.test(a.role))
+            delegate && /온체인 분석 담당자|on-chain analyst/i.test(initial)
+              ? Number(/온체인|on-?chain/i.test(b.role)) - Number(/온체인|on-?chain/i.test(a.role))
               : 0,
           )
           .map((p) => p.id)
@@ -671,6 +765,11 @@ export function Meeting({
   const [removed, rememberRemoval] = useState<{ index: number; step: FollowUp } | null>(null)
   const [entry, writeAction] = useState<FollowUp>(blankFollowUp)
   const [spoken, complete] = useState(0)
+  // What stopped, kept as data. The retry always runs with the current notes and roster.
+  const [failed, setFailed] = useState<{
+    label: string
+    resume?: { request: string; msgs: Msg[]; at: number }
+  } | null>(null)
   const source =
     !d.live && hist.some((m) => m.mode === '체험 · 예시 보고서')
       ? d.data.jobs.find((j) => j.id === 'example-0' && j.mode === '예시 업무')
@@ -691,9 +790,9 @@ export function Meeting({
       ? [...actions, entry]
       : actions.map((v, i) => (i === editing ? entry : v))
   const selectionSummary = [
-    notes.trim() ? '결정 사항' : '',
-    toSave.length ? '후속 업무 ' + toSave.length + '건' : '',
-    excerpts.length ? '인용 ' + excerpts.length + '건' : '',
+    notes.trim() ? tr('결정 사항', 'Decisions') : '',
+    toSave.length ? tr('후속 업무 ' + toSave.length + '건', 'Follow-ups ' + toSave.length) : '',
+    excerpts.length ? tr('인용 ' + excerpts.length + '건', 'Quotes ' + excerpts.length) : '',
   ]
     .filter(Boolean)
     .join(' · ')
@@ -711,9 +810,9 @@ export function Meeting({
     writeAction(blankFollowUp)
   }
   const noteBody = [
-    notes.trim() ? '회의 메모\n' + notes.trim() : '',
+    notes.trim() ? tr('회의 메모\n', 'Meeting notes\n') + notes.trim() : '',
     toSave.length
-      ? '후속 업무\n' +
+      ? tr('후속 업무\n', 'Follow-ups\n') +
         toSave
           .map((item) =>
             [roster.find((p) => p.id === item.owner)?.name, item.due.trim(), item.text.trim()]
@@ -722,13 +821,21 @@ export function Meeting({
           )
           .join('\n')
       : '',
-    excerpts.length ? '선택한 발언\n' + excerpts.map((m) => m.who + ' · ' + m.text).join('\n') : '',
+    excerpts.length
+      ? tr('선택한 발언\n', 'Selected remarks\n') +
+        excerpts.map((m) => whoLabel(m.who) + ' · ' + m.text).join('\n')
+      : '',
   ]
     .filter(Boolean)
     .map((block) => block + '\n\n')
     .join('')
   const limitExcerpts = excerpts.length >= 8
   const organizing = busy === '결과 정리 중'
+  const busyText = !english()
+    ? busy
+    : organizing
+      ? 'Summarizing the result'
+      : busy.replace(' 의견 작성 중', ' is writing')
 
   const unavailable = d.live && roster.some((p) => !p.tools.includes(64) || !d.configs[64])
   const [lead, setLead] = useState(assigned ?? '')
@@ -744,20 +851,23 @@ export function Meeting({
     revision: parent
       ? [
           ...(parent.revision || []),
-          '다시 배정 · ' + date() + '\n과거 결과 · ' + parent.body.slice(0, 3600),
+          tr('다시 배정 · ', 'Reassigned · ') +
+            showDate(date()) +
+            tr('\n과거 결과 · ', '\nEarlier result · ') +
+            parent.body.slice(0, 3600),
         ].slice(-20)
       : [],
-    title: parent?.title || (task ? '' : '회의 · ') + topic.trim().slice(0, 160),
+    title: parent?.title || (task ? '' : tr('회의 · ', 'Meeting · ')) + topic.trim().slice(0, 160),
     by: roster.map((p) => p.name).join(', '),
     body: msgs
-      .map((m) => m.who + ' · ' + m.mode + '\n' + m.text)
+      .map((m) => whoLabel(m.who) + ' · ' + modeLabel(m.mode) + '\n' + m.text)
       .join('\n\n')
       .slice(0, 32000),
     stage,
     proof: msgs
       .filter((m) => m.who !== '나')
       .slice(-28)
-      .map((m) => m.who + ' / ' + m.mode + ' ' + (m.proof?.join(' ') || '')),
+      .map((m) => m.who + ' / ' + modeLabel(m.mode) + ' ' + (m.proof?.join(' ') || '')),
     mode: d.live ? '실시간' : '체험',
     ownerId: active?.id,
   })
@@ -768,36 +878,44 @@ export function Meeting({
     setHist(msgs)
     record(draft(msgs))
   }
-  async function discuss(q: string) {
-    if (!roster.length || running.current || !q.trim()) return
-    if (!started) onDraft('')
-    setStarted(true)
+  // One pass over the roster from `from`. Finished statements are kept when a
+  // later speaker fails, and the failed step can be continued without repeating them.
+  async function round(q: string, held: Msg[], from: number, restore = '') {
+    if (running.current) return
     running.current = true
-    complete(0)
+    complete(from)
     warn('')
+    setFailed(null)
     let request = q
-    let msgs = [...hist, { who: '나', text: q, mode: hist.length ? '추가 지시' : '안건' }]
-    hold(msgs)
+    let msgs = held
+    let at = from
     try {
-      for (const p of roster) {
+      for (; at < roster.length; at++) {
+        const p = roster[at]
         setBusy(p.name + ' 의견 작성 중')
         if (next.current) {
           request = next.current
-          msgs.push({ who: '나', text: next.current, mode: '추가 지시' })
+          msgs = [...msgs, { who: '나', text: next.current, mode: '추가 지시' }]
           next.current = ''
           setPending('')
         }
         const context = msgs
-          .map((x) => x.who + ' · ' + x.text)
+          .map((x) => whoLabel(x.who) + ' · ' + x.text)
           .join('\n')
           .slice(-11500)
         const reply = await d.talk(
           p,
           d.live
             ? (task
-                ? '요청된 업무를 수행하고 바로 검토할 수 있는 결과물을 작성하세요. '
-                : '이전 직원의 내용은 반복하지 말고 자신의 관점에서 3문장 이내로 의견과 다음 행동을 제안하세요. ') +
-                request
+                ? tr(
+                    '요청된 업무를 수행하고 바로 검토할 수 있는 결과물을 작성하세요. ',
+                    'Carry out the requested task and write a result that can be reviewed right away. ',
+                  )
+                : tr(
+                    '이전 직원의 내용은 반복하지 말고 자신의 관점에서 3문장 이내로 의견과 다음 행동을 제안하세요. ',
+                    'Do not repeat what earlier teammates said. From your own point of view, ' +
+                      'give your opinion and a next action in three sentences or fewer. ',
+                  )) + request
             : request,
           [],
           context,
@@ -807,15 +925,27 @@ export function Meeting({
           !d.live &&
           !task &&
           /Orbit Days/i.test(request) &&
-          /지급|누락/.test(request) &&
+          /지급|누락|paid|payout|payment|missing/i.test(request) &&
           d.data.jobs.some((j) => j.id === 'example-0' && j.mode === '예시 업무')
         const response = orbit
-          ? /온체인/.test(p.role)
-            ? 'A01의 초과분 10 USDC는 A10에 산입하지 않겠습니다. A10의 수령 주소와 전송 기록부터 대조하겠습니다.'
-            : /리서/.test(p.role)
-              ? '공고에 명시된 1인당 10 USDC와 참가자 명단을 대조하고, 확인된 주소와 미확인 주소를 구분하겠습니다.'
-              : /마케팅/.test(p.role)
-                ? '전원 지급 완료 공지는 보류하겠습니다. A10 확인 전에는 진행 상황만 알리고, 대조가 끝나는 대로 결과를 안내하겠습니다.'
+          ? /온체인|on-?chain/i.test(p.role)
+            ? tr(
+                'A01의 초과분 10 USDC는 A10에 산입하지 않겠습니다. A10의 수령 주소와 전송 기록부터 대조하겠습니다.',
+                'I will not count the extra 10 USDC sent to A01 toward A10. ' +
+                  "I will start by checking A10's receiving address against the transfer records.",
+              )
+            : /리서|research/i.test(p.role)
+              ? tr(
+                  '공고에 명시된 1인당 10 USDC와 참가자 명단을 대조하고, 확인된 주소와 미확인 주소를 구분하겠습니다.',
+                  'I will check the participant list against the 10 USDC per person stated in ' +
+                    'the announcement, and separate confirmed addresses from unconfirmed ones.',
+                )
+              : /마케팅|marketing/i.test(p.role)
+                ? tr(
+                    '전원 지급 완료 공지는 보류하겠습니다. A10 확인 전에는 진행 상황만 알리고, 대조가 끝나는 대로 결과를 안내하겠습니다.',
+                    'I will hold the "everyone was paid" notice. Until A10 is confirmed I will share ' +
+                      'progress only, and announce the result as soon as the check is done.',
+                  )
                 : reply.text
           : reply.text
         msgs = [
@@ -832,22 +962,24 @@ export function Meeting({
         complete((n) => n + 1)
       }
       if (next.current) {
+        // The instruction stays queued until it is answered, so a retry asks it again.
         const extra = next.current
-        next.current = ''
-        setPending('')
-        msgs.push({ who: '나', text: extra, mode: '추가 지시' })
-        hold(msgs)
+        const asked = [...msgs, { who: '나', text: extra, mode: '추가 지시' }]
+        hold(asked)
+        setBusy(active.name + ' 의견 작성 중')
         const follow = await d.talk(
           active,
           extra,
           [],
-          msgs
-            .map((m) => m.who + ' ' + m.text)
+          asked
+            .map((m) => whoLabel(m.who) + ' ' + m.text)
             .join('\n')
             .slice(-11000),
         )
+        next.current = ''
+        setPending('')
         msgs = [
-          ...msgs,
+          ...asked,
           {
             who: active.name,
             speakerId: active.id,
@@ -858,12 +990,32 @@ export function Meeting({
         hold(msgs)
       }
     } catch (e) {
-      if (!started && task) onDraft(q)
+      if (restore) onDraft(restore)
       warn(err(e))
+      const stalled = roster[at]
+      setFailed({
+        label:
+          roster.length === 1 || !stalled
+            ? tr('다시 요청', 'Try again')
+            : tr(
+                stalled.name + (at ? '부터 이어서 진행' : '부터 다시 진행'),
+                (at ? 'Continue from ' : 'Restart from ') + stalled.name,
+              ),
+        resume: { request, msgs, at },
+      })
     } finally {
       running.current = false
       setBusy('')
     }
+  }
+  async function discuss(q: string) {
+    if (!roster.length || running.current || !q.trim()) return
+    const fresh = !started
+    if (fresh) onDraft('')
+    setStarted(true)
+    const msgs = [...hist, { who: '나', text: q, mode: hist.length ? '추가 지시' : '안건' }]
+    hold(msgs)
+    await round(q, msgs, 0, fresh && task ? q : '')
   }
   useHomeSubmission(startDemo && task && !d.live && !!assigned, () => {
     if (roster.length === 1 && active.id === assigned) void discuss(topic)
@@ -876,27 +1028,42 @@ export function Meeting({
     }
     onClose()
   }
-  async function finish() {
-    if (error || !active || !hist.some((m) => m.who !== '나') || busy) return
+  async function finish(retry = false) {
+    if ((error && !retry) || !active || !hist.some((m) => m.who !== '나') || busy) return
     setBusy('결과 정리 중')
     warn('')
+    setFailed(null)
     try {
       const pieces = hist.filter((m) => m.who !== '나')
       const summary = task
-        ? pieces.map((m) => m.who + '\n' + m.text).join('\n\n')
+        ? pieces
+            .map(
+              (m) =>
+                m.who +
+                (m.mode.includes('잘림')
+                  ? tr(' · 길이 한도로 잘림', ' · cut at the length limit')
+                  : '') +
+                '\n' +
+                m.text,
+            )
+            .join('\n\n')
         : d.live
           ? (
               await d.talk(
                 active,
-                '아래 회의에서 합의한 사항과 남은 쟁점, 담당자별 다음 행동을 정확하게 정리해 주세요.',
+                tr(
+                  '아래 회의에서 합의한 사항과 남은 쟁점, 담당자별 다음 행동을 정확하게 정리해 주세요.',
+                  'Summarize accurately what was agreed in the meeting below, the open issues, ' +
+                    'and the next action for each owner.',
+                ),
                 [],
                 hist
-                  .map((m) => m.who + ' ' + m.text)
+                  .map((m) => whoLabel(m.who) + ' ' + m.text)
                   .join('\n')
                   .slice(-13200),
               )
             ).text
-          : '회의 안건　' +
+          : tr('회의 안건　', 'Agenda　') +
             topic +
             '\n\n' +
             pieces
@@ -906,55 +1073,94 @@ export function Meeting({
                   ' · ' +
                   m.text
                     .split('\n')
-                    .filter((line) => !line.startsWith('「') && !line.startsWith('팀 기준'))
+                    .filter((line) => !/^(「|팀 기준|Team rule)/.test(line))
                     .filter(Boolean)
                     .at(0),
               )
               .join('\n\n') +
-            '\n\n다음 단계　' +
+            tr('\n\n다음 단계　', '\n\nNext step　') +
             active.name +
-            ' 담당자가 위 의견을 취합해 대표에게 검토를 요청합니다.'
+            tr(
+              ' 담당자가 위 의견을 취합해 대표에게 검토를 요청합니다.',
+              ' gathers the views above and asks you to review them.',
+            )
       const j = draft(hist, '검토 대기')
-      j.body = (noteBody + summary + (task ? '' : '\n\n─ 회의 기록 ─\n' + j.body)).slice(0, 31000)
+      j.body = (
+        noteBody +
+        summary +
+        (task ? '' : tr('\n\n─ 회의 기록 ─\n', '\n\n─ Meeting transcript ─\n') + j.body)
+      ).slice(0, 31000)
       record(j)
       report(j)
     } catch (e) {
       warn(err(e))
+      setFailed({ label: tr('결과 다시 정리', 'Summarize again') })
     } finally {
       setBusy('')
     }
   }
-  const title = task ? '업무 배정' : '회의실'
+  const title = task ? tr('업무 배정', 'Assign task') : tr('회의실', 'Meeting room')
   return (
     <Sheet
       wide
-      title={started && !task ? '팀 회의' : title}
+      title={started && !task ? tr('팀 회의', 'Team meeting') : title}
       actions={
-        started && !task && <span className="sessionMode">{d.live ? '실시간 SN64' : '체험 모드'}</span>
+        started &&
+        !task && (
+          <span className="sessionMode">
+            {d.live ? tr('실시간 SN64', 'Live SN64') : tr('체험 모드', 'Demo mode')}
+          </span>
+        )
       }
       subtitle={
         started
           ? topic.trim().slice(0, 70)
           : task
-            ? '담당자와 함께 검토할 팀원을 선택하세요.'
-            : '두 명 이상을 선택해 회의를 시작하세요.'
+            ? tr(
+                '담당자와 함께 검토할 팀원을 선택하세요.',
+                'Choose the teammates who will review with the owner.',
+              )
+            : tr(
+                '두 명 이상을 선택해 회의를 시작하세요.',
+                'Select two or more people to start the meeting.',
+              )
       }
       icon={<span className="symbol">{task ? <ListChecks /> : <UsersRound />}</span>}
       onClose={() => {
         if (!busy) closeMeeting()
-        else warn('발언이 끝나면 업무 보드에 저장하고 닫을 수 있어요.')
+        else
+          warn(
+            tr(
+              '발언이 끝나면 업무 보드에 저장하고 닫을 수 있어요.',
+              'Once the current remark ends, you can save to the task board and close.',
+            ),
+          )
       }}
     >
       {!started ? (
         <div className="sheetBody briefSplit">
           <section className="briefCompose">
-            <Field title={parent ? '수정 지시' : task ? '업무 요청' : '회의 안건'}>
+            <Field
+              title={
+                parent
+                  ? tr('수정 지시', 'Revision instructions')
+                  : task
+                    ? tr('업무 요청', 'Task request')
+                    : tr('회의 안건', 'Meeting agenda')
+              }
+            >
               <textarea
                 rows={4}
                 placeholder={
                   task
-                    ? '조사할 주제나 필요한 결과물을 입력하세요.'
-                    : '예: 다음 베타 출시를 어떤 방식으로 알릴까요?'
+                    ? tr(
+                        '조사할 주제나 필요한 결과물을 입력하세요.',
+                        'Enter a topic to research or the deliverable you need.',
+                      )
+                    : tr(
+                        '예: 다음 베타 출시를 어떤 방식으로 알릴까요?',
+                        'e.g. How should we announce the next beta launch?',
+                      )
                 }
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
@@ -965,8 +1171,20 @@ export function Meeting({
             {!topic && (
               <div className="briefExamples">
                 {(task
-                  ? ['베타 출시 체크리스트 작성', '파트너 제안서 개요 작성']
-                  : ['이벤트 종료 공지와 고객 응대 기준', '다음 베타의 첫 사용자 확보 방법']
+                  ? [
+                      tr('베타 출시 체크리스트 작성', 'Write a beta launch checklist'),
+                      tr('파트너 제안서 개요 작성', 'Outline a partner proposal'),
+                    ]
+                  : [
+                      tr(
+                        '이벤트 종료 공지와 고객 응대 기준',
+                        'Event closing notice and customer reply guidelines',
+                      ),
+                      tr(
+                        '다음 베타의 첫 사용자 확보 방법',
+                        'How to win the first users of the next beta',
+                      ),
+                    ]
                 ).map((x) => (
                   <button className="soft slim" key={x} onClick={() => setTopic(x)}>
                     {x}
@@ -975,9 +1193,15 @@ export function Meeting({
               </div>
             )}
             {roster.length > 0 && (!task || roster.length > 1) && (
-              <Field title={task ? '대표 담당자' : '회의 진행 및 최종 정리'}>
+              <Field
+                title={
+                  task
+                    ? tr('대표 담당자', 'Lead owner')
+                    : tr('회의 진행 및 최종 정리', 'Facilitation and final summary')
+                }
+              >
                 <DD
-                  label={task ? '대표 담당자' : '진행자'}
+                  label={task ? tr('대표 담당자', 'Lead owner') : tr('진행자', 'Facilitator')}
                   value={active?.name}
                   options={roster.map((p) => p.name)}
                   onChange={(v) => setLead(roster.find((p) => p.name === v)?.id || '')}
@@ -985,32 +1209,49 @@ export function Meeting({
               </Field>
             )}
             {unavailable && (
-              <Notice message="선택한 모든 직원에게 SN64 권한과 서버 설정이 필요합니다." />
+              <Notice
+                message={tr(
+                  '선택한 모든 직원에게 SN64 권한과 서버 설정이 필요합니다.',
+                  'Every selected teammate needs SN64 access and the server setup.',
+                )}
+              />
             )}
             {delegate && (
               <p className="hint">
-                {people.find((p) => p.id === delegate)?.name}의 답변을 인계합니다. 새 담당자와 업무
-                지시를 확인하세요.
+                {people.find((p) => p.id === delegate)?.name}
+                {tr(
+                  '의 답변을 인계합니다. 새 담당자와 업무 지시를 확인하세요.',
+                  "'s reply is handed over. Check the new owner and the task request.",
+                )}
               </p>
             )}
             <div className="briefMode">
               {!people.length
-                ? '오피스에서 먼저 직원을 채용해 주세요.'
+                ? tr('오피스에서 먼저 직원을 채용해 주세요.', 'Add a member in the office first.')
                 : d.live
-                  ? '직원별로 SN64를 호출합니다. 회의록 정리에 1회가 추가됩니다.'
-                  : '체험 모드 · 직무별 예시 응답을 사용합니다.'}
+                  ? tr(
+                      '직원별로 SN64를 호출합니다. 회의록 정리에 1회가 추가됩니다.',
+                      'SN64 is called once per teammate. Writing the minutes adds one more call.',
+                    )
+                  : tr(
+                      '체험 모드 · 직무별 예시 응답을 사용합니다.',
+                      'Demo mode · Uses sample replies for each role.',
+                    )}
             </div>
           </section>
           <section className="briefRecipients">
             <div className="split">
               <h4>
-                {task ? '담당자' : '참석자'} · {roster.length}명
+                {task ? tr('담당자', 'Owners') : tr('참석자', 'Attendees')} · {roster.length}
+                {tr('명', '')}
               </h4>
               <button
                 className="textBtn"
                 onClick={() => pick(selected.length === people.length ? [] : people.map((p) => p.id))}
               >
-                {selected.length === people.length ? '전체 해제' : '전체 선택'}
+                {selected.length === people.length
+                  ? tr('전체 해제', 'Clear all')
+                  : tr('전체 선택', 'Select all')}
               </button>
             </div>
             <div className="participants">
@@ -1033,7 +1274,9 @@ export function Meeting({
                     {p.skill && p.skill !== p.role && <small>{p.skill}</small>}
                   </div>
                   {roster.length > 1 && p.id === active?.id && (
-                    <span className="briefLead">{task ? '대표' : '진행'}</span>
+                    <span className="briefLead">
+                      {task ? tr('대표', 'Lead') : tr('진행', 'Facilitator')}
+                    </span>
                   )}
                   <span className="pickBox" aria-hidden>
                     {selected.includes(p.id) && <Check size={15} />}
@@ -1050,10 +1293,12 @@ export function Meeting({
               <div className="meetingStrip">
                 {showRoom ? (
                   <span className="meetingLead">
-                    {task ? '담당' : '진행'} <strong>{active?.name}</strong>
+                    {task ? tr('담당', 'Owner') : tr('진행', 'Facilitator')}{' '}
+                    <strong>{active?.name}</strong>
                     {!task && (
                       <span className="roundProgress" role="status">
-                        {spoken} / {roster.length}명 발언 완료
+                        {spoken} / {roster.length}
+                        {tr('명 발언 완료', ' have spoken')}
                       </span>
                     )}
                   </span>
@@ -1063,7 +1308,7 @@ export function Meeting({
                       <button
                         key={p.id}
                         disabled={!!busy || task}
-                        aria-label={p.name + ' 진행자 지정'}
+                        aria-label={tr(p.name + ' 진행자 지정', 'Make ' + p.name + ' the facilitator')}
                         aria-pressed={p.id === active?.id}
                         className={d.working.includes(p.id) ? 'speaking' : ''}
                         onClick={() => setLead(p.id)}
@@ -1073,9 +1318,9 @@ export function Meeting({
                           {p.name}
                         </span>
                         {d.working.includes(p.id) ? (
-                          <small>작성 중</small>
+                          <small>{tr('작성 중', 'Writing')}</small>
                         ) : !task && p.id === active?.id ? (
-                          <small>진행</small>
+                          <small>{tr('진행', 'Facilitator')}</small>
                         ) : null}
                       </button>
                     ))}
@@ -1084,11 +1329,12 @@ export function Meeting({
                 {!task && (
                   <button
                     className="textBtn showNotes"
-                    aria-label="메모"
+                    aria-label={tr('메모', 'Notes')}
                     aria-pressed={notebook}
                     onClick={() => openNotes(!notebook)}
                   >
-                    메모{excerpts.length > 0 && ' ' + excerpts.length}
+                    {tr('메모', 'Notes')}
+                    {excerpts.length > 0 && ' ' + excerpts.length}
                   </button>
                 )}
                 <button
@@ -1097,7 +1343,7 @@ export function Meeting({
                   onClick={() => toggleRoom(!showRoom)}
                 >
                   <UsersRound />
-                  {showRoom ? '접기' : '픽셀 보기'}
+                  {showRoom ? tr('접기', 'Collapse') : tr('픽셀 보기', 'Pixel view')}
                 </button>
               </div>
               {showRoom && (
@@ -1116,6 +1362,7 @@ export function Meeting({
                   selected={active ? [active.id] : []}
                   disabled={!!busy || task}
                   onPick={setLead}
+                  english={english()}
                 />
               )}
               <div className="sheetBody threadBody">
@@ -1132,14 +1379,22 @@ export function Meeting({
                         }
                   }
                   roster={roster}
-                  busy={busy}
+                  busy={busyText}
                 />
-                <Notice message={pending ? '다음 발언에 반영 · ' + pending : ''} />
+                <Notice
+                  message={
+                    pending ? tr('다음 발언에 반영 · ', 'Applies to the next remark · ') + pending : ''
+                  }
+                />
               </div>
               {!task && (
                 <div className="messageFoot">
                   <Composer
-                    placeholder={busy ? '발언 중 추가 지시' : '추가로 논의할 내용'}
+                    placeholder={
+                      busy
+                        ? tr('발언 중 추가 지시', 'Follow-up while they speak')
+                        : tr('추가로 논의할 내용', 'More to discuss')
+                    }
                     send={(q) => {
                       if (busy) {
                         next.current = q
@@ -1154,17 +1409,22 @@ export function Meeting({
             {!task && (
               <div className="meetingNotebook">
                 <header>
-                  <h3>회의 메모</h3>
-                  {noteBody && <CopyAction text={noteBody.trim()} label="메모 복사" />}
+                  <h3>{tr('회의 메모', 'Meeting notes')}</h3>
+                  {noteBody && (
+                    <CopyAction text={noteBody.trim()} label={tr('메모 복사', 'Copy notes')} />
+                  )}
                   <button className="textBtn showNotes" onClick={() => openNotes(false)}>
-                    대화로 돌아가기
+                    {tr('대화로 돌아가기', 'Back to the discussion')}
                   </button>
                 </header>
                 <label>
-                  결정 사항과 다음 할 일
+                  {tr('결정 사항과 다음 할 일', 'Decisions and next steps')}
                   <textarea
-                    aria-label="결정 사항과 다음 할 일"
-                    placeholder="결정 내용과 담당자, 기한을 적어 주세요."
+                    aria-label={tr('결정 사항과 다음 할 일', 'Decisions and next steps')}
+                    placeholder={tr(
+                      '결정 내용과 담당자, 기한을 적어 주세요.',
+                      'Write down the decision, the owner and the due date.',
+                    )}
                     rows={4}
                     maxLength={1400}
                     value={notes}
@@ -1175,13 +1435,14 @@ export function Meeting({
                 <div className="noteActions">
                   <div className="noteCaption">
                     <h4>
-                      후속 업무 <span>{toSave.length}</span>
+                      {tr('후속 업무 ', 'Follow-ups ')}
+                      <span>{toSave.length}</span>
                     </h4>
                     {!adding && actions.length < 10 && (
                       <button
                         type="button"
                         className="newAction"
-                        aria-label="후속 업무 추가"
+                        aria-label={tr('후속 업무 추가', 'Add follow-up')}
                         disabled={organizing}
                         onClick={() => {
                           setEditing(null)
@@ -1190,11 +1451,16 @@ export function Meeting({
                         }}
                       >
                         <Plus />
-                        추가
+                        {tr('추가', 'Add')}
                       </button>
                     )}
                   </div>
-                  <p>회의록에만 기록됩니다. 업무 배정은 별도입니다.</p>
+                  <p>
+                    {tr(
+                      '회의록에만 기록됩니다. 업무 배정은 별도입니다.',
+                      'Recorded in the minutes only. Assigning tasks is separate.',
+                    )}
+                  </p>
                   {actions.map((step, i) => {
                     if (editing === i) return null
                     const owner = roster.find((p) => p.id === step.owner)
@@ -1210,8 +1476,8 @@ export function Meeting({
                         </div>
                         <button
                           type="button"
-                          aria-label={step.text + ' 수정'}
-                          title="후속 업무 수정"
+                          aria-label={tr(step.text + ' 수정', 'Edit ' + step.text)}
+                          title={tr('후속 업무 수정', 'Edit follow-up')}
                           disabled={organizing || adding}
                           onClick={() => {
                             setEditing(i)
@@ -1223,7 +1489,7 @@ export function Meeting({
                         </button>
                         <button
                           type="button"
-                          aria-label={step.text + ' 삭제'}
+                          aria-label={tr(step.text + ' 삭제', 'Delete ' + step.text)}
                           disabled={organizing || adding}
                           onClick={() => {
                             rememberRemoval({ index: i, step })
@@ -1250,7 +1516,7 @@ export function Meeting({
                       disabled={organizing}
                     >
                       <Undo2 />
-                      후속 업무 삭제 취소
+                      {tr('후속 업무 삭제 취소', 'Undo follow-up deletion')}
                     </button>
                   )}
                   {adding && (
@@ -1266,10 +1532,10 @@ export function Meeting({
                     >
                       <div>
                         <label>
-                          담당자
+                          {tr('담당자', 'Owner')}
                           <select
                             value={entry.owner}
-                            aria-label="후속 담당자"
+                            aria-label={tr('후속 담당자', 'Follow-up owner')}
                             disabled={organizing}
                             onChange={(e) => writeAction({ ...entry, owner: e.target.value })}
                           >
@@ -1281,11 +1547,11 @@ export function Meeting({
                           </select>
                         </label>
                         <label>
-                          기한
+                          {tr('기한', 'Due')}
                           <input
                             value={entry.due}
-                            aria-label="후속 기한"
-                            placeholder="목요일 15시"
+                            aria-label={tr('후속 기한', 'Follow-up due date')}
+                            placeholder={tr('목요일 15시', 'Thursday 3 PM')}
                             maxLength={40}
                             disabled={organizing}
                             onChange={(e) => writeAction({ ...entry, due: e.target.value })}
@@ -1294,24 +1560,32 @@ export function Meeting({
                       </div>
                       <input
                         value={entry.text}
-                        aria-label="후속 업무 내용"
-                        placeholder="할 일을 적으세요"
+                        aria-label={tr('후속 업무 내용', 'Follow-up details')}
+                        placeholder={tr('할 일을 적으세요', 'Describe what needs to be done')}
                         maxLength={160}
                         disabled={organizing}
                         onChange={(e) => writeAction({ ...entry, text: e.target.value })}
                       />
                       <p>
                         {hasDraft
-                          ? '작성 중인 업무도 회의록에 포함됩니다.'
-                          : '회의록에 담당자와 기한을 기록합니다.'}
+                          ? tr(
+                              '작성 중인 업무도 회의록에 포함됩니다.',
+                              'The follow-up you are writing is also included in the minutes.',
+                            )
+                          : tr(
+                              '회의록에 담당자와 기한을 기록합니다.',
+                              'The owner and due date are recorded in the minutes.',
+                            )}
                       </p>
                       <div className="actionControls">
                         <button type="button" disabled={organizing} onClick={endAction}>
-                          취소
+                          {tr('취소', 'Cancel')}
                         </button>
                         <button type="submit" disabled={!hasDraft || organizing}>
                           <Check />
-                          {editing !== null ? '수정 저장' : '메모에 추가'}
+                          {editing !== null
+                            ? tr('수정 저장', 'Save changes')
+                            : tr('메모에 추가', 'Add to notes')}
                         </button>
                       </div>
                     </form>
@@ -1321,20 +1595,25 @@ export function Meeting({
                   <div className="meetingExcerpts">
                     <h4>
                       <Bookmark />
-                      선택한 발언 <span>{excerpts.length}</span>
+                      {tr('선택한 발언 ', 'Selected remarks ')}
+                      <span>{excerpts.length}</span>
                     </h4>
                     {excerpts.map((m, i) => (
                       <div key={i} className="actionReady">
                         <div>
                           <b>
-                            {m.who}
+                            {whoLabel(m.who)}
                             <button
                               type="button"
                               className="excerptLink"
                               onClick={() => showSource(m)}
-                              aria-label={m.who + ' 인용 ' + (i + 1) + ' 원문 보기'}
+                              aria-label={tr(
+                                m.who + ' 인용 ' + (i + 1) + ' 원문 보기',
+                                'View the source of quote ' + (i + 1) + ' by ' + m.who,
+                              )}
                             >
-                              원문 {i + 1}
+                              {tr('원문 ', 'Source ')}
+                              {i + 1}
                               <ArrowUpRight />
                             </button>
                           </b>
@@ -1342,7 +1621,10 @@ export function Meeting({
                         </div>
                         <button
                           type="button"
-                          aria-label={m.who + ' 발언을 메모에서 빼기'}
+                          aria-label={tr(
+                            m.who + ' 발언을 메모에서 빼기',
+                            'Remove ' + m.who + "'s remark from notes",
+                          )}
                           disabled={organizing}
                           onClick={() => toggleExcerpt(m)}
                         >
@@ -1350,7 +1632,14 @@ export function Meeting({
                         </button>
                       </div>
                     ))}
-                    {limitExcerpts && <p>한 번에 발언을 8개까지 담을 수 있습니다.</p>}
+                    {limitExcerpts && (
+                      <p>
+                        {tr(
+                          '한 번에 발언을 8개까지 담을 수 있습니다.',
+                          'You can save up to 8 remarks at a time.',
+                        )}
+                      </p>
+                    )}
                   </div>
                 )}
                 {source && (
@@ -1364,7 +1653,11 @@ export function Meeting({
                   </details>
                 )}
                 <details className="rollCall">
-                  <summary>참석자 {roster.length}명</summary>
+                  <summary>
+                    {tr('참석자 ', 'Attendees ')}
+                    {roster.length}
+                    {tr('명', '')}
+                  </summary>
                   {roster.map((person) => (
                     <div key={person.id} className="voiceNote">
                       <b>
@@ -1382,40 +1675,68 @@ export function Meeting({
       )}
       <Notice message={error} />
       {error && !busy && (
-        <button
-          className="soft"
-          onClick={() => {
-            setStarted(false)
-            setHist([])
-            saveExcerpts([])
-            setActions([])
-            endAction()
-            rememberRemoval(null)
-            warn('')
-            next.current = ''
-            setPending('')
-          }}
-        >
-          참석자와 요청 다시 확인
-        </button>
+        <div className="recoverRow">
+          {failed && (
+            <button
+              className="soft"
+              onClick={() => {
+                const step = failed.resume
+                if (step) void round(step.request, step.msgs, step.at)
+                else void finish(true)
+              }}
+            >
+              {failed.label}
+            </button>
+          )}
+          {failed?.resume && hist.some((m) => m.who !== '나') && (
+            <button
+              className="soft"
+              onClick={() => {
+                setFailed(null)
+                warn('')
+                next.current = ''
+                setPending('')
+              }}
+            >
+              {tr('지금까지 내용으로 정리', 'Summarize what we have so far')}
+            </button>
+          )}
+          <button
+            className="soft"
+            onClick={() => {
+              setStarted(false)
+              setHist([])
+              saveExcerpts([])
+              setActions([])
+              endAction()
+              rememberRemoval(null)
+              warn('')
+              setFailed(null)
+              next.current = ''
+              setPending('')
+            }}
+          >
+            {tr('참석자와 요청 다시 확인', 'Review the attendees and request again')}
+          </button>
+        </div>
       )}
       <div className="foot">
         <span className="grow muted noteProgress">
-          {busy ||
+          {busyText ||
             (started
               ? !task && selectionSummary
               : !topic.trim()
                 ? task
-                  ? '요청을 작성하세요'
-                  : '안건을 작성하세요'
+                  ? tr('요청을 작성하세요', 'Write a request')
+                  : tr('안건을 작성하세요', 'Write an agenda')
                 : roster.length < (task ? 1 : 2)
                   ? task
-                    ? '담당자가 필요합니다'
-                    : '최소 2명이 필요합니다'
+                    ? tr('담당자가 필요합니다', 'An owner is required')
+                    : tr('최소 2명이 필요합니다', 'At least 2 people are required')
                   : '')}
         </span>
         <button className="soft" disabled={!!busy} onClick={closeMeeting}>
-          {started ? '기록 후 닫기' : '취소'}
+          {started ? tr('기록 후 닫기', 'Save and close') : tr('취소', 'Cancel')}
         </button>
         {!started ? (
           <button
@@ -1423,16 +1744,18 @@ export function Meeting({
             disabled={unavailable || !topic.trim() || roster.length < (task ? 1 : 2)}
             onClick={() => discuss(topic)}
           >
-            {task ? '업무 시작' : '회의 시작'}
+            {task ? tr('업무 시작', 'Start task') : tr('회의 시작', 'Start meeting')}
           </button>
         ) : (
           <button
             className="primary"
             disabled={!!busy || !!error || !hist.some((m) => m.who !== '나')}
-            onClick={finish}
+            onClick={() => void finish()}
           >
             <ClipboardCheck />
-            {task ? '결재 요청' : '회의록 결재'}
+            {task
+              ? tr('결재 요청', 'Send for approval')
+              : tr('회의록 결재', 'Send minutes for approval')}
           </button>
         )}
       </div>

@@ -2,6 +2,7 @@
   "name": "tao-office",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "engines": {
     "node": ">=22.13.0"
   },
@@ -20,7 +21,10 @@
     "db:local": "node scripts/local-database.mjs",
     "check:base": "node scripts/check-base.mjs",
     "preview": "node --use-env-proxy scripts/preview.mjs",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "node tests/browser.mjs",
+    "test:live": "node tests/live.mjs",
+    "test:team": "node tests/team-run.mjs",
+    "test:english": "node tests/english.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

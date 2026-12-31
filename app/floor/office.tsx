@@ -664,8 +664,10 @@ export function PixelOffice({
             <div className="pf-action">
               {!market && (
                 <div className="pf-brief-caption">
-                  <span className="pf-brief-name">새 업무 지시</span>
-                  <span className="pf-key-hint">Enter 검토 · Shift+Enter 줄바꿈</span>
+                  <span className="pf-brief-name">{t('새 업무 지시', 'New assignment')}</span>
+                  <span className="pf-key-hint">
+                    {t('Enter 검토 · Shift+Enter 줄바꿈', 'Enter to review · Shift+Enter for a new line')}
+                  </span>
                   {draftLength >= 1250 ? (
                     <span className="pf-limit" data-full={draftLength === 1400}>
                       {draftLength.toLocaleString('ko-KR')} / 1,400
@@ -674,7 +676,7 @@ export function PixelOffice({
                     draftIds.includes(current.id) && (
                       <span className="pf-draft-status">
                         <PencilLine aria-hidden />
-                        미전송 초안
+                        {t('미전송 초안', 'Unsent brief')}
                       </span>
                     )
                   )}

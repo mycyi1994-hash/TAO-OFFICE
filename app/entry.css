@@ -1108,3 +1108,19 @@
     gap: 16px;
   }
 }
+.ink .entryDesk .requestModes .teamMode {
+  gap: 5px;
+}
+.ink .entryDesk .requestModes .teamMode svg {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 600px) {
+  .ink .entryDesk .requestModes .teamMode {
+    min-width: 29px;
+    padding-inline: 4px;
+  }
+  .ink .entryDesk .requestModes .teamMode span {
+    display: none;
+  }
+}

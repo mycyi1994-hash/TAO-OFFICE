@@ -1,9 +1,10 @@
-import { team, type Workspace, type Job } from './studio'
+import { team, type Lang, type Workspace, type Job } from './studio'
+import { exampleProofEn, exampleRowsEn } from './english.ts'
 
 // Only initialize a new device sandbox. Never merge fixtures into a loaded office.
-export function exampleOffice(): Workspace {
-  const office = team()
-  const rows: [string, number[], Job['stage'], string, string][] = [
+export function exampleOffice(lang: Lang = 'ko'): Workspace {
+  const office = team(0, lang)
+  const korean: [string, number[], Job['stage'], string, string][] = [
     [
       'Orbit Days 캠페인 결과 보고서',
       [0, 3],
@@ -40,6 +41,7 @@ export function exampleOffice(): Workspace {
       '예시 명단을 기준으로 확정 로그를 검토했습니다. 총액과 별개로 주소별 약속 금액을 확인하고, 같은 증빙을 두 번 입력한 경우에는 한 번만 집계합니다.',
     ],
   ]
+  const rows = lang === 'en' ? exampleRowsEn : korean
   office.jobs = rows.map(([title, ids, stage, time, body], i) => ({
     id: 'example-' + i,
     title,
@@ -50,7 +52,9 @@ export function exampleOffice(): Workspace {
     participants: ids.map((id) => office.people[id].id),
     by: ids.map((id) => office.people[id].name).join(', '),
     mode: '예시 업무',
-    proof: ['기능 체험을 위해 준비한 예시 업무입니다. 실제 API를 호출하지 않았습니다.'],
+    proof: [
+      lang === 'en' ? exampleProofEn : '기능 체험을 위해 준비한 예시 업무입니다. 실제 API를 호출하지 않았습니다.',
+    ],
   }))
   return office
 }
