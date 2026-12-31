@@ -25,12 +25,12 @@ export function PixelPortrait({ p, size = 38 }: { p: Staff; size?: number }) {
     </span>
   )
 }
-import { PortraitArt } from './floor/portrait'
+import { DotFace } from './dotFaces'
 export function Portrait({ p, size = 38 }: { p: Staff; size?: number }) {
   const k = p.portrait ?? p.color
   return (
     <span className="portrait face" aria-hidden style={{ width: size, height: size }}>
-      <PortraitArt face={k} size={size} />
+      <DotFace face={k} />
     </span>
   )
 }

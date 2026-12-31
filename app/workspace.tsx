@@ -1,11 +1,10 @@
 'use client'
+import { CommandList } from './commandList'
 import { useState } from 'react'
 import {
   Plus,
   ChevronDown,
-  UsersRound,
   ArrowUpRight,
-  Video,
   LayoutTemplate,
   MessageSquareText,
   ChevronRight,
@@ -15,12 +14,10 @@ import {
   Settings2,
   Inbox,
   NotebookText,
-  ListFilter,
   Network,
   ArrowRight,
 } from 'lucide-react'
-import { InTray } from './floor/tray'
-import { PersonHeader, Roster } from './floor/frame'
+import { PersonHeader } from './floor/frame'
 import { Portrait } from './room'
 import { Sheet, type Desk } from './common'
 import { isExample, ownsJob, isLiveJob } from './examples'
@@ -101,20 +98,16 @@ export function Brief({
   d,
   nav,
   selected,
-  onSelect,
   question,
   write,
   submit,
-  office = false,
 }: {
   d: Desk
   nav: Navigation
   selected?: Staff
-  onSelect: (id: string) => void
   question: string
   write: (v: string) => void
   submit: () => void
-  office?: boolean
 }) {
   const team = d.data.people
   if (!team.length)
@@ -130,7 +123,7 @@ export function Brief({
       </div>
     )
   return (
-    <section className={'ink-brief' + (office ? ' compactBrief' : '')}>
+    <section className="ink-brief compactBrief">
       <textarea
         rows={1}
         maxLength={1400}
@@ -146,33 +139,8 @@ export function Brief({
         }}
       />
       <div className="ink-options">
-        {!office && (
-          <label className="pickBtn">
-            {selected ? <Portrait p={selected} size={22} /> : <UsersRound />}
-            <b>{selected?.name || '팀 전체'}</b>
-            <ChevronDown />
-            <select
-              aria-label="업무 담당자"
-              value={selected?.id ?? ''}
-              onChange={(e) => onSelect(e.target.value)}
-            >
-              <option value="">팀 전체</option>
-              {team.map((p) => (
-                <option value={p.id} key={p.id}>
-                  {p.name} · {p.role}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        {!office && (
-          <button onClick={() => nav.open('meeting')} className="ink-secondary">
-            <Video />
-            회의 소집
-          </button>
-        )}
         <button className="ink-cta" aria-label="업무 지시하기" onClick={submit}>
-          {office && selected ? selected.name + '에게 맡기기' : '업무 맡기기'}
+          {selected ? selected.name + '에게 맡기기' : '업무 맡기기'}
           <ArrowUpRight />
         </button>
       </div>
@@ -251,110 +219,6 @@ export function JobList({ jobs, d, nav }: { jobs: Job[]; d: Desk; nav: Navigatio
   )
 }
 
-export function Home({ d, nav, brief }: { d: Desk; nav: Navigation; brief: React.ReactNode }) {
-  const jobs = d.data.jobs.filter((j) => isLiveJob(j) === d.live)
-  const [filter, setFilter] = useState('')
-  const [expanded, expand] = useState(false)
-  const filtered = jobs.filter((j) => !filter || j.stage === filter)
-  const order = ['검토 대기', '수정 요청', '진행 중', '승인 완료']
-  const visible = filtered.sort((a, b) => order.indexOf(a.stage) - order.indexOf(b.stage))
-  const examples = jobs.some(isExample)
-  const [clean, confirm] = useState(false)
-  return (
-    <div className="pageScroll" key="team">
-      <div className="homeContent">
-        <div className="newsGrid">
-          <div className="columnMain">
-            <div className="ink-mast studioTitle">
-              <div>
-                <h1>업무함</h1>
-                <p>{d.data.title}</p>
-              </div>
-              <InTray />
-            </div>
-            {brief}
-            <section className="ink-work">
-              <div className="ink-view">
-                <div className="ink-tabs">
-                  {[
-                    ['', '전체'],
-                    ['검토 대기', '검토 대기'],
-                    ['진행 중', '진행 중'],
-                  ].map(([k, name]) => (
-                    <button
-                      key={name}
-                      aria-pressed={filter === k}
-                      onClick={() => {
-                        setFilter(k)
-                        expand(false)
-                      }}
-                    >
-                      {name}
-                      {k === '검토 대기' && <b>{jobs.filter((j) => j.stage === k).length}</b>}
-                    </button>
-                  ))}
-                </div>
-                <button className="ink-link" onClick={() => nav.open('jobs')}>
-                  <ListFilter />
-                  업무 보드
-                </button>
-              </div>
-              {visible.length ? (
-                <>
-                  <JobList jobs={expanded ? visible : visible.slice(0, 7)} d={d} nav={nav} />
-                  {visible.length > 7 && (
-                    <button
-                      className="ink-link"
-                      aria-expanded={expanded}
-                      onClick={() => expand(!expanded)}
-                    >
-                      {expanded ? '접기' : visible.length - 7 + '건 더 보기'}
-                    </button>
-                  )}
-                </>
-              ) : filter ? (
-                <p className="ink-empty">{filter}인 업무가 없습니다.</p>
-              ) : (
-                <p className="ink-empty">팀에 맡긴 업무가 여기에 표시됩니다.</p>
-              )}
-              {examples && (
-                <button className="ink-sample" onClick={() => confirm(true)}>
-                  예시 업무 지우기
-                </button>
-              )}
-            </section>
-          </div>
-          <Roster />
-        </div>
-        {clean && (
-          <Sheet small title="예시 업무 삭제" onClose={() => confirm(false)}>
-            <div className="sheetBody">
-              <p>
-                처음 제공한 예시 업무 {jobs.filter(isExample).length}건과 그 안의 수정 내역을 삭제합니다.
-                직접 만든 업무와 회사 규칙은 유지됩니다.
-              </p>
-            </div>
-            <div className="foot">
-              <button className="soft" onClick={() => confirm(false)}>
-                취소
-              </button>
-              <button
-                className="danger"
-                onClick={() => {
-                  d.update((db) => ({ ...db, jobs: db.jobs.filter((j) => !isExample(j)) }))
-                  confirm(false)
-                }}
-              >
-                예시 삭제
-              </button>
-            </div>
-          </Sheet>
-        )}
-      </div>
-    </div>
-  )
-}
-
 export function EmployeeHome({ d, p, nav }: { d: Desk; p: Staff; nav: Navigation }) {
   const jobs = d.data.jobs.filter((j) => ownsJob(j, p.id) && isLiveJob(j) === d.live)
   const [filter, choose] = useState('')
@@ -369,8 +233,6 @@ export function EmployeeHome({ d, p, nav }: { d: Desk; p: Staff; nav: Navigation
       <div className="homeContent studioProfile">
         <section className="resume">
           <PersonHeader
-            back={nav.officeOrigin ? '픽셀 오피스' : '팀 홈'}
-            onBack={nav.back}
             avatar={<Portrait p={p} size={78} />}
             name={p.name}
             role={p.role}
@@ -453,7 +315,8 @@ export function EmployeeHome({ d, p, nav }: { d: Desk; p: Staff; nav: Navigation
             <article className="leadReport">
               <div className="reportLabel">
                 <span>
-                  {isExample(current) ? '예시 업무' : d.live ? '실시간 업무' : '체험 업무'}{'　/　'}
+                  {isExample(current) ? '예시 업무' : d.live ? '실시간 업무' : '체험 업무'}
+                  {' · '}
                   {current.stage}
                 </span>
                 <time>{current.date}</time>
@@ -469,7 +332,7 @@ export function EmployeeHome({ d, p, nav }: { d: Desk; p: Staff; nav: Navigation
                   ))}
               </div>
               <button className="fineLink" onClick={() => nav.report(current)}>
-                {current.stage === '검토 대기' ? '원문 검토 및 결재' : '업무 열기'}
+                {current.stage === '검토 대기' ? '검토하고 결재하기' : '업무 열기'}
                 <ArrowRight />
               </button>
             </article>
@@ -519,6 +382,7 @@ export function QuickFind({ d, nav, close }: { d: Desk; nav: Navigation; close: 
   const staff = d.data.people.filter((p) => matches(p.name, p.role, p.skill))
   const jobs = d.data.jobs.filter((j) => matches(j.title, j.by, j.body)).slice(0, 15)
   const options = [
+    ['home', '팀 홈'],
     ['members', '팀 관리'],
     ['jobs', '업무 보드'],
     ['meeting', '회의 소집'],
@@ -533,47 +397,67 @@ export function QuickFind({ d, nav, close }: { d: Desk; nav: Navigation; close: 
   return (
     <Sheet title="통합 검색" icon={<Search />} onClose={close}>
       <div className="sheetBody quickFind">
-        <input
-          ref={(el) => {
-            if (el && !el.value) queueMicrotask(() => el.focus())
-          }}
-          type="search"
+        <CommandList
           value={q}
-          onChange={(e) => set(e.target.value)}
+          change={set}
+          label="통합 검색어"
           placeholder="직원, 업무, 메뉴 검색"
-          aria-label="통합 검색어"
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
-              if (staff.length) nav.profile(staff[0])
-              else if (jobs.length) nav.report(jobs[0])
-              else if (links.length) nav.open(links[0][0])
-            }
-          }}
+          items={[
+            ...staff.map((p) => ({
+              id: 'staff' + p.id,
+              group: '직원',
+              name: p.name,
+              run: () => nav.profile(p),
+              content: (
+                <>
+                  <Portrait p={p} size={30} />
+                  {p.name}
+                  <small>{p.role}</small>
+                </>
+              ),
+            })),
+            ...jobs.map((j) => ({
+              id: 'job' + j.id,
+              group: '업무',
+              name: j.title,
+              run: () => nav.report(j),
+              content: (
+                <>
+                  <FileText />
+                  <span title={j.title}>{j.title}</span>
+                  <small>{j.mode}</small>
+                </>
+              ),
+            })),
+            ...(matches('새 업무 업무 맡기기')
+              ? [
+                  {
+                    id: 'new',
+                    group: '바로가기',
+                    name: '새 업무',
+                    run: () => nav.assign(),
+                    content: (
+                      <>
+                        <Plus />새 업무
+                      </>
+                    ),
+                  },
+                ]
+              : []),
+            ...links.map(([to, name]) => ({
+              id: to,
+              group: '바로가기',
+              name,
+              run: () => nav.open(to),
+              content: (
+                <>
+                  <ArrowUpRight />
+                  {name}
+                </>
+              ),
+            })),
+          ]}
         />
-        {staff.length > 0 && <h4>직원</h4>}
-        {staff.map((p) => (
-          <button key={p.id} onClick={() => nav.profile(p)}>
-            <Portrait p={p} size={30} />
-            {p.name}
-            <small>{p.role}</small>
-          </button>
-        ))}
-        {jobs.length > 0 && <h4>업무</h4>}
-        {jobs.map((j) => (
-          <button key={j.id} onClick={() => nav.report(j)}>
-            <FileText />
-            <span title={j.title}>{j.title}</span>
-            <small>{j.mode}</small>
-          </button>
-        ))}
-        {links.length > 0 && <h4>바로가기</h4>}
-        {links.map(([to, label]) => (
-          <button key={to} onClick={() => nav.open(to)}>
-            <ArrowUpRight />
-            {label}
-          </button>
-        ))}
-        {!staff.length && !jobs.length && !links.length && <p className="hint">검색 결과가 없습니다.</p>}
       </div>
     </Sheet>
   )

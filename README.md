@@ -20,11 +20,11 @@ On the home page, scan the issue below each task title before opening the docume
 
 ## Try the product
 
-1. Open the app and choose **English tour**, or add `?tour=en` to its URL. The standalone demo also runs in an ordinary browser with JavaScript enabled. No keys are needed for the synthetic tour.
+1. Open **More** next to Settings in the left sidebar and choose **English tour**, or add `?tour=en` to its URL. The standalone demo also runs in an ordinary browser with JavaScript enabled. No keys are needed for the synthetic tour.
 2. Select **Check transfers**, then compare **Exact match**, **Double payment** and **Repeated receipt**. Look at the differences between 100 USDC total, 90 USDC credited and 8 exact amounts. The total for a repeated receipt drops to 90.
 3. Switch off SN19. The evidence disappears and review is blocked. Restore SN19 and expand **Public RPC verification** for a separate, saved observation. In a signed-in server session or the restricted preview, open 서브넷 연결 and run a new public read.
 4. Review the draft and approve the progress update. Observe the UTC and KST rule on the next notice. The exercise adds a sample record to this office. It sends no campaign data to third parties.
-5. Return to the office. Open a profile to chat, edit instructions or delegate. Search with Ctrl/⌘ K. Click 픽셀 오피스 for seating. New anonymous offices include removable examples. The main office is in Korean. Use **캠페인 점검** for the full review flow, including CSV, per-event evidence, source links, run JSON and approval history.
+5. Return to the office. Open a profile to chat, edit instructions or delegate. Search with Ctrl/⌘ K, use the arrow keys to select a result and press Enter. Click 픽셀 오피스 for seating. New anonymous offices include removable examples. The main office is in Korean. Use **캠페인 점검** for the full review flow, including CSV, per-event evidence, source links, run JSON and approval history.
 
 ## Quick preview
 
@@ -84,7 +84,7 @@ Choose **서브넷 연결 → 실시간 모드**. Configuration badges show avai
 
 ## Pixel office
 
-Use **픽셀 오피스** on Team home or open the web app with `?office=1`. Select a desk to see the person, role and current assignment. Unsent briefs stay with each selected person until you start the work or reload. Use the home composer for a team brief. Open **공간 설정** and pick two people under **자리 배치** to exchange seats. A phone can pan across the floor or fit the whole scene. Morning, dusk, night and motion preferences are local to the browser.
+Use **픽셀 오피스** on Team home or open the web app with `?office=1`. Select a desk to see the person, role and current assignment. Unsent briefs stay with each selected person until you start the work or reload. Choose **새 업무** on Team home for a team brief. Open **공간 설정** and pick two people under **자리 배치** to exchange seats. A phone can pan across the floor or fit the whole scene. Morning, dusk, night and motion preferences are local to the browser.
 
 [Five-person office](docs/screens/pixel-office.png) · [Mobile roster](docs/screens/pixel-phone.png) · [Meeting participants](docs/screens/pixel-meeting.png) · [All ten seats](docs/screens/ten-seats.png)
 

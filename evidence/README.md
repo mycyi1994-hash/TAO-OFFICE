@@ -42,3 +42,7 @@ Local simulations ran concurrently for 60 seconds each. [Ledger](endurance-60s.t
 Two additional tests check all team sizes from zero through ten, label clearance and seat swaps without changing the staff order or appearance. Run `npm test` with Node 24. Run `npm run offline`, start the production preview and run `APP_URL=http://127.0.0.1:3000/ npm run test:browser` in a second terminal.
 
 The [browser run](browser.txt) covers direct entry via `?office=1`, task routing, the profile and conversation flows, selecting a meeting lead, lighting persistence and mobile zoom. The scene uses three local WebP backgrounds and canvas workstations. Its monitor graphics are decorative. This UI check makes no new live subnet claims.
+
+## Workspace release
+
+The current [browser log](browser.txt) combines the standalone home checks and the production regression run. Run `npm run offline && node tests/team-home.mjs` for layout and keyboard coverage. Build and start the read-only preview, then use `APP_URL=http://127.0.0.1:3000/ npm run test:browser` in a separate terminal. The checks cover anonymous example workspaces. They do not contact any paid provider. The [screen review](../docs/UX-REVIEW.ko.md) links to the updated captures. The earlier campaign read in this folder is separate from this interface validation.

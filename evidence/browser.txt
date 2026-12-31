@@ -1,7 +1,10 @@
+Standalone HTML · Chromium · Node 24
+PASS readable type, tabular time, pixel scene and portraits, 18 sizes, no horizontal overflow, desktop alignment and sidebar
+PASS search focus, arrows, empty results, Korean IME, enter and return
+PASS 10 dialogs, profile, office and sidebar controls
+PASS mobile navigation, no uncaught exceptions or network requests
 
-> tao-office@0.1.0 test:browser
-> node tests/browser.mjs
-
+Production build · Chromium · read-only preview
 PASS home filter, assignee, cancelled draft and agenda handoff
 PASS pixel office, deep link, chat, task, lighting, zoom and fit
 PASS profile, appearance, reload, chat, delegation, revision and approval

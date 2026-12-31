@@ -14,7 +14,7 @@
     .sheetBody > .seg,
     .sheetBody > .activity
   ) {
-  --control-line: #8c9085;
+  --control-line: #435964;
   --focus-band: color-mix(in srgb, var(--accent) 15%, transparent);
 
   & .sheetHead p {
@@ -77,7 +77,7 @@
     padding: 10px 13px;
   }
   & :is(.dangerText, .dangerText:hover) {
-    color: #96301d;
+    color: #fba99a;
   }
   & .danger {
     color: white;
@@ -86,8 +86,8 @@
   }
   & .primary:disabled {
     opacity: 1;
-    color: #52564f;
-    background: #e1e1d8;
+    color: #b6c4cc;
+    background: #26353f;
   }
   & .tag {
     display: inline-flex;
@@ -103,8 +103,8 @@
     font-weight: 570;
   }
   & .tag.mint {
-    background: #e1f0e4;
-    color: #14583f;
+    background: #173634;
+    color: #7be6bd;
   }
   & :is(.split > .tag:not(.mint), .job .tag:not(.mint)) {
     background: var(--ink-tint);

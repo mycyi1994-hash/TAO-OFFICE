@@ -488,11 +488,11 @@
 }
 .ink.app .sheet {
   border-radius: 6px;
-  box-shadow: 0 16px 70px #12160c22;
+  box-shadow: 0 16px 70px #0006;
   border: none;
 }
 .ink.app dialog::backdrop {
-  background: #191d1680;
+  background: #03090db3;
   backdrop-filter: blur(3px);
 }
 .ink.app .sheet .sheetHead .symbol {
@@ -548,7 +548,7 @@
   color: var(--ink-hi);
 }
 .ink.app .sheet :is(.primary, .send) {
-  color: white;
+  color: var(--ink-on);
 }
 .ink.app .sheet :is(.seg, .job, .suggestion, .note) {
   background: var(--ink-field);
@@ -563,14 +563,14 @@
   border-radius: 3px;
 }
 .ink.app .sheet :is(.warning, .success) {
-  color: #93421c;
-  background: #faead9;
+  color: #ffc388;
+  background: #32251a;
   border: 0;
   border-radius: 2px;
 }
 .ink.app .sheet .success {
-  color: #125c45;
-  background: #e2f0e8;
+  color: #85debf;
+  background: #18342d;
 }
 .ink.app .sheet :is(.composer textarea, textarea, input)::placeholder {
   color: var(--ink-dim);
@@ -580,7 +580,7 @@
 }
 .ink.app .sheet .chatRow.mine .bubble {
   color: var(--ink-hi);
-  background: #e5eaf5;
+  background: #193638;
   border-radius: 5px 5px 0 5px;
   line-height: 1.65;
 }
@@ -622,7 +622,7 @@
 .ink.app .sheet.side .chatActions button:nth-child(2) {
   padding: 0 14px;
   background: var(--accent);
-  color: white;
+  color: var(--ink-on);
 }
 .ink.app .sheet .bubble .answerTitle {
   font-size: 22px;
@@ -731,10 +731,10 @@
 }
 .ink.app .reconBars span strong {
   font-weight: 610;
-  color: #91410e;
+  color: #f3bb7d;
 }
 .ink.app .reconBars span[data-delta='-1'] strong {
-  color: #a72819;
+  color: #ff9689;
 }
 .ink.app .sheet .auditColumns .warning {
   background: none;
@@ -743,7 +743,7 @@
   border-block: 1px solid var(--ink-rule);
 }
 .ink.app .sheet .auditColumns .warning :is(svg, b) {
-  color: #953911;
+  color: #ffbe84;
 }
 .ink.app .sheet .auditColumns .warning b {
   font-size: 18px;
@@ -787,7 +787,7 @@
 }
 
 .ink .sheet .sheetHead .sessionMode {
-  color: #585950;
+  color: #abbbc3;
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;

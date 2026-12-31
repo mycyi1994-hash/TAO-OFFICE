@@ -11,6 +11,8 @@ const style = [
   'studio',
   'floor/press',
   'auxiliary',
+  'teamHome',
+  'deskFinish',
 ]
   .map((name) => readFileSync('app/' + name + '.css', 'utf8'))
   .join('\n')

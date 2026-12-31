@@ -1,19 +1,8 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
-import {
-  ClipboardCheck,
-  Settings2,
-  ChevronRight,
-  BookOpen,
-  Network,
-  Box,
-  X,
-  ChartNoAxesCombined,
-  ScanLine,
-  House,
-} from 'lucide-react'
-import { Rail, TopBar } from './floor/frame'
-import { Directory, JobList, Brief, Home, EmployeeHome, QuickFind, type Navigation } from './workspace'
+import { Settings2, ChevronRight, Network, X } from 'lucide-react'
+import { TeamHome } from './teamHome'
+import { Directory, JobList, Brief, EmployeeHome, QuickFind, type Navigation } from './workspace'
 import { Staff, Job, colors } from './studio'
 import { useDesk, Sheet, Field, ModeTag } from './common'
 import { Portrait } from './room'
@@ -65,12 +54,10 @@ export default function Page() {
     [quiet, still] = useState(false)
   const [parent, fromJob] = useState<Job>()
   const [dest, choose] = useState('')
-  const [homeOwner, chooseOwner] = useState('')
   const [assignee, assignTo] = useState<string>()
   const [originKey, setOriginKey] = useState('')
   const employee = people.find((x) => x.id === id),
     director = people.find((x) => x.id === dest)
-  const needs = jobs.filter((j) => j.stage === '검토 대기' && isLiveJob(j) === d.live).length
   const disable = d.sync === '불러오는 중' || d.sync === '연결 오류'
   useEffect(() => {
     if (!disable && !toured.current) {
@@ -149,7 +136,8 @@ export default function Page() {
       home(officeOrigin ? 'office' : 'home')
     },
     assign(p) {
-      setup('task', '', '', undefined, p?.id)
+      const key = (d.live ? 'live' : 'demo') + (p ? '/person/' + p.id : '/home')
+      setup('task', drafts[key] ?? '', '', undefined, p?.id, key)
     },
     profile(p) {
       if (screen !== 'profile') rememberOffice(screen === 'office')
@@ -165,7 +153,8 @@ export default function Page() {
         if (to === 'office' && !director) choose(people[0]?.id || '')
         home(to)
       } else if (to === 'meeting') {
-        if (screen === 'profile') setup('meeting')
+        if (screen === 'profile')
+          setup('meeting', drafts[draftKey] ?? '', '', undefined, undefined, draftKey)
         else setup('meeting', question, '', undefined, undefined, draftKey)
       } else go(to)
     },
@@ -181,16 +170,6 @@ export default function Page() {
     window.addEventListener('keydown', keys)
     return () => window.removeEventListener('keydown', keys)
   }, [disable, view])
-  const routes: [Panel | 'office', typeof House, string][] = [
-    ['', House, '팀 홈'],
-    ['office', Box, '픽셀 오피스'],
-    ['approval', ClipboardCheck, '결재함'],
-
-    ['campaign', ScanLine, '캠페인 점검'],
-    ['rules', BookOpen, '회사 기억'],
-    ['activity', ChartNoAxesCombined, '팀 활동'],
-    ['network', Network, '서브넷 연결'],
-  ]
   function setLighting(next: number) {
     lightSet(next)
     try {
@@ -205,17 +184,21 @@ export default function Page() {
   }
   const inOffice = screen === 'office'
   const focus = director ?? people[0]
-  const owner = inOffice ? focus : people.find((p) => p.id === homeOwner)
-  const draftKey = (d.live ? 'live' : 'demo') + (inOffice ? '/office/' + (owner?.id ?? '') : '/home')
+  const owner = inOffice ? focus : undefined
+  const draftKey =
+    (d.live ? 'live' : 'demo') +
+    (inOffice
+      ? '/office/' + (owner?.id ?? '')
+      : screen === 'profile' && profile
+        ? '/person/' + profile.id
+        : '/home')
   const question = drafts[draftKey] ?? ''
   const brief = (
     <Brief
       d={d}
       nav={nav}
       selected={owner}
-      onSelect={chooseOwner}
       question={question}
-      office={inOffice}
       write={(v) => setDrafts((old) => ({ ...old, [draftKey]: v }))}
       submit={() => setup('task', question, '', undefined, owner?.id, draftKey)}
     />
@@ -232,128 +215,90 @@ export default function Page() {
       )}
     >
       {side && <button className="veil" aria-label="메뉴 닫기" onClick={() => showSide(false)} />}
-      <Rail
+      <TeamHome
+        d={d}
+        nav={nav}
         drawer={side}
-        close={() => showSide(false)}
-        home={() => home('home')}
+        menu={showSide}
+        start={() => setup('task', question, '', undefined, undefined, draftKey)}
         search={() => go('search')}
-        account={() => go('settings')}
-        add={() => go('hire')}
-        manage={() => go('members')}
-        saved={d.sync}
-        floor={inOffice}
-        links={routes.map(([v, icon, title]) => ({
-          title,
-          icon,
-          count: v === 'approval' ? needs : undefined,
-          current: v === 'office' ? inOffice : v ? view === v : !inOffice && !inProfile && !view,
-          open: () => (v === 'office' ? nav.open('office') : v ? go(v) : home('home')),
-        }))}
-        team={people.map((p) => ({
-          id: p.id,
-          name: p.name,
-          role: p.role,
-          face: <Portrait p={p} size={34} />,
-          active: !!((inProfile && person === p.id) || (inOffice && focus?.id === p.id)),
-          select: () => {
-            if (inOffice) {
-              choose(p.id)
-              showSide(false)
-            } else nav.profile(p)
-          },
-          chat: () => chat(p),
-        }))}
-        personal={!!inProfile}
-        toggle={() => showSide(true)}
-        tools={
-          <TopBar
-            workspace={title}
-            configure={() => go('settings')}
-            mode={d.live ? '실시간 모드' : '체험 모드'}
-            onMode={() => go('network')}
-            live={d.live}
-            onLang={() => go('tour')}
-            search={() => go('search')}
-          />
-        }
+        settings={() => go('settings')}
+        tour={() => go('tour')}
+        active={inOffice ? focus : inProfile ? profile : undefined}
+        office={inOffice}
+        seat={choose}
       >
-        <main inert={side}>
-          {inOffice ? (
-            <div className="pageScroll" key="office">
-              <div className="homeContent taoFloor">
-                <PixelOffice
-                  team={people.map((p) => ({
-                    id: p.id,
-                    name: p.name,
-                    role: p.role,
-                    seat: p.seat,
-                    color: colors[p.color],
-                    hair: p.hair,
-                    face: p.portrait ?? p.color,
-                    busy: d.working.includes(p.id),
-                  }))}
-                  selected={focus?.id}
-                  onSelect={choose}
-                  onMove={swap}
-                  onHome={() => home('home')}
-                  onAdd={() => go('hire')}
-                  onMeeting={() => nav.open('meeting')}
-                  onProfile={() => nav.profile(focus)}
-                  onChat={() => chat(focus)}
-                  renderFace={(p, size) => (
-                    <Portrait p={people.find((x) => x.id === p.id)!} size={size} />
-                  )}
-                  context={focus?.skill}
-                  light={light}
-                  onLight={setLighting}
-                  quiet={quiet}
-                  onQuiet={setQuiet}
-                  paused={!!view || side}
-                  assignment={
-                    currentJob ? (
-                      <button onClick={() => report(currentJob)}>
-                        <small>
-                          {isExample(currentJob)
-                            ? '예시 업무'
-                            : isLiveJob(currentJob)
-                              ? '실시간 업무'
-                              : '체험 업무'}{' '}
-                          · {currentJob.stage}
-                        </small>
-                        <b>{currentJob.title}</b>
-                      </button>
-                    ) : (
-                      <button onClick={() => nav.assign(focus)}>
-                        <small>담당 업무</small>
-                        <b>새 업무 맡기기</b>
-                      </button>
-                    )
-                  }
-                >
-                  {brief}
-                </PixelOffice>
-                {pending.length > 0 && (
-                  <section className="floorNext">
-                    <header>
-                      <h2>
-                        팀 전체 검토 대기 <small>{pending.length}</small>
-                      </h2>
-                      <button className="ink-link" onClick={() => go('approval')}>
-                        결재함 열기 <ChevronRight />
-                      </button>
-                    </header>
-                    <JobList jobs={pending.slice(0, 3)} d={d} nav={nav} />
-                  </section>
-                )}
-              </div>
+        {inOffice ? (
+          <div className="pageScroll" key="office">
+            <div className="homeContent taoFloor">
+              <PixelOffice
+                team={people.map((p) => ({
+                  id: p.id,
+                  name: p.name,
+                  role: p.role,
+                  seat: p.seat,
+                  color: colors[p.color],
+                  hair: p.hair,
+                  face: p.portrait ?? p.color,
+                  busy: d.working.includes(p.id),
+                }))}
+                selected={focus?.id}
+                onSelect={choose}
+                onMove={swap}
+                onHome={() => home('home')}
+                onAdd={() => go('hire')}
+                onMeeting={() => nav.open('meeting')}
+                onProfile={() => nav.profile(focus)}
+                onChat={() => chat(focus)}
+                renderFace={(p, size) => <Portrait p={people.find((x) => x.id === p.id)!} size={size} />}
+                context={focus?.skill}
+                light={light}
+                onLight={setLighting}
+                quiet={quiet}
+                onQuiet={setQuiet}
+                paused={!!view || side}
+                assignment={
+                  currentJob ? (
+                    <button onClick={() => report(currentJob)}>
+                      <small>
+                        {isExample(currentJob)
+                          ? '예시 업무'
+                          : isLiveJob(currentJob)
+                            ? '실시간 업무'
+                            : '체험 업무'}{' '}
+                        · {currentJob.stage}
+                      </small>
+                      <b>{currentJob.title}</b>
+                    </button>
+                  ) : (
+                    <button onClick={() => nav.assign(focus)}>
+                      <small>담당 업무</small>
+                      <b>새 업무 맡기기</b>
+                    </button>
+                  )
+                }
+              >
+                {brief}
+              </PixelOffice>
+              {pending.length > 0 && (
+                <section className="floorNext">
+                  <header>
+                    <h2>
+                      팀 전체 검토 대기 <small>{pending.length}</small>
+                    </h2>
+                    <button className="ink-link" onClick={() => go('approval')}>
+                      결재함 열기 <ChevronRight />
+                    </button>
+                  </header>
+                  <JobList jobs={pending.slice(0, 3)} d={d} nav={nav} />
+                </section>
+              )}
             </div>
-          ) : inProfile ? (
-            <EmployeeHome d={d} p={profile} key={profile.id} nav={nav} />
-          ) : (
-            <Home d={d} nav={nav} brief={brief} />
-          )}
-        </main>
-      </Rail>
+          </div>
+        ) : inProfile ? (
+          <EmployeeHome d={d} p={profile} key={profile.id} nav={nav} />
+        ) : null}
+      </TeamHome>
       {view === 'members' && <Directory d={d} nav={nav} close={close} />}
       {view === 'search' && <QuickFind d={d} nav={nav} close={close} />}
       {view === 'hire' && <Hire d={d} onClose={close} />}
