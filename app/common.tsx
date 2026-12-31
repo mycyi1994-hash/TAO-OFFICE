@@ -335,7 +335,7 @@ export function useDesk() {
     try {
       if (!live) {
         await new Promise((r) => setTimeout(r, 420))
-        return { text: demoReply(s, q, rule, hist), mode: '체험' }
+        return { text: demoReply(s, q, rule, hist, now.people), mode: '체험' }
       }
       if (!s.tools.includes(64) || !configs[64]) throw Error('SN64 사용 권한과 키를 확인하세요.')
       if ((now.day === today() ? now.usage[s.id] || 0 : 0) >= s.limit)

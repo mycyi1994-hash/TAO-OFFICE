@@ -53,7 +53,17 @@ export function Composer({
     </div>
   )
 }
-export function Dialogs({ msgs, roster, busy }: { msgs: Msg[]; roster: Staff[]; busy: string }) {
+export function Dialogs({
+  msgs,
+  roster,
+  busy,
+  meeting,
+}: {
+  msgs: Msg[]
+  roster: Staff[]
+  busy: string
+  meeting?: boolean
+}) {
   const end = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const viewport = end.current?.closest('.threadBody')
@@ -81,15 +91,27 @@ export function Dialogs({ msgs, roster, busy }: { msgs: Msg[]; roster: Staff[]; 
             <div>
               <div className="speaker">
                 {m.who}
-                <small>{m.mode}</small>
+                <small>{meeting && p ? p.role : m.mode}</small>
               </div>
               <div className="bubble">
                 {m.text.includes('• ')
-                  ? m.text.split('\n').map((line, i) => (
-                      <div key={i} className={line.startsWith('• ') ? 'bulletLine' : ''}>
-                        {line.replace(/^• /, '') || '\u00a0'}
-                      </div>
-                    ))
+                  ? m.text.split('\n').map((line, i) => {
+                      const [phase, ...what] = line.slice(2).split('　')
+                      if (line.startsWith('• ') && what.length)
+                        return (
+                          <div key={i} className="phase">
+                            <b>{phase}</b>
+                            <span>{what.join('　')}</span>
+                          </div>
+                        )
+                      return (
+                        line && (
+                          <div key={i} className={i === 0 ? 'answerTitle' : 'answerNote'}>
+                            {line}
+                          </div>
+                        )
+                      )
+                    })
                   : m.text}
               </div>
               {!!m.proof?.length && (
@@ -194,6 +216,9 @@ export function Chat({
     }
   }
   const last = hist.at(-1)
+  const analyst = last?.text.includes('온체인 분석 담당자')
+    ? d.data.people.find((a) => a.id !== p.id && /온체인/.test(a.role))
+    : undefined
   const submit = () => {
     if (!last || last.who === '나') return
     const j: Job = {
@@ -256,9 +281,9 @@ export function Chat({
         {last && last.who !== '나' && (
           <div className="chatActions">
             <CopyAction text={last.text} />
-            <button className="soft slim" onClick={() => batch(last.text, p.id)}>
+            <button className="soft slim" aria-label="업무 위임" onClick={() => batch(last.text, p.id)}>
               <UsersRound />
-              업무 위임
+              {analyst ? analyst.name + '에게 위임' : '업무 위임'}
             </button>
             <button className="soft slim" onClick={submit}>
               <FileCheck />
@@ -340,6 +365,11 @@ export function Meeting({
       ? [assigned]
       : people
           .filter((p) => p.id !== delegate)
+          .sort((a, b) =>
+            delegate && initial.includes('온체인 분석 담당자')
+              ? Number(/온체인/.test(b.role)) - Number(/온체인/.test(a.role))
+              : 0,
+          )
           .map((p) => p.id)
           .slice(0, delegate ? 1 : 10),
   )
@@ -428,12 +458,29 @@ export function Meeting({
           [],
           context,
         )
+        // Only use the scripted Orbit Days scenario while the example is present.
+        const orbit =
+          !d.live &&
+          !task &&
+          /Orbit Days/i.test(request) &&
+          /지급|누락/.test(request) &&
+          d.data.jobs.some((j) => j.id === 'example-0' && j.mode === '예시 업무')
+        const response = orbit
+          ? /온체인/.test(p.role)
+            ? 'A01의 초과분 10 USDC는 A10에 산입하지 않겠습니다. A10의 수령 주소와 전송 기록부터 대조하겠습니다.'
+            : /리서/.test(p.role)
+              ? '공고에 명시된 1인당 10 USDC와 참가자 명단을 대조하고, 확인된 주소와 미확인 주소를 구분하겠습니다.'
+              : /마케팅/.test(p.role)
+                ? '전원 지급 완료 공지는 보류하겠습니다. A10 확인 전에는 진행 상황만 알리고, 대조가 끝나는 대로 결과를 안내하겠습니다.'
+                : reply.text
+          : reply.text
         msgs = [
           ...msgs,
           {
             who: p.name,
-            text: reply.text.slice(0, task ? 5000 : 1100),
-            mode: reply.mode,
+            speakerId: p.id,
+            text: response.slice(0, task ? 5000 : 1100),
+            mode: orbit ? '체험 · 예시 보고서' : reply.mode,
             proof: reply.proof,
           },
         ]
@@ -524,7 +571,10 @@ export function Meeting({
   return (
     <Sheet
       wide
-      title={title}
+      title={started && !task ? '팀 회의' : title}
+      actions={
+        started && !task && <span className="sessionMode">{d.live ? '실시간 SN64' : '체험 모드'}</span>
+      }
       subtitle={
         started
           ? topic.trim().slice(0, 70)
@@ -689,7 +739,13 @@ export function Meeting({
                 />
               )}
               <div className="sheetBody threadBody">
-                <Dialogs key={String(showRoom)} msgs={hist} roster={roster} busy={busy} />
+                <Dialogs
+                  key={String(showRoom)}
+                  meeting={!task}
+                  msgs={!task && topic.trim().length <= 70 ? hist.slice(1) : hist}
+                  roster={roster}
+                  busy={busy}
+                />
                 <Notice message={pending ? '다음 발언에 반영 · ' + pending : ''} />
               </div>
               {!task && (
@@ -727,26 +783,27 @@ export function Meeting({
                     onChange={(ev) => takeNotes(ev.target.value)}
                   />
                 </label>
-                <p>작성한 메모는 회의록에 함께 저장됩니다.</p>
-                <h4>참석자별 최근 발언</h4>
-                {roster.map((person) => {
-                  const row = hist.findLast((m) =>
-                    m.speakerId ? m.speakerId === person.id : m.who === person.name,
-                  )
-                  const excerpt =
-                    row?.text.split('\n').find((line) => line.length > 12 && !line.startsWith('「')) ||
-                    row?.text
-                  return (
+                <p>회의록 첫 부분에 함께 저장됩니다.</p>
+                {!d.live &&
+                  /Orbit Days/i.test(topic) &&
+                  hist.some((m) => m.mode === '체험 · 예시 보고서') && (
+                    <div className="sourceNote">
+                      <b>검토 자료</b>Orbit Days 캠페인 결과 보고서
+                      <small>체험용 자료 · 지급 완료 공지 보류</small>
+                    </div>
+                  )}
+                <details className="rollCall">
+                  <summary>참석자 {roster.length}명</summary>
+                  {roster.map((person) => (
                     <div key={person.id} className="voiceNote">
                       <b>
-                        <Portrait p={person} size={22} />
+                        <Portrait p={person} size={30} />
                         {person.name}
                         <small>{person.role}</small>
                       </b>
-                      <p>{excerpt || '발언 대기 중'}</p>
                     </div>
-                  )
-                })}
+                  ))}
+                </details>
               </div>
             )}
           </div>

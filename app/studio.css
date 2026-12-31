@@ -319,28 +319,6 @@
 .ink .sampleAudit .auditColumns .metrics small {
   font-size: 13px;
 }
-.ink .reconBars {
-  display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 4px;
-  margin: 0 0 13px;
-}
-.ink .reconBars span {
-  color: var(--accent);
-  padding: 7px 0;
-  font-size: 12px;
-  border-radius: 5px;
-  text-align: center;
-  background: var(--ink-tint);
-}
-.ink .reconBars span[data-delta='1'] {
-  background: #4a3a23;
-  color: #ffd398;
-}
-.ink .reconBars span[data-delta='-1'] {
-  background: #4d292b;
-  color: #ffa0a2;
-}
 .ink .sampleAudit .auditColumns .results {
   border: 0;
   background: var(--ink-box);
@@ -501,4 +479,340 @@
 
 .ink .sessionRoom .threadBody[data-scrolled] {
   mask-image: linear-gradient(to bottom, transparent 0, #000 28px);
+}
+.ink.app .sheet,
+.ink.app .sheet .foot,
+.ink.app .sheet .sheetHead {
+  background: var(--ink-bg);
+  color: var(--ink-hi);
+}
+.ink.app .sheet {
+  border-radius: 6px;
+  box-shadow: 0 16px 70px #12160c22;
+  border: none;
+}
+.ink.app dialog::backdrop {
+  background: #191d1680;
+  backdrop-filter: blur(3px);
+}
+.ink.app .sheet .sheetHead .symbol {
+  background: none;
+  color: var(--accent);
+  width: 24px;
+  height: 24px;
+}
+.ink.app .sheet .sheetHead h2 {
+  font-size: 21px;
+  letter-spacing: -0.04em;
+}
+.ink.app
+  .sheet
+  :is(
+    .soft,
+    .icon,
+    .textBtn,
+    .hint,
+    .speaker,
+    .speaker small,
+    .note,
+    .chatTrace,
+    .close,
+    summary,
+    .sheetHead p,
+    .messageFoot label
+  ) {
+  color: var(--ink-sub);
+}
+.ink.app .sheet :is(.textBtn, .soft, .icon, summary):hover {
+  color: var(--accent);
+  background: var(--ink-field);
+}
+.ink.app
+  .sheet
+  :is(
+    .paper,
+    textarea,
+    input,
+    select,
+    .composer,
+    .soft,
+    .primary,
+    .send,
+    .seg,
+    .suggestion,
+    .job,
+    .template,
+    .note
+  ) {
+  border-radius: 4px;
+  color: var(--ink-hi);
+}
+.ink.app .sheet :is(.primary, .send) {
+  color: white;
+}
+.ink.app .sheet :is(.seg, .job, .suggestion, .note) {
+  background: var(--ink-field);
+  color: var(--ink-sub);
+}
+.ink.app .sheet .seg button {
+  color: var(--ink-sub);
+}
+.ink.app .sheet .seg .selected {
+  color: var(--ink-hi);
+  background: var(--ink-box);
+  border-radius: 3px;
+}
+.ink.app .sheet :is(.warning, .success) {
+  color: #93421c;
+  background: #faead9;
+  border: 0;
+  border-radius: 2px;
+}
+.ink.app .sheet .success {
+  color: #125c45;
+  background: #e2f0e8;
+}
+.ink.app .sheet :is(.composer textarea, textarea, input)::placeholder {
+  color: var(--ink-dim);
+}
+.ink.app .sheet .sheetHead {
+  border-color: var(--ink-rule);
+}
+.ink.app .sheet .chatRow.mine .bubble {
+  color: var(--ink-hi);
+  background: #e5eaf5;
+  border-radius: 5px 5px 0 5px;
+  line-height: 1.65;
+}
+.ink.app .sheet .chatRow .speaker {
+  color: var(--ink-hi);
+  font-size: 15px;
+}
+.ink.app .sheet .chatRow:not(.mine) .bubble {
+  font-size: 16px;
+  color: var(--ink-hi);
+  background: none;
+}
+.ink.app .sheet.side .chatRow:not(.mine) > :is(.portrait, .face),
+.ink.app .sheet.side .chatRow .speaker {
+  display: none;
+}
+.ink.app .sheet.side .chatRow:not(.mine) > div {
+  max-width: none;
+  width: 100%;
+}
+.ink.app .sheet.side .threadBody {
+  padding: 26px 22px;
+}
+.ink.app .sheet.side .threadBody .chatActions {
+  padding: 14px 0 0;
+  border-top: 1px solid var(--ink-rule);
+  margin-top: 22px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.ink.app .sheet.side .chatActions button {
+  height: 41px;
+  min-height: 41px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 14px;
+}
+.ink.app .sheet.side .chatActions button:nth-child(2) {
+  padding: 0 14px;
+  background: var(--accent);
+  color: white;
+}
+.ink.app .sheet .bubble .answerTitle {
+  font-size: 22px;
+  font-weight: 680;
+  letter-spacing: -0.045em;
+  margin-bottom: 12px;
+}
+.ink.app .sheet .bubble .phase {
+  border-top: 1px solid var(--ink-rule);
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  padding: 14px 0;
+  line-height: 1.6;
+  gap: 7px;
+}
+.ink.app .sheet .bubble .phase b {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 620;
+  padding-top: 2px;
+}
+.ink.app .sheet .bubble .answerNote {
+  line-height: 1.66;
+  margin-top: 13px;
+}
+.ink.app .sheet .meetingStrip {
+  background: none;
+}
+.ink.app .sheet .meetingStrip :is(.textBtn, .meetingLead) {
+  color: var(--ink-sub);
+}
+.ink.app .sessionThread .thread {
+  gap: 20px;
+}
+.ink.app .sessionThread .threadBody {
+  padding: 21px 24px;
+}
+.ink.app .sessionThread .chatRow:not(.mine) .bubble {
+  font-size: 15.5px;
+  line-height: 1.62;
+  margin-top: 2px;
+}
+.ink.app .sheet .meetingNotebook {
+  background: var(--ink-field);
+  padding: 25px 22px;
+}
+.ink.app .meetingNotebook textarea {
+  background: var(--ink-box);
+  min-height: 138px;
+  line-height: 1.75;
+}
+.ink.app .meetingNotebook .voiceNote {
+  padding-top: 0;
+}
+.ink.app .meetingNotebook .voiceNote b {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.ink.app .meetingNotebook .voiceNote small {
+  font-size: 13px;
+  font-weight: 430;
+}
+.ink.app .sessionSource {
+  display: block;
+  border-top: 1px solid var(--fine);
+  padding-top: 15px;
+  margin-top: 24px;
+  color: var(--ink-dim);
+}
+.ink.app .sheet .sheetHead p {
+  font-size: 14.5px;
+}
+.ink.app .auditBody .auditColumns .results {
+  border-radius: 0;
+  background: var(--ink-box);
+  border: 1px solid var(--ink-rule);
+  padding: 22px;
+}
+.ink.app .reconBars {
+  display: grid;
+  border-block: 1px solid var(--ink-rule);
+  margin-bottom: 8px;
+  padding: 13px 0;
+  gap: 8px;
+}
+.ink.app .reconBars p,
+.ink.app .reconBars > span {
+  margin: 0;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ink.app .reconBars > span {
+  padding: 5px 0;
+}
+.ink.app .reconBars p b,
+.ink.app .reconBars span strong {
+  margin-left: auto;
+}
+.ink.app .reconBars p {
+  border-bottom: 1px solid var(--ink-rule);
+  margin-bottom: 4px;
+  padding-bottom: 12px;
+}
+.ink.app .reconBars span strong {
+  font-weight: 610;
+  color: #91410e;
+}
+.ink.app .reconBars span[data-delta='-1'] strong {
+  color: #a72819;
+}
+.ink.app .sheet .auditColumns .warning {
+  background: none;
+  color: var(--ink-hi);
+  padding: 18px 0;
+  border-block: 1px solid var(--ink-rule);
+}
+.ink.app .sheet .auditColumns .warning :is(svg, b) {
+  color: #953911;
+}
+.ink.app .sheet .auditColumns .warning b {
+  font-size: 18px;
+}
+.ink.app .auditBody .results .paper {
+  font-size: 16px;
+  line-height: 1.8;
+}
+.ink.app .auditBody .results .segments button.selected {
+  color: var(--accent);
+}
+.ink.app .auditBody .results .segments button {
+  background: none;
+}
+@media (max-width: 600px) {
+  .ink.app .sheet.side,
+  .ink.app .sheet:has(.sampleAudit, .sessionRoom) {
+    border-radius: 0;
+  }
+  .ink.app .sheet.side .threadBody {
+    padding: 23px 19px;
+  }
+  .ink.app .sheet .sheetHead p {
+    font-size: 13px;
+  }
+  .ink.app .auditBody .auditColumns .results {
+    padding: 13px;
+  }
+  .ink.app .sheet .bubble .phase {
+    grid-template-columns: 66px minmax(0, 1fr);
+  }
+  .ink.app .sheet.side .threadBody .chatActions {
+    gap: 10px;
+  }
+  .ink.app .sheet.side .chatActions button {
+    font-size: 13px;
+  }
+  .ink.app .sheet.side .chatActions button:nth-child(2) {
+    padding: 0 9px;
+  }
+}
+
+.ink .sheet .sheetHead .sessionMode {
+  color: #585950;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ink.app .sheet .auditBody > .seg {
+  width: fit-content;
+  max-width: 100%;
+  border: 0;
+  padding: 0;
+  gap: 16px;
+  background: transparent;
+}
+.ink.app .sheet .auditBody > .seg button {
+  flex: none;
+  width: max-content;
+  white-space: nowrap;
+  min-height: 38px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font-size: 14px;
+  padding: 0 2px;
+  box-shadow: none;
+  border-radius: 0;
+}
+.ink.app .sheet .auditBody > .seg button.selected {
+  border-bottom-color: currentColor;
 }

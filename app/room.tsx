@@ -1,16 +1,7 @@
 'use client'
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
 import { Armchair, Check, Maximize, Minus, Plus, Move } from 'lucide-react'
-import {
-  scenery,
-  workstation,
-  W,
-  H,
-  seatLocations,
-  starField,
-  renderMeeting,
-  loungePet,
-} from './art'
+import { scenery, workstation, W, H, seatLocations, starField, renderMeeting, loungePet } from './art'
 import { drawHead } from './floor/pixels'
 import { Staff, colors } from './studio'
 
@@ -18,7 +9,7 @@ export function PixelPortrait({ p, size = 38 }: { p: Staff; size?: number }) {
   const el = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const c = el.current?.getContext('2d')
-    if (c) drawHead(c, {face:p.portrait??p.color,color:colors[p.color],hair:p.hair})
+    if (c) drawHead(c, { face: p.portrait ?? p.color, color: colors[p.color], hair: p.hair })
   }, [p.portrait, p.color, p.hair])
   return (
     <span
@@ -34,12 +25,14 @@ export function PixelPortrait({ p, size = 38 }: { p: Staff; size?: number }) {
     </span>
   )
 }
+import { PortraitArt } from './floor/portrait'
 export function Portrait({ p, size = 38 }: { p: Staff; size?: number }) {
-  const k=p.portrait ?? p.color
-  return <span className="portrait face" aria-hidden="true" style={{
-    width:size, height:size,
-    backgroundPosition: ((k%5)*25)+'% '+(k<5?'0%':'100%')
-  }}/>
+  const k = p.portrait ?? p.color
+  return (
+    <span className="portrait face" aria-hidden style={{ width: size, height: size }}>
+      <PortraitArt face={k} size={size} />
+    </span>
+  )
 }
 export function Sky({ lighting = 0 }: { lighting?: number }) {
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -153,7 +146,10 @@ export function Room({ people, working, meet, open, move, hire, quiet, lighting 
     >
       <div
         className="viewport"
-        style={{ cursor: zoom > 1 ? 'grab' : 'default', touchAction: zoom > 1 ? 'none' : 'manipulation' }}
+        style={{
+          cursor: zoom > 1 ? 'grab' : 'default',
+          touchAction: zoom > 1 ? 'none' : 'manipulation',
+        }}
         onPointerDown={(e) => {
           if (zoom <= 1 || (e.target as HTMLElement).closest('button')) return
           e.currentTarget.setPointerCapture(e.pointerId)
@@ -256,7 +252,12 @@ export function Room({ people, working, meet, open, move, hire, quiet, lighting 
               <button className="percent" title="기본 크기" onClick={reset}>
                 {Math.round(zoom * 100)}%
               </button>
-              <button title="확대" aria-label="확대" disabled={zoom >= 2.35} onClick={() => adjust(0.25)}>
+              <button
+                title="확대"
+                aria-label="확대"
+                disabled={zoom >= 2.35}
+                onClick={() => adjust(0.25)}
+              >
                 <Plus />
               </button>
               <button title="화면에 맞추기" aria-label="화면에 맞추기" onClick={reset}>

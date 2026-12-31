@@ -51,7 +51,7 @@ export default function Page() {
   const [screen, display] = useState<'home' | 'office' | 'profile'>('home')
   const [person, pickPerson] = useState('')
   const profile = people.find((p) => p.id === person)
-  const [compact, collapse] = useState(false)
+
   const toured = useRef(false)
   const [view, setView] = useState<Panel>(''),
     [id, select] = useState(''),
@@ -227,12 +227,9 @@ export default function Page() {
   const pending = jobs.filter((j) => isLiveJob(j) === d.live && j.stage === '검토 대기')
   return (
     <div
-      className={[
-        'app ink',
-        quiet ? 'quiet' : '',
-        compact ? 'railClosed' : '',
-        d.live && !d.configs[64] ? 'aiMissing' : '',
-      ].join(' ')}
+      className={['app ink', quiet ? 'quiet' : '', d.live && !d.configs[64] ? 'aiMissing' : ''].join(
+        ' ',
+      )}
     >
       {side && <button className="veil" aria-label="메뉴 닫기" onClick={() => showSide(false)} />}
       <Rail
@@ -266,94 +263,97 @@ export default function Page() {
           },
           chat: () => chat(p),
         }))}
-      />
-      <main inert={side}>
-        <TopBar
-          collapsed={compact}
-          drawer={side}
-          toggle={(mobile) => (mobile ? showSide(true) : collapse(!compact))}
-          workspace={title}
-          name={inOffice ? '픽셀 오피스' : inProfile ? profile.name : '팀 홈'}
-          configure={() => go('settings')}
-          mode={d.live ? '실시간 모드' : '체험 모드'}
-          onMode={() => go('network')}
-          live={d.live}
-          onLang={() => go('tour')}
-          search={() => go('search')}
-        />
-        {inOffice ? (
-          <div className="pageScroll" key="office">
-            <div className="homeContent taoFloor">
-              <PixelOffice
-                team={people.map((p) => ({
-                  id: p.id,
-                  name: p.name,
-                  role: p.role,
-                  seat: p.seat,
-                  color: colors[p.color],
-                  hair: p.hair,
-                  face: p.portrait ?? p.color,
-                  busy: d.working.includes(p.id),
-                }))}
-                selected={focus?.id}
-                onSelect={choose}
-                onMove={swap}
-                onHome={() => home('home')}
-                onAdd={() => go('hire')}
-                onMeeting={() => nav.open('meeting')}
-                onProfile={() => nav.profile(focus)}
-                onChat={() => chat(focus)}
-                renderFace={(p, size) => <Portrait p={people.find((x) => x.id === p.id)!} size={size} />}
-                context={focus?.skill}
-                light={light}
-                onLight={setLighting}
-                quiet={quiet}
-                onQuiet={setQuiet}
-                paused={!!view || side}
-                assignment={
-                  currentJob ? (
-                    <button onClick={() => report(currentJob)}>
-                      <small>
-                        {isExample(currentJob)
-                          ? '예시 업무'
-                          : isLiveJob(currentJob)
-                            ? '실시간 업무'
-                            : '체험 업무'}{' '}
-                        · {currentJob.stage}
-                      </small>
-                      <b>{currentJob.title}</b>
-                    </button>
-                  ) : (
-                    <button onClick={() => nav.assign(focus)}>
-                      <small>담당 업무</small>
-                      <b>새 업무 맡기기</b>
-                    </button>
-                  )
-                }
-              >
-                {brief}
-              </PixelOffice>
-              {pending.length > 0 && (
-                <section className="floorNext">
-                  <header>
-                    <h2>
-                      검토 대기 <small>{pending.length}</small>
-                    </h2>
-                    <button className="ink-link" onClick={() => go('approval')}>
-                      결재함 열기 <ChevronRight />
-                    </button>
-                  </header>
-                  <JobList jobs={pending.slice(0, 3)} d={d} nav={nav} />
-                </section>
-              )}
+        personal={!!inProfile}
+        toggle={() => showSide(true)}
+        tools={
+          <TopBar
+            workspace={title}
+            configure={() => go('settings')}
+            mode={d.live ? '실시간 모드' : '체험 모드'}
+            onMode={() => go('network')}
+            live={d.live}
+            onLang={() => go('tour')}
+            search={() => go('search')}
+          />
+        }
+      >
+        <main inert={side}>
+          {inOffice ? (
+            <div className="pageScroll" key="office">
+              <div className="homeContent taoFloor">
+                <PixelOffice
+                  team={people.map((p) => ({
+                    id: p.id,
+                    name: p.name,
+                    role: p.role,
+                    seat: p.seat,
+                    color: colors[p.color],
+                    hair: p.hair,
+                    face: p.portrait ?? p.color,
+                    busy: d.working.includes(p.id),
+                  }))}
+                  selected={focus?.id}
+                  onSelect={choose}
+                  onMove={swap}
+                  onHome={() => home('home')}
+                  onAdd={() => go('hire')}
+                  onMeeting={() => nav.open('meeting')}
+                  onProfile={() => nav.profile(focus)}
+                  onChat={() => chat(focus)}
+                  renderFace={(p, size) => (
+                    <Portrait p={people.find((x) => x.id === p.id)!} size={size} />
+                  )}
+                  context={focus?.skill}
+                  light={light}
+                  onLight={setLighting}
+                  quiet={quiet}
+                  onQuiet={setQuiet}
+                  paused={!!view || side}
+                  assignment={
+                    currentJob ? (
+                      <button onClick={() => report(currentJob)}>
+                        <small>
+                          {isExample(currentJob)
+                            ? '예시 업무'
+                            : isLiveJob(currentJob)
+                              ? '실시간 업무'
+                              : '체험 업무'}{' '}
+                          · {currentJob.stage}
+                        </small>
+                        <b>{currentJob.title}</b>
+                      </button>
+                    ) : (
+                      <button onClick={() => nav.assign(focus)}>
+                        <small>담당 업무</small>
+                        <b>새 업무 맡기기</b>
+                      </button>
+                    )
+                  }
+                >
+                  {brief}
+                </PixelOffice>
+                {pending.length > 0 && (
+                  <section className="floorNext">
+                    <header>
+                      <h2>
+                        팀 전체 검토 대기 <small>{pending.length}</small>
+                      </h2>
+                      <button className="ink-link" onClick={() => go('approval')}>
+                        결재함 열기 <ChevronRight />
+                      </button>
+                    </header>
+                    <JobList jobs={pending.slice(0, 3)} d={d} nav={nav} />
+                  </section>
+                )}
+              </div>
             </div>
-          </div>
-        ) : inProfile ? (
-          <EmployeeHome d={d} p={profile} key={profile.id} nav={nav} />
-        ) : (
-          <Home d={d} nav={nav} brief={brief} />
-        )}
-      </main>
+          ) : inProfile ? (
+            <EmployeeHome d={d} p={profile} key={profile.id} nav={nav} />
+          ) : (
+            <Home d={d} nav={nav} brief={brief} />
+          )}
+        </main>
+      </Rail>
       {view === 'members' && <Directory d={d} nav={nav} close={close} />}
       {view === 'search' && <QuickFind d={d} nav={nav} close={close} />}
       {view === 'hire' && <Hire d={d} onClose={close} />}

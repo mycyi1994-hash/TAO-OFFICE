@@ -903,17 +903,28 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
                   ))}
                 </div>
                 {demo && known && (
-                  <div className="reconBars" aria-label="주소별 지급 상태">
-                    {math.paid.map((v, i) => (
-                      <span
-                        key={i}
-                        data-delta={Math.sign(v - due[i])}
-                        title={'A' + String(i + 1).padStart(2, '0') + ' · ' + units(v) + ' USDC'}
-                      >
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                    ))}
-                  </div>
+                  <section className="reconBars" aria-label="주소별 지급 상태">
+                    <p>
+                      약속액 이상 수령{' '}
+                      <b>
+                        {math.paid.filter((v, i) => v >= due[i]).length} / {addr.length}
+                      </b>
+                    </p>
+                    {math.paid.map((v, i) =>
+                      v === due[i] ? null : (
+                        <span key={i} data-delta={Math.sign(v - due[i])}>
+                          <b>{'A' + String(i + 1).padStart(2, '0')}</b>
+                          <span>
+                            {v > due[i] ? '초과 지급' : v === 0 ? '수령 기록 없음' : '일부 지급'}
+                          </span>
+                          <strong>
+                            {v > due[i] ? '+' : '−'}
+                            {units(Math.abs(v - due[i]))} USDC
+                          </strong>
+                        </span>
+                      ),
+                    )}
+                  </section>
                 )}
                 {!!conflicts.length && (
                   <details>

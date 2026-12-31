@@ -150,7 +150,7 @@ try {
   await dialog.getByLabel('진행자').selectOption('레오')
   await dialog.getByLabel('회의 안건').fill('주간 캠페인 회의')
   await press('회의 시작')
-  await dialog.locator('.chatRow').nth(2).waitFor()
+  await dialog.locator('.chatRow').nth(1).waitFor()
   await press('픽셀 보기')
   await press('루나 진행자 선택')
   assert.equal(await btn('루나 진행자 선택', dialog).getAttribute('aria-pressed'), 'true')
@@ -194,18 +194,20 @@ try {
   await click('공간 설정')
   assert.match(await brief.getAttribute('placeholder'), /민트/)
   assert.equal(await brief.inputValue(), '민트만 수신')
+  await page.locator('.peopleDrop summary').click()
   assert(
     await page
       .locator('.railPeople .railItem')
       .last()
       .evaluate((el) => {
-        const list = el.closest('.railBody')
+        const list = el.closest('.peopleDrop > div')
         return (
           el.getBoundingClientRect().bottom <= list.getBoundingClientRect().bottom &&
           list.scrollTop === 0
         )
       }),
   )
+  await page.keyboard.press('Escape')
   await capture('ten-seats')
   await page.locator('.roomBar').getByText('팀 홈').click()
   await click('팀 관리')
@@ -265,6 +267,7 @@ try {
       : r.abort(),
   )
   await ready(mobile)
+  if (await btn('메뉴').isVisible()) await click('메뉴')
   await click('픽셀 오피스')
   for (const width of [1024, 861, 800, 670, 620, 390, 360, 320]) {
     await page.setViewportSize({ width, height: 844 })

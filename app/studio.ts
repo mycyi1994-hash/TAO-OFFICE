@@ -113,12 +113,17 @@ export type Workspace = {
   day: string
   usage: Record<string, number>
 }
-export const rulesFor=(db:Workspace,live:boolean)=>live?db.rules:(db.practiceRules??[])
-export function remember(db:Workspace,live:boolean,rule:string){
-  const field=live?'rules':'practiceRules'
-  return rule.trim()?{...db,[field]:[rule.trim(),...rulesFor(db,live).filter(r=>r!==rule.trim())].slice(0,30)}:db
+export const rulesFor = (db: Workspace, live: boolean) => (live ? db.rules : (db.practiceRules ?? []))
+export function remember(db: Workspace, live: boolean, rule: string) {
+  const field = live ? 'rules' : 'practiceRules'
+  return rule.trim()
+    ? {
+        ...db,
+        [field]: [rule.trim(), ...rulesFor(db, live).filter((r) => r !== rule.trim())].slice(0, 30),
+      }
+    : db
 }
-export const chatKey=(id:string,live:boolean)=> live?'live:'+id:id
+export const chatKey = (id: string, live: boolean) => (live ? 'live:' + id : id)
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
 export function specialty(role: string) {
   const jobs: [RegExp, string][] = [
@@ -189,7 +194,13 @@ export const date = () =>
     hour: '2-digit',
     minute: '2-digit',
   })
-export const demoReply = (s: Staff, q: string, rule: string, history: Msg[] = []) => {
+export const demoReply = (
+  s: Staff,
+  q: string,
+  rule: string,
+  history: Msg[] = [],
+  people: Staff[] = [],
+) => {
   const example = q.replace(/\s+/g, ' ').slice(0, 70)
   const exampleText = (v: string) => v + (rule ? '\n\n팀 기준 · ' + rule : '')
   if (/^(고마워|감사|수고|굿|thanks?)/i.test(q))
@@ -218,10 +229,15 @@ export const demoReply = (s: Staff, q: string, rule: string, history: Msg[] = []
     return exampleText(
       '인계 문서\n• 결정한 일과 보류한 일을 분리합니다.\n• 실행 담당자와 검토 마감은 대표가 지정합니다.\n• 자료 출처와 변경 이유를 함께 남겨요.\n\n다음 회차 규칙 후보 · 최종 공고를 기준으로 삼고, 변경 전 조건을 함께 기록한다.',
     )
-  if (/준비물|체크리스트|우선순위|캠페인|파트너/.test(q) && /마케팅|마케터|기획|파트너/.test(s.role))
+  if (/준비물|체크리스트|우선순위|캠페인|파트너/.test(q) && /마케팅|마케터|기획|파트너/.test(s.role)) {
+    const analyst = people.find((a) => a.id !== s.id && /온체인/.test(a.role))
     return exampleText(
-      '캠페인 체크리스트\n• 시작 전　참여 자격, 마감 시각, 인당 보상과 문의 채널을 파트너와 확정해요.\n• 종료 직후　명단을 잠그고 약속한 금액과 거래 내역을 대조합니다.\n• 공지 전　미확인 건은 별도로 분리하고 FAQ와 파트너용 보고서를 준비해요.\n\n첫 담당자는 공고 원문을 확보하고, 두 번째 담당자는 명단과 전송 기록을 확인합니다.',
+      '캠페인 준비물\n• 모집 전　참여 조건과 마감일, 인당 보상 공고\n• 지급 전　주소별 약속액 명단과 전송 기록 양식\n• 공지 전　미확인 주소 목록, 문의 채널과 FAQ 초안\n\n공고 원문부터 확보해 주세요. ' +
+        (analyst
+          ? '명단과 전송 기록은 온체인 분석 담당자 ' + analyst.name + '에게 맡겨 주세요.'
+          : '지급 전에는 명단과 전송 기록을 대조해 주세요.'),
     )
+  }
   if (/(조사|출처|비교|리서치|체크리스트)/.test(q) && /리서처|분석가|심사역/.test(s.role))
     return exampleText(
       '비교표 초안\n대상　공식 공고와 최신 변경 공지\n기준　발행일, 참여 조건, 대상 인원, 지급 예정일\n주의　발표와 실제 지급을 구분하고, 출처가 없는 항목은 미확인으로 표시합니다.\n\n실제 자료를 가져오려면 실시간 모드에서 검색어를 지정해 주세요.',

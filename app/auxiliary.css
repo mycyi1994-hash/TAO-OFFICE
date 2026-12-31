@@ -1,0 +1,448 @@
+/* Personnel, assignments, records, preferences and search. Match the body
+   structure rather than translated titles or the employee's current job name.
+   Excludes the campaign, chat and in-progress discussion surfaces. */
+.ink.app
+  dialog.sheet:not(.side):not(:has(.auditBody, .tour, .sessionRoom, .sessionTask)):has(
+    .directory,
+    .quickFind,
+    .profileLine,
+    .templateGrid,
+    .participants,
+    .sheetBody > .split > .tag,
+    .sheetBody > .segments.flex,
+    .sheetBody > .scenes,
+    .sheetBody > .seg,
+    .sheetBody > .activity
+  ) {
+  --control-line: #8c9085;
+  --focus-band: color-mix(in srgb, var(--accent) 15%, transparent);
+
+  & .sheetHead p {
+    white-space: normal;
+    text-wrap: pretty;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+  }
+  & .sheetBody {
+    scrollbar-color: var(--control-line) transparent;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+  }
+  & .sheetBody > .field:first-child {
+    margin-top: 0;
+  }
+  & :is(.field > span, .toolcheck label, .toggle, .scenes button, .netrow p, .sheetBody > .split h4) {
+    color: var(--ink-hi);
+  }
+  & :is(.netMeta, code, details p, .verify dt, .evidence > div, .activityRow .grow > span) {
+    color: var(--ink-sub);
+  }
+  & :is(.verify dd, .signIn) {
+    color: var(--accent);
+  }
+  & :is(input:not([type='checkbox']), select, textarea) {
+    background: var(--ink-box);
+    border-color: var(--control-line);
+    color: var(--ink-hi);
+    border-radius: 3px;
+  }
+  & :is(input:not([type='checkbox']), select, textarea):focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--focus-band);
+  }
+  & :is(button, a, summary, input[type='checkbox']):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  & .dd svg {
+    color: var(--ink-sub);
+  }
+  /* Fit an ordinary review without hiding its last paragraph inside another scroll area. */
+  & .sheetBody > .field > textarea[rows='10'] {
+    field-sizing: content;
+    min-height: 11em;
+    max-height: max(15em, 45dvh);
+  }
+
+  & .sheetHead > svg {
+    width: 21px;
+    color: var(--accent);
+  }
+  & .note {
+    border: 0;
+    border-left: 3px solid var(--fine);
+    border-radius: 0;
+    background: var(--ink-field);
+    padding: 10px 13px;
+  }
+  & :is(.dangerText, .dangerText:hover) {
+    color: #96301d;
+  }
+  & .danger {
+    color: white;
+    background: #9b331e;
+    border-radius: 4px;
+  }
+  & .primary:disabled {
+    opacity: 1;
+    color: #52564f;
+    background: #e1e1d8;
+  }
+  & .tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    white-space: nowrap;
+    border: 0;
+    border-radius: 3px;
+    background: var(--ink-field);
+    color: var(--ink-sub);
+    padding: 3px 7px;
+    font-size: 13px;
+    font-weight: 570;
+  }
+  & .tag.mint {
+    background: #e1f0e4;
+    color: #14583f;
+  }
+  & :is(.split > .tag:not(.mint), .job .tag:not(.mint)) {
+    background: var(--ink-tint);
+    color: var(--accent);
+  }
+  & .netrow .split .tag:not(.mint) {
+    background: var(--ink-field);
+    color: var(--ink-sub);
+  }
+  & .soft {
+    border-color: var(--fine);
+    background: var(--ink-box);
+  }
+  & .soft:hover:not(:disabled) {
+    border-color: var(--control-line);
+    background: var(--ink-field);
+  }
+  & :is(.seg, .segments) {
+    background: none;
+    padding: 0;
+    gap: clamp(12px, 3vw, 24px);
+    border-radius: 0;
+    border-bottom: 1px solid var(--fine);
+  }
+  & :is(.seg, .segments) button {
+    flex: none;
+    font-size: 14px;
+    height: 40px;
+    padding: 0 1px;
+    color: var(--ink-sub);
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    margin-bottom: -1px;
+    white-space: nowrap;
+  }
+  & :is(.seg, .segments) button:is(.selected, :hover:not(:disabled)) {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: none;
+  }
+  & :is(.seg, .segments) button.selected {
+    font-weight: 650;
+  }
+  & .seg button:disabled {
+    color: var(--ink-dim);
+    opacity: 1;
+  }
+  & :is(.templateGrid .template, .participants button, .scenes button, .facegrid button) {
+    color: var(--ink-hi);
+    background: var(--ink-box);
+    border-color: var(--fine);
+    border-radius: 4px;
+  }
+  & :is(.templateGrid .template, .participants button, .scenes button, .facegrid button):hover {
+    border-color: var(--accent);
+  }
+  &
+    :is(
+      .templateGrid .picked,
+      .participants button.picked,
+      .scenes button[aria-pressed='true'],
+      .facegrid button.picked
+    ) {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--ink-tint);
+  }
+  & :is(.templateGrid .picked, .participants .picked) :is(p, small) {
+    color: var(--ink-sub);
+  }
+  & .participants button > svg {
+    color: var(--accent);
+  }
+  & .participants button > .portrait {
+    flex-shrink: 0;
+  }
+  & .participants button {
+    padding: 9px 12px;
+  }
+  & .participants .grow :is(b, small) {
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  & .participants button small {
+    margin-top: 2px;
+  }
+  & .scenes button i {
+    border-radius: 2px;
+  }
+  & .template .faces .portrait {
+    border-color: var(--ink-box);
+    border-radius: 4px;
+  }
+  & .facegrid button {
+    padding: 4px;
+    justify-content: center;
+  }
+  & .facegrid button.picked {
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  & .facegrid:not(.headshots) {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  & .facegrid:not(.headshots) .portrait {
+    max-width: 100%;
+    height: auto !important;
+    aspect-ratio: 1;
+    border-radius: 2px;
+  }
+  & .colors .checked {
+    outline-color: var(--accent);
+  }
+  & .colors button {
+    border-radius: 4px;
+  }
+  & .colors button:focus-visible {
+    box-shadow: 0 0 0 5px var(--focus-band);
+  }
+  & .directory .split {
+    margin-bottom: 15px;
+  }
+  & .directory .teamCard {
+    display: flex;
+    flex-direction: row;
+    padding: 11px 0;
+    align-items: center;
+    gap: 5px;
+    border: 0;
+    border-bottom: 1px solid var(--ink-rule);
+    box-shadow: none;
+    background: none;
+  }
+  & .directory .teamCard:last-child {
+    border-bottom: 0;
+  }
+  & .directory .teamCard button {
+    height: 40px;
+    width: 40px;
+    border-radius: 3px;
+    padding: 0;
+  }
+  & .directory .teamCard .rowName {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    gap: 0 12px;
+    width: auto;
+    justify-items: start;
+    text-align: left;
+  }
+  & .directory .teamCard .rowName .portrait {
+    grid-row: 1/3;
+  }
+  & .directory .teamCard .rowName :is(b, small) {
+    display: block;
+    max-width: 100%;
+  }
+  & :is(.quickFind button, .directory .teamCard button, .activityRow):hover {
+    background: var(--ink-field);
+    color: var(--accent);
+  }
+  & .quickFind button {
+    padding-inline: 4px;
+    border-radius: 2px;
+  }
+  & .quickFind button span[title] {
+    white-space: normal;
+    text-align: left;
+    line-height: 1.4;
+  }
+  & :is(.paper, details, .evidence) {
+    background: transparent;
+    color: var(--ink-hi);
+    border-color: var(--ink-rule);
+    border-radius: 0;
+    padding-inline: 0;
+    border-inline: 0;
+  }
+  & details {
+    padding-block: 0;
+  }
+  & details[open] {
+    padding-bottom: 12px;
+  }
+  & details summary {
+    padding-block: 12px;
+    color: var(--accent);
+    font-weight: 560;
+  }
+  & .job {
+    background: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    border-bottom: 1px solid var(--ink-rule);
+    padding: 14px 0;
+    color: var(--ink-hi);
+  }
+  & button.job:hover {
+    background: var(--ink-field);
+    color: var(--accent);
+  }
+  & .job .grow :is(b, small) {
+    white-space: normal;
+    text-wrap: pretty;
+  }
+  & .job .grow small {
+    margin-top: 3px;
+  }
+  & :is(.connectionSummary, .metrics) {
+    gap: 0;
+    padding: 14px 0;
+    border-block: 1px solid var(--ink-rule);
+    background: none;
+  }
+  & :is(.connectionSummary, .metrics) > div {
+    color: var(--ink-hi);
+    background: none;
+    border: none;
+    border-radius: 0;
+    padding: 0 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  & :is(.connectionSummary, .metrics) > div + div {
+    border-left: 1px solid var(--ink-rule);
+  }
+  & :is(.connectionSummary, .metrics) > div b {
+    margin: 0;
+    font-size: 18px;
+  }
+  & .activityRow {
+    border-radius: 0;
+  }
+  & .meter {
+    background: var(--ink-rule);
+  }
+  & .meter i {
+    background: var(--accent);
+  }
+  @media (max-width: 600px) {
+    & .sheetHead p {
+      font-size: 13px;
+    }
+    & .participants button {
+      padding: 9px 6px;
+      gap: 6px;
+    }
+    & .participants button b {
+      font-size: 14px;
+    }
+    & .participants button small {
+      font-size: 12px;
+    }
+    & .template .faces {
+      margin-bottom: 0;
+      height: auto;
+    }
+    & .template p {
+      max-width: none;
+    }
+    & .facegrid {
+      gap: 5px;
+    }
+    & .facegrid:not(.headshots) button {
+      min-width: 0;
+      padding: 3px;
+    }
+    & .colors {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 9px;
+    }
+    & .colors button {
+      width: 100%;
+      height: 34px;
+      border-radius: 3px;
+    }
+    & .segments {
+      justify-content: space-between;
+      gap: 3px;
+    }
+    & .segments button {
+      font-size: 13px;
+    }
+    & .activityRow {
+      gap: 8px;
+    }
+    & .activityRow .grow > span {
+      line-height: 1.3;
+    }
+    & :is(.connectionSummary, .metrics) > div b {
+      font-size: 16px;
+    }
+    & .template b {
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+  }
+  @media (max-width: 368px) {
+    & .segments button {
+      font-size: 12px;
+    }
+    & .participants {
+      grid-template-columns: 1fr;
+    }
+    & .participants button {
+      padding: 7px 9px;
+      gap: 10px;
+    }
+    & .participants .grow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    & .template .faces {
+      float: none;
+      margin-bottom: 7px;
+    }
+    & .facegrid:not(.headshots) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    & .pair:has(input:not([type='number'])) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    & .directory .teamCard {
+      gap: 0;
+    }
+    & .directory .teamCard button {
+      width: 38px;
+    }
+  }
+}
