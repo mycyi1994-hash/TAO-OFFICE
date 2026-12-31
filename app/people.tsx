@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import {
   Check,
   Settings2,
@@ -28,12 +28,14 @@ export function Composer({
   placeholder,
   disabled = false,
   initial = '',
+  onDraft,
   label = '보내기',
 }: {
   send: (q: string) => void
   placeholder: string
   disabled?: boolean
   initial?: string
+  onDraft?: (text: string) => void
   label?: string
 }) {
   const [q, set] = useState(initial)
@@ -48,6 +50,7 @@ export function Composer({
     if (!q.trim() || disabled) return
     send(q.trim())
     set('')
+    onDraft?.('')
   }
   return (
     <div className="composer messageInput">
@@ -58,7 +61,10 @@ export function Composer({
         rows={1}
         maxLength={1400}
         value={q}
-        onChange={(e) => set(e.target.value)}
+        onChange={(e) => {
+          set(e.target.value)
+          onDraft?.(e.target.value)
+        }}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229 && !e.shiftKey) {
             e.preventDefault()
@@ -369,9 +375,29 @@ export function Dialogs({
     </div>
   )
 }
+// Consume the explicit home submission once, even when Strict Mode replays a
+// newly opened sheet's effects. A saved draft or a configuration change must
+// never cause a request on its own.
+function useHomeSubmission(enabled: boolean, start: () => void) {
+  const consumed = useRef(false)
+  const submit = useEffectEvent(start)
+  useEffect(() => {
+    if (consumed.current) return
+    consumed.current = true
+    if (enabled) submit()
+  }, [enabled])
+}
+
 export function Chat({
   d,
   p,
+  busy,
+  setBusy,
+  submitted,
+  inline,
+  draft,
+  saveDraft,
+  delivered,
   close,
   edit,
   report,
@@ -379,13 +405,19 @@ export function Chat({
 }: {
   d: Desk
   p: Staff
+  busy: boolean
+  setBusy: (busy: boolean) => void
+  inline?: boolean
+  draft: string
+  saveDraft: (v: string) => void
+  submitted?: string
+  delivered: () => void
   close: () => void
   edit: () => void
   report: (j: Job) => void
   batch: (q: string, id: string, receiver?: string) => void
 }) {
-  const [error, setError] = useState(''),
-    [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
   const key = chatKey(p.id, d.live)
   const hist = d.data.chats[key] || []
   const blocked = d.live && (!d.configs[64] || !p.tools.includes(64))
@@ -402,10 +434,14 @@ export function Chat({
         ? ['지급 지연 문의 답변을 써 줘', '참여자 문의를 어떻게 분류할까?']
         : ['새 캠페인에 필요한 준비물을 정리해 줘', '이번 주 우선순위를 제안해 줘']
   function append(m: Msg) {
-    d.update((s) => ({ ...s, chats: { ...s.chats, [key]: [...(s.chats[key] || []), m].slice(-100) } }))
+    const message = { ...m, at: Date.now() }
+    d.update((s) => ({
+      ...s,
+      chats: { ...s.chats, [key]: [...(s.chats[key] || []), message].slice(-100) },
+    }))
   }
   async function send(text: string, retryOnly = false) {
-    if (busy) return
+    if (busy || blocked) return
     if (chosen && (!topic.trim() || !d.live || !d.configs[chosen])) {
       setError('도구 설정과 공개 검색어를 확인하세요.')
       again(text)
@@ -434,6 +470,7 @@ export function Chat({
       }
       const v = await d.talk(p, text, retryOnly ? hist.slice(0, -1) : hist, context)
       append({ who: p.name, speakerId: p.id, ...v, proof: [...proof, ...(v.proof || [])] })
+      if (submitted === text) delivered()
     } catch (e) {
       setError(err(e))
       again(text)
@@ -442,6 +479,9 @@ export function Chat({
       setBusy(false)
     }
   }
+  useHomeSubmission(!!submitted && !blocked, () => {
+    if (submitted) void send(submitted)
+  })
   const last = hist.at(-1)
   const submit = () => {
     if (!last || last.who === '나') return
@@ -474,6 +514,7 @@ export function Chat({
         </button>
       }
       side
+      inline={inline}
       icon={<Portrait p={p} size={44} />}
       onClose={() => {
         if (!busy) close()
@@ -557,7 +598,13 @@ export function Chat({
             )}
           </div>
         )}
-        <Composer placeholder={p.name + '에게 메시지 보내기'} send={send} disabled={busy || blocked} />
+        <Composer
+          initial={draft}
+          onDraft={saveDraft}
+          placeholder={p.name + '에게 메시지 보내기'}
+          send={send}
+          disabled={busy || blocked}
+        />
         {d.live && <small>Chutes AI 응답 · 민감한 정보는 입력하지 마세요.</small>}
       </div>
     </Sheet>
@@ -574,6 +621,7 @@ export function Meeting({
   initial,
   delegate,
   task,
+  startDemo,
   assigned,
   parent,
 }: {
@@ -586,11 +634,12 @@ export function Meeting({
   initial: string
   delegate: string
   task: boolean
+  startDemo: boolean
   assigned?: string
 }) {
   const people = d.data.people
   const [selected, pick] = useState(
-    assigned
+    task && assigned
       ? [assigned]
       : people
           .filter((p) => p.id !== delegate)
@@ -682,7 +731,7 @@ export function Meeting({
   const organizing = busy === '결과 정리 중'
 
   const unavailable = d.live && roster.some((p) => !p.tools.includes(64) || !d.configs[64])
-  const [lead, setLead] = useState('')
+  const [lead, setLead] = useState(assigned ?? '')
   const pid = useRef(parent?.id || uid()),
     running = useRef(false),
     next = useRef(''),
@@ -809,12 +858,16 @@ export function Meeting({
         hold(msgs)
       }
     } catch (e) {
+      if (!started && task) onDraft(q)
       warn(err(e))
     } finally {
       running.current = false
       setBusy('')
     }
   }
+  useHomeSubmission(startDemo && task && !d.live && !!assigned, () => {
+    if (roster.length === 1 && active.id === assigned) void discuss(topic)
+  })
   function closeMeeting() {
     if (started && !task && noteBody) {
       const j = draft(hist)

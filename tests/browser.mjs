@@ -37,7 +37,7 @@ const capture = async (name) => {
 const layout = async () => {
   const bad = await page
     .locator(
-      'html,.oh-area,.oh-panel,.oh-main,.oh-top,.oh-body,.oh-bar,.ink-options,.ink-mast,.ink-brief,.ink-tabs,.ink-view,.directory,.jobTable,.pf-header,.pf-tools,.pf-row,.pf-office,.pageScroll,.sheetWrap,.sheetBody,.studioBar,.railBody,.pf-layout,.pf-details,.personHero,.personFocus,.handoff,.handoffLine,.messageInput,.meetingStrip,.meetingNotebook,.actionReady',
+      'html,.entryDesk,.composeFoot,.requestBox,.indexBar,.oh-area,.oh-panel,.oh-main,.oh-top,.oh-body,.oh-bar,.ink-options,.ink-mast,.ink-brief,.ink-tabs,.ink-view,.directory,.jobTable,.pf-header,.pf-tools,.pf-row,.pf-office,.pageScroll,.sheetWrap,.sheetBody,.studioBar,.railBody,.pf-layout,.pf-details,.personHero,.personFocus,.handoff,.handoffLine,.messageInput,.meetingStrip,.meetingNotebook,.actionReady',
     )
     .evaluateAll((items) =>
       items
@@ -50,7 +50,7 @@ try {
   await ready(url)
   await capture('home')
   assert.equal(await page.locator('.oh-req').count(), 2)
-  await click('검토 요청 모두 보기')
+  await click(/^결재함/)
   assert.equal(await dialog.locator('button.job').count(), 2)
   await dialog.getByLabel('담당자 필터').selectOption({ label: '노아' })
   assert.equal(await dialog.locator('button.job').count(), 1)
@@ -80,6 +80,7 @@ try {
     'PASS co-owner filtering, directory search, name validation, skill suggestion and seat preview',
   )
   const brief = page.getByLabel('업무 지시', { exact: true })
+  await click('업무 지시')
   await click('새 업무')
   await dialog.getByLabel('대표 담당자').selectOption('레오')
   assert.equal(await dialog.getByLabel('대표 담당자').inputValue(), '레오')
@@ -92,6 +93,7 @@ try {
   assert.equal(await dialog.getByLabel('회의 안건').inputValue(), '리서치 초안')
   await dialog.getByLabel('회의 안건').fill('수정한 안건')
   await press('닫기')
+  await click('업무 지시')
   await click('새 업무')
   assert.equal(await dialog.getByLabel('업무 요청').inputValue(), '수정한 안건')
   await dialog.getByLabel('업무 요청').clear()
@@ -165,7 +167,7 @@ try {
   await dialog.getByLabel('수정 요청 또는 검토 의견').fill('비교표를 추가합니다.')
   await press('수정 요청')
   await click('TAO Office 홈')
-  await click('전체 보기')
+  await click('업무 모두 보기')
   await press('수정 요청')
   await dialog.locator('button.job').first().click()
   await press('다시 배정')
@@ -275,6 +277,7 @@ try {
   await click('되돌리기')
   assert.equal(await page.locator('.oh-bio').count(), 10)
   console.log('PASS ten staff, seat swap, capacity, template and undo')
+  await click('업무 도구')
   await click('캠페인 점검')
   for (const [name, want] of [
     ['정상 지급', ['100 USDC', '100 USDC', '10 / 10']],
@@ -296,11 +299,13 @@ try {
   await dialog.getByLabel('다음 업무에도 적용할 회사 규칙').fill('UTC와 KST를 함께 표기')
   await press('진행 안내 승인')
 
+  await click('업무 도구')
   await click('회사 기억')
   assert.match(await dialog.innerText(), /UTC와 KST/)
   await press('실시간 규칙')
   assert(!(await dialog.innerText()).includes('UTC와 KST'))
   await press('닫기')
+  await click('업무 도구')
   await click('캠페인 점검')
   assert.match(await dialog.locator('.paper').innerText(), /UTC.*KST/)
   await press('닫기')
@@ -380,6 +385,7 @@ try {
   await press('닫기')
   console.log('PASS mobile IME, checklist selection and delegated task scope and recipient')
   await click('메뉴')
+  await click('업무 도구')
   await click('캠페인 점검')
   await layout()
   await press('닫기')

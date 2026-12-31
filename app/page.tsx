@@ -48,6 +48,11 @@ export default function Page() {
     [id, select] = useState(''),
     [side, showSide] = useState(false)
   const [drafts, setDrafts] = useState<Record<string, string>>({})
+  // Conversation switches can unmount a thread during source lookup or reply.
+  // Share its lock with the composer, separately for each employee and mode.
+  const [pendingChats, setPendingChats] = useState<Set<string>>(() => new Set())
+  const chatDraftId = (id: string) => (d.live ? 'live:' : 'demo:') + 'chat/' + id
+  const [submitted, setSubmitted] = useState<string>()
   const [officeOrigin, rememberOffice] = useState(false)
   const [init, setInit] = useState(''),
     [del, setDel] = useState('')
@@ -74,9 +79,10 @@ export default function Page() {
         })
     }
   }, [disable, people])
-  function go(v: Panel) {
+  function go(v: Panel, prompt?: string) {
     if (disable && v !== 'settings') return
     showSide(false)
+    setSubmitted(prompt)
     setView(v)
 
     if (v === 'settings') rename(title)
@@ -89,7 +95,23 @@ export default function Page() {
     select(j.id)
     go('report')
   }
-  function setup(v: 'task' | 'meeting', q = '', other = '', job?: Job, owner?: string, key = '') {
+  function setup(
+    v: 'task' | 'meeting',
+    q = '',
+    {
+      delegate = '',
+      job,
+      owner,
+      key = '',
+      startDemo = false,
+    }: {
+      delegate?: string
+      job?: Job
+      owner?: string
+      key?: string
+      startDemo?: boolean
+    } = {},
+  ) {
     if (!people.length) {
       go('hire')
       return
@@ -98,16 +120,29 @@ export default function Page() {
     setOriginKey(key)
     fromJob(job)
     setInit(q)
-    setDel(other)
-    go(v)
+    setDel(delegate)
+    go(v, startDemo && !d.live && v === 'task' && owner ? q : undefined)
   }
   useEffect(() => {
     const fn = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !e.isComposing) {
+        if (
+          !side &&
+          screen === 'home' &&
+          view === 'chat' &&
+          !document.querySelector('.oh-extra[open],.utilities[aria-expanded=true]')
+        ) {
+          document
+            .querySelector<HTMLButtonElement>('dialog[data-inline] .sheetHead button[aria-label="닫기"]')
+            ?.click()
+        }
         showSide(false)
       }
     }
     window.addEventListener('keydown', fn)
+    return () => window.removeEventListener('keydown', fn)
+  }, [side, screen, view])
+  useEffect(() => {
     queueMicrotask(() => {
       try {
         const k = Number(localStorage.getItem('tao-light'))
@@ -115,7 +150,6 @@ export default function Page() {
         still(localStorage.getItem('tao-still') === '1')
       } catch {}
     })
-    return () => window.removeEventListener('keydown', fn)
   }, [])
   const close = () => go('')
   function swap(a: number, b: number) {
@@ -138,7 +172,7 @@ export default function Page() {
     },
     assign(p) {
       const key = (d.live ? 'live' : 'demo') + (p ? '/person/' + p.id : '/home')
-      setup('task', drafts[key] ?? '', '', undefined, p?.id, key)
+      setup('task', drafts[key] ?? '', { owner: p?.id, key })
     },
     profile(p) {
       if (screen !== 'profile') rememberOffice(screen === 'office')
@@ -154,15 +188,18 @@ export default function Page() {
         if (to === 'office' && !director) choose(people[0]?.id || '')
         home(to)
       } else if (to === 'meeting') {
-        if (screen === 'profile')
-          setup('meeting', drafts[draftKey] ?? '', '', undefined, undefined, draftKey)
-        else setup('meeting', question, '', undefined, undefined, draftKey)
+        setup('meeting', question, { key: draftKey })
       } else go(to)
     },
   }
   useEffect(() => {
     function keys(e: KeyboardEvent) {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !disable && !view) {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.key.toLowerCase() === 'k' &&
+        !disable &&
+        (!view || (view === 'chat' && screen === 'home'))
+      ) {
         e.preventDefault()
         setView('search')
         showSide(false)
@@ -170,7 +207,7 @@ export default function Page() {
     }
     window.addEventListener('keydown', keys)
     return () => window.removeEventListener('keydown', keys)
-  }, [disable, view])
+  }, [disable, view, screen])
   function setLighting(next: number) {
     lightSet(next)
     try {
@@ -194,20 +231,64 @@ export default function Page() {
         ? '/person/' + profile.id
         : '/home')
   const question = drafts[draftKey] ?? ''
+  const write = (text: string) => setDrafts((old) => ({ ...old, [draftKey]: text }))
+  function request(text: string, person: Staff, mode: 'chat' | 'task' | 'meeting') {
+    if (disable || view || !people.some((p) => p.id === person.id)) return
+    const prompt = text.trim()
+    if (!prompt && mode !== 'meeting') return
+    if (mode === 'chat') {
+      if (pendingChats.has(chatDraftId(person.id))) {
+        d.notify(person.name + '의 답변이 도착하면 다시 보내 주세요.')
+        return
+      }
+      select(person.id)
+      go('chat', prompt)
+    } else {
+      setup(mode, prompt, { owner: person.id, key: draftKey, startDemo: mode === 'task' })
+    }
+  }
   const brief = (
     <Brief
       d={d}
       nav={nav}
       selected={owner}
       question={question}
-      write={(v) => setDrafts((old) => ({ ...old, [draftKey]: v }))}
-      submit={() => setup('task', question, '', undefined, owner?.id, draftKey)}
+      write={write}
+      submit={() => setup('task', question, { owner: owner?.id, key: draftKey })}
     />
   )
   const mine = focus ? jobs.filter((j) => ownsJob(j, focus.id) && d.live === isLiveJob(j)) : []
   const currentJob =
     mine.find((j) => j.stage === '검토 대기') ?? mine.find((j) => j.stage !== '승인 완료') ?? mine[0]
   const inProfile = screen === 'profile' && profile
+  const chatDraftKey = chatDraftId(employee?.id ?? '')
+  const thread = view === 'chat' && employee && (
+    <Chat
+      key={chatDraftKey}
+      busy={pendingChats.has(chatDraftKey)}
+      setBusy={(busy) => {
+        setPendingChats((old) => {
+          const next = new Set(old)
+          if (busy) next.add(chatDraftKey)
+          else next.delete(chatDraftKey)
+          return next
+        })
+      }}
+      inline={screen === 'home'}
+      draft={drafts[chatDraftKey] ?? ''}
+      saveDraft={(text) => setDrafts((old) => ({ ...old, [chatDraftKey]: text }))}
+      d={d}
+      p={employee}
+      submitted={submitted}
+      delivered={() =>
+        setDrafts((old) => (old[draftKey] === question ? { ...old, [draftKey]: '' } : old))
+      }
+      close={close}
+      edit={() => go('edit')}
+      report={report}
+      batch={(q, v, receiver) => setup('task', q, { delegate: v, owner: receiver })}
+    />
+  )
   const pending = jobs.filter((j) => isLiveJob(j) === d.live && j.stage === '검토 대기')
   return (
     <div
@@ -217,12 +298,17 @@ export default function Page() {
     >
       {side && <button className="veil" aria-label="메뉴 닫기" onClick={() => showSide(false)} />}
       <TeamHome
+        conversation={screen === 'home' ? thread : null}
+        chatting={view === 'chat' ? employee?.id : undefined}
         d={d}
         nav={nav}
         drawer={side}
         menu={showSide}
         draft={question}
-        start={() => setup('task', question, '', undefined, undefined, draftKey)}
+        write={write}
+        disabled={disable}
+        request={request}
+        start={() => setup('task', question, { key: draftKey })}
         search={() => go('search')}
         settings={() => go('settings')}
         tour={() => go('tour')}
@@ -280,7 +366,7 @@ export default function Page() {
                       <time>{lastEdited(currentJob.date)} 수정</time>
                     </button>
                   ) : (
-                    <button onClick={() => setup('task', question, '', undefined, owner?.id, draftKey)}>
+                    <button onClick={() => setup('task', question, { owner: owner?.id, key: draftKey })}>
                       <small>담당 업무</small>
                       <b>새 업무 맡기기</b>
                     </button>
@@ -309,7 +395,7 @@ export default function Page() {
                     j.body.trim().slice(0, 960)
                   ).slice(0, 1400)
               if (!question.trim()) setDrafts((old) => ({ ...old, [draftKey]: topic }))
-              setup('task', topic, '', undefined, profile.id, draftKey)
+              setup('task', topic, { owner: profile.id, key: draftKey })
             }}
           />
         ) : null}
@@ -319,16 +405,7 @@ export default function Page() {
       {view === 'hire' && <Hire d={d} onClose={close} />}
       {view === 'edit' && employee && <Hire d={d} initial={employee} onClose={close} />}
       {view === 'templates' && <Template d={d} onClose={close} />}
-      {view === 'chat' && employee && (
-        <Chat
-          d={d}
-          p={employee}
-          close={close}
-          edit={() => go('edit')}
-          report={report}
-          batch={(q, v, receiver) => setup('task', q, v, undefined, receiver)}
-        />
-      )}
+      {screen !== 'home' && thread}
       {(view === 'meeting' || view === 'task') && (
         <Meeting
           onDraft={(text) => {
@@ -340,15 +417,10 @@ export default function Page() {
           initial={init}
           delegate={del}
           task={view === 'task'}
+          startDemo={!!submitted}
           report={report}
           onClose={close}
-          assigned={
-            parent
-              ? people.find((p) => p.id === parent.ownerId)?.id
-              : view === 'task'
-                ? assignee
-                : undefined
-          }
+          assigned={parent ? people.find((p) => p.id === parent.ownerId)?.id : assignee}
         />
       )}
       {(view === 'jobs' || view === 'approval') && (
@@ -361,7 +433,7 @@ export default function Page() {
         />
       )}
       {view === 'report' && (
-        <Review d={d} id={id} close={close} reassign={(q, job) => setup('task', q, '', job)} />
+        <Review d={d} id={id} close={close} reassign={(q, job) => setup('task', q, { job })} />
       )}
       {view === 'rules' && <Rules d={d} close={close} />}
       {view === 'network' && <NetworkPanel d={d} close={close} />}

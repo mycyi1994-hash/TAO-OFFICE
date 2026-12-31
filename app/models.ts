@@ -28,6 +28,7 @@ export const msgSchema = z.object({
   text: z.string().max(12000),
   mode: z.string().max(90),
   speakerId: z.string().max(42).optional(),
+  at: z.number().int().nonnegative().optional(),
   proof: z.array(z.string().max(1600)).max(14).optional(),
 })
 const runSchema = z.object({

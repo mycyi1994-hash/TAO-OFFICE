@@ -1,0 +1,1110 @@
+/* The same primary navigation is available from the workspace, profile and office. */
+.ink .oh-area {
+  --drawer-bg: #101314;
+  --desk-bg: #171a1c;
+  --hairline: #2b3033;
+  --copy: #f0f2f3;
+  --support: #a9b1b5;
+  --head: 64px;
+  --shelf: var(--drawer-bg);
+  --paper: var(--desk-bg);
+}
+.ink .oh-area .oh-panel {
+  background: var(--drawer-bg);
+  border-right: 1px solid #272c2f;
+}
+.ink .oh-area .oh-brand {
+  border: 0;
+  padding: 0 17px 0 24px;
+}
+.ink .oh-area .oh-brand .oh-logotype {
+  font-size: 18px;
+  gap: 11px;
+  letter-spacing: -0.034em;
+}
+.ink .oh-area .oh-panel .oh-links {
+  padding: 11px 15px 16px;
+}
+.ink .oh-area .oh-panel .oh-links .oh-search {
+  margin-bottom: 5px;
+  color: #a9b0b5;
+  gap: 12px;
+  padding: 0 12px;
+}
+.ink .oh-area .oh-panel .oh-nav {
+  min-height: 39px;
+  padding: 0 12px;
+  gap: 12px;
+  border-radius: 7px;
+  color: #c1c7ca;
+  letter-spacing: -0.015em;
+}
+.ink .oh-area .oh-panel .oh-nav[aria-current] {
+  background: #25292b;
+  color: #f1f4f5;
+}
+.ink .oh-area .oh-panel .oh-nav[aria-current]::before {
+  display: none;
+}
+.ink .oh-area .oh-panel .oh-nav:hover {
+  background: #ffffff0c;
+  color: #fff;
+}
+.ink .oh-area .oh-panel .oh-nav b {
+  color: var(--accent);
+  padding: 0;
+}
+.ink .oh-area .oh-panel .oh-group {
+  border: 0;
+  padding: 0 1px 0 11px;
+  height: 32px;
+  margin: 24px 0 6px;
+  gap: 2px;
+}
+.ink .oh-area .oh-panel .oh-group .oh-fold {
+  color: var(--support);
+  font-size: 13px;
+  gap: 6px;
+}
+.ink .oh-area .oh-panel .oh-group .memberControl {
+  color: var(--support);
+  font-size: 13px;
+}
+.ink .oh-area .oh-panel .oh-worker {
+  padding: 0 4px 0 10px;
+  border-radius: 7px;
+}
+.ink .oh-area .oh-panel .oh-worker .oh-bio {
+  gap: 11px;
+  padding: 7px 0;
+  min-height: 46px;
+}
+.ink .oh-area .oh-panel .oh-bio .oh-face {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  flex: none;
+}
+.ink .oh-area .oh-panel .oh-meta {
+  gap: 8px;
+}
+.ink .oh-area .oh-panel .oh-meta strong {
+  font-size: 15px;
+  font-weight: 570;
+  color: #e1e6e8;
+}
+.ink .oh-area .oh-panel .oh-meta small {
+  font-size: 13px;
+  color: #99a2a8;
+}
+.ink .oh-area .oh-panel .oh-msg {
+  color: #929ba2;
+  border-radius: 4px;
+}
+.ink .oh-area .oh-panel .oh-worker:hover,
+.ink .oh-area .oh-panel .oh-worker:focus-within {
+  background: #ffffff09;
+}
+.ink .oh-area .oh-panel .oh-msg:hover {
+  color: white;
+  background: #ffffff0c;
+}
+.ink .oh-area .oh-panel .oh-base {
+  padding: 10px 15px 14px;
+  border-top: 1px solid #ffffff0d;
+  background: var(--drawer-bg);
+}
+.ink .oh-area .oh-panel .oh-base .oh-enter {
+  background: none;
+  position: static;
+  margin: 0;
+  width: 100%;
+  justify-content: flex-start;
+  min-height: 39px;
+  height: auto;
+  box-shadow: none;
+  border: 0;
+}
+.ink .oh-area .oh-panel .oh-base .oh-enter:hover {
+  background: #ffffff0c;
+}
+.ink .oh-area .oh-panel .oh-base .oh-nav svg {
+  height: 17px;
+  width: 17px;
+  flex: none;
+}
+.ink .oh-area .oh-panel .oh-base .utilities svg:last-child {
+  margin-left: auto;
+  width: 14px;
+}
+.ink .oh-area .oh-panel .oh-base .utilities[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.ink .oh-area .oh-panel .oh-base .toolLinks {
+  margin: 2px 0 4px;
+  padding-left: 14px;
+  max-height: 26dvh;
+  overflow: auto;
+}
+.ink .oh-area .oh-panel .oh-base .toolLinks .oh-nav {
+  font-size: 14px;
+}
+.ink .oh-area .oh-panel .recentThreads {
+  margin-top: 27px;
+  min-width: 0;
+}
+.ink .oh-area .oh-panel .recentThreads h2 {
+  color: var(--support);
+  font-weight: 540;
+  font-size: 13px;
+  margin: 0 12px 8px;
+}
+.ink .oh-area .oh-panel .recentThreads .oh-nav {
+  min-height: 37px;
+  font-size: 14px;
+  width: 100%;
+  display: flex;
+  justify-content: start;
+}
+.ink .oh-area .oh-panel .recentThreads .oh-nav svg {
+  width: 15px;
+  flex: none;
+  color: #8e999e;
+}
+.ink .oh-area .oh-panel .recentThreads .oh-nav span {
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ink .oh-area[data-screen='home'] .oh-main {
+  background: var(--desk-bg);
+}
+.ink .oh-area[data-screen='home'] .oh-top {
+  background: transparent;
+  border-bottom: 0;
+}
+.ink .oh-area .oh-top .oh-crumb {
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  color: #d0d6d8;
+  font-size: 15px;
+  font-weight: 570;
+}
+.ink .oh-area .oh-top .oh-actions .oh-btn {
+  background: none;
+  box-shadow: none;
+  border: 1px solid #394042;
+  color: #d9dfe1;
+  border-radius: 8px;
+  font-weight: 520;
+}
+.ink .oh-area .oh-top .oh-actions .oh-btn:hover {
+  color: white;
+  border-color: #747e82;
+  background: #ffffff05;
+}
+.ink .oh-area .oh-top .oh-actions .oh-mode {
+  color: var(--support);
+}
+.ink .oh-area .oh-top .oh-actions .oh-mode i:not([data-live='true']) {
+  background: #a2a9ad;
+}
+@media (min-width: 941px) {
+  .ink .oh-area[data-screen='home'] .oh-top {
+    padding: 0 clamp(28px, 3vw, 52px);
+  }
+  .ink .oh-area:not(.oh-slim) {
+    grid-template-columns: clamp(245px, 18.3vw, 278px) minmax(0, 1fr);
+  }
+}
+@media (max-width: 940px) {
+  .ink .oh-area[data-screen='home'] .oh-top {
+    padding-inline: 14px;
+    gap: 10px;
+  }
+  .ink .oh-area .oh-panel .oh-base .oh-nav,
+  .ink .oh-area .oh-panel .oh-nav {
+    min-height: 44px;
+  }
+  .ink .oh-area .oh-panel .oh-worker .oh-msg {
+    min-width: 38px;
+    min-height: 38px;
+  }
+}
+@media (max-height: 690px) {
+  .ink .oh-area .oh-panel .oh-base {
+    padding-block: 2px;
+  }
+  .ink .oh-area .oh-panel .oh-base .oh-nav {
+    min-height: 34px;
+  }
+  .ink .oh-area .oh-panel .oh-group {
+    margin-top: 10px;
+  }
+}
+@media (max-width: 560px) {
+  .ink .oh-area .oh-top .oh-crumb {
+    font-size: 14px;
+  }
+  .ink .oh-area[data-screen='home'] .oh-top {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .ink .oh-area[data-screen='home'] .oh-top .oh-actions {
+    gap: 6px;
+  }
+  .ink .oh-area[data-screen='home'] .oh-top .oh-actions .oh-btn {
+    padding: 0 10px;
+    min-height: 36px;
+  }
+}
+@media (max-width: 389px) {
+  .ink .oh-area[data-screen='home'] .oh-top .oh-actions .oh-btn {
+    padding-inline: 7px;
+  }
+}
+.ink .oh-main .entryDesk {
+  width: min(800px, calc(100% - clamp(72px, 10vw, 190px)));
+  margin: 0 auto;
+  padding: clamp(48px, calc(16vh - 64px), 114px) 0 64px;
+  font-family: inherit;
+  letter-spacing: -0.018em;
+  min-width: 0;
+}
+.ink .oh-main .entryDesk .requestArea h1 {
+  margin: 0 0 24px;
+  color: var(--copy);
+  font-size: clamp(27px, 2.25vw, 34px);
+  line-height: 1.3;
+  letter-spacing: -0.045em;
+  font-weight: 640;
+  text-align: left;
+}
+.ink .entryDesk .requestBox {
+  border-radius: 16px;
+  border: 1px solid #41474b;
+  background: #222629;
+  overflow: hidden;
+  box-shadow: 0 3px 6px #00000009;
+  transition: border-color 0.14s;
+}
+.ink .entryDesk .requestBox:focus-within {
+  border-color: #78858c;
+}
+.ink .entryDesk .requestBox textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.65;
+  letter-spacing: -0.018em;
+  font-weight: 440;
+  box-shadow: none;
+  color: var(--copy);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 20px 22px 10px;
+  margin: 0;
+  min-height: 98px;
+  height: auto;
+  max-height: 36dvh;
+  resize: none;
+  field-sizing: content;
+  outline: none;
+  caret-color: var(--accent);
+}
+.ink .entryDesk .requestBox textarea::placeholder {
+  color: #96a0a5;
+  opacity: 1;
+}
+.ink .entryDesk .requestBox .inputCounter {
+  display: block;
+  text-align: right;
+  color: var(--support);
+  padding: 0 20px;
+  font-size: 13px;
+}
+.ink .entryDesk .requestBox .inputCounter[data-limit='true'] {
+  color: #ffaf95;
+}
+.ink .entryDesk .composeFoot {
+  display: flex;
+  gap: 14px;
+  padding: 9px 14px 14px;
+  align-items: center;
+}
+.ink .entryDesk button,
+.ink .entryDesk select {
+  cursor: pointer;
+}
+.ink .entryDesk .requestBox :is(button, select),
+.ink .entryDesk .makeTeam {
+  font-size: 14px;
+  font-weight: 540;
+  letter-spacing: -0.015em;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--support);
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  border-radius: 7px;
+}
+.ink .entryDesk .requestBox .sendTo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 5px 7px;
+  line-height: 1.4;
+  border-radius: 8px;
+  color: #f1f4f5;
+  max-width: 47%;
+  cursor: pointer;
+}
+.ink .entryDesk .requestBox .sendTo strong {
+  font-size: 15px;
+  letter-spacing: -0.016em;
+  font-weight: 610;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.ink .entryDesk .requestBox .sendTo .oh-face {
+  flex: none;
+  display: block;
+  width: 29px;
+  height: 29px;
+  overflow: hidden;
+  border-radius: 7px;
+}
+.ink .entryDesk .requestBox .sendTo .oh-face svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ink .entryDesk .requestBox .sendTo .specialty {
+  color: var(--support);
+  font-size: 14px;
+  font-weight: 440;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 0 3 auto;
+}
+.ink .entryDesk .requestBox .sendTo > svg {
+  flex: none;
+  color: #b3bdc2;
+  width: 15px;
+  height: 15px;
+}
+.ink .entryDesk .requestBox .sendTo select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.ink .entryDesk .requestModes {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+.ink .entryDesk .requestModes:before {
+  content: '';
+  height: 18px;
+  width: 1px;
+  background: #3e4548;
+  margin-right: 16px;
+}
+.ink .entryDesk .requestModes button {
+  min-height: 34px;
+  padding-inline: 11px;
+  white-space: nowrap;
+}
+.ink .entryDesk .requestModes button[aria-pressed='true'] {
+  background: #383e42;
+  color: #f3f6f7;
+}
+.ink .entryDesk .requestBox .sendTo:hover,
+.ink .entryDesk .requestModes button:hover {
+  background: #ffffff0b;
+  color: white;
+}
+.ink .entryDesk .requestBox .requestSend,
+.ink .entryDesk .makeTeam {
+  background: var(--accent);
+  color: #102124;
+  font-weight: 640;
+  min-height: 39px;
+  flex: none;
+  gap: 8px;
+  padding: 0 14px 0 16px;
+  border-radius: 9px;
+}
+.ink .entryDesk .requestBox .requestSend {
+  margin-left: auto;
+}
+.ink .entryDesk .requestBox .requestSend svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+}
+.ink .entryDesk .requestBox .requestSend:disabled {
+  opacity: 1;
+  background: #394145;
+  color: #acb6bb;
+  cursor: default;
+}
+.ink .entryDesk .requestBox .requestSend:enabled:hover {
+  filter: brightness(1.06);
+}
+.ink .entryDesk :is(button, summary):focus-visible,
+.ink .entryDesk .sendTo:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+@media (max-width: 780px) {
+  .ink .oh-main .entryDesk {
+    width: calc(100% - 48px);
+    padding-top: clamp(34px, 8vh, 65px);
+  }
+  .ink .entryDesk .requestBox .sendTo .specialty {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .ink .oh-main .entryDesk {
+    width: calc(100% - 36px);
+    padding: 34px 0 65px;
+  }
+  .ink .oh-main .entryDesk .requestArea h1 {
+    font-size: 25px;
+    margin: 0 0 20px;
+  }
+  .ink .entryDesk .requestBox {
+    border-radius: 14px;
+  }
+  .ink .entryDesk .requestBox textarea {
+    font-size: 16px;
+    padding: 15px 16px 6px;
+    min-height: 100px;
+  }
+  .ink .entryDesk .requestBox .sendTo {
+    padding: 4px;
+    gap: 6px;
+    min-height: 40px;
+  }
+  .ink .entryDesk .requestBox .sendTo .oh-face {
+    width: 25px;
+    height: 25px;
+  }
+  .ink .entryDesk .requestBox .sendTo strong {
+    font-size: 14px;
+  }
+  .ink .entryDesk .requestBox .requestSend {
+    min-width: 39px;
+    min-height: 40px;
+    padding: 0 9px;
+  }
+  .ink .entryDesk .composeFoot {
+    padding: 4px 10px 10px;
+    gap: 5px;
+  }
+  .ink .entryDesk .requestBox .requestSend span {
+    display: none;
+  }
+  .ink .entryDesk .requestModes button {
+    min-height: 38px;
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+  .ink .entryDesk .requestModes:before {
+    display: none;
+  }
+}
+@media (max-width: 374px) {
+  .ink .oh-main .entryDesk {
+    width: calc(100% - 28px);
+  }
+  .ink .entryDesk .requestBox .sendTo .oh-face {
+    display: none;
+  }
+  .ink .entryDesk .requestModes button {
+    padding-inline: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink .entryDesk * {
+    transition: none !important;
+  }
+}
+.ink .entryDesk .requestModes .manyPeople {
+  gap: 5px;
+}
+.ink .entryDesk .requestModes .manyPeople svg {
+  width: 16px;
+  height: 16px;
+}
+.ink .oh-area .oh-panel .oh-base {
+  margin-inline: 0;
+}
+.ink .oh-area .oh-panel .oh-base .oh-enter {
+  font-weight: 535;
+}
+.ink .oh-area .oh-panel .oh-base .oh-enter svg {
+  margin: 0;
+  transform: none;
+}
+.ink .oh-area .oh-panel .oh-worker .oh-icon svg {
+  width: 15px;
+  height: 15px;
+}
+.ink .oh-main .entryDesk .requestArea h1 {
+  font-weight: 615;
+}
+.ink .oh-main .entryDesk .requestArea textarea {
+  color: var(--copy);
+}
+@media (hover: hover) {
+  .ink .oh-area .oh-panel .oh-worker:not(:hover, :focus-within) .oh-msg {
+    opacity: 0;
+  }
+}
+@media (max-width: 1100px) {
+  .ink .entryDesk .requestModes .manyPeople span {
+    display: none;
+  }
+}
+@media (max-width: 940px) {
+  .ink .entryDesk .requestModes .manyPeople span {
+    display: none;
+  }
+  .ink .oh-area[data-screen='home'] .oh-top .oh-nowSearch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+@media (max-width: 600px) {
+  .ink .entryDesk .requestModes .manyPeople {
+    min-width: 29px;
+    padding-inline: 4px;
+  }
+  .ink .entryDesk .requestModes button {
+    min-height: 40px;
+  }
+}
+@media (max-width: 375px) {
+  .ink .oh-area[data-screen='home'] .oh-top .oh-nowSearch {
+    display: none;
+  }
+}
+.ink .entryDesk .workOverview {
+  margin: 54px 0 0;
+  display: block;
+}
+.ink .entryDesk .indexBar,
+.ink .entryDesk .rightTools,
+.ink .entryDesk .indexBar button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ink .entryDesk .indexBar {
+  border-bottom: 1px solid #353a3d;
+  gap: 24px;
+}
+.ink .entryDesk .indexBar button,
+.ink .entryDesk .indexEmpty button,
+.ink .entryDesk .queueFilters button {
+  position: relative;
+  line-height: 1.3;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  border-radius: 0;
+  color: var(--support);
+  font-size: 16px;
+  font-weight: 540;
+  padding: 0 0 15px;
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+.ink .entryDesk .indexBar button[aria-pressed='true'] {
+  color: var(--copy);
+  font-weight: 620;
+}
+.ink .entryDesk .indexBar button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  height: 2px;
+  background: var(--copy);
+  left: 0;
+  right: 0;
+  bottom: -1px;
+}
+.ink .entryDesk .indexBar button span {
+  color: var(--accent);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.ink .entryDesk .indexBar .rightTools {
+  margin-left: auto;
+  gap: 15px;
+  padding-bottom: 10px;
+}
+.ink .entryDesk .indexBar .rightTools button {
+  font-size: 13px;
+  gap: 4px;
+  padding: 0;
+  min-height: 30px;
+}
+.ink .entryDesk .indexBar .rightTools small {
+  font-size: 13px;
+  color: #a1abb1;
+  font-weight: 430;
+}
+.ink .entryDesk .indexBar .rightTools button[data-filtered='true'],
+.ink .entryDesk .indexBar .rightTools button[aria-expanded='true'],
+.ink .entryDesk .indexEmpty button,
+.ink .entryDesk .queueFilters button {
+  color: var(--accent);
+}
+.ink .entryDesk .indexBar button:hover {
+  color: white;
+}
+.ink .entryDesk .indexBar button svg {
+  width: 16px;
+  height: 16px;
+}
+.ink .entryDesk .indexEmpty {
+  padding: 45px 0;
+  color: var(--support);
+  font-size: 15px;
+  text-align: center;
+}
+.ink .entryDesk .indexEmpty button,
+.ink .entryDesk .queueFilters button {
+  padding: 6px;
+  font-size: 14px;
+}
+.ink .entryDesk .workQueue .queueFilters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 10px 4px;
+}
+.ink .entryDesk .workQueue .queueFilters .jobFilter {
+  display: flex;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--support);
+}
+.ink .entryDesk .workQueue .jobLine {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 33px;
+  align-items: center;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  margin: 0;
+  min-width: 0;
+}
+.ink .entryDesk .workOverview .workQueue .jobLine button[data-job] {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 22% 97px 82px;
+  grid-template-areas: none;
+  gap: 12px;
+  align-items: center;
+  background: none;
+  padding: 14px 0 14px 4px;
+  line-height: 1.5;
+  min-height: 66px;
+  color: var(--copy);
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  font-size: 15px;
+  font-weight: 510;
+  letter-spacing: -0.015em;
+  min-width: 0;
+}
+.ink .entryDesk .workOverview .workQueue .jobLine button[data-job] > * {
+  grid-area: auto;
+  min-width: 0;
+}
+.ink .entryDesk .workOverview .workQueue .jobLine button[data-job] strong {
+  font-size: 15.5px;
+  font-weight: 535;
+  line-height: 1.48;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  letter-spacing: -0.018em;
+  color: #e3e7ea;
+}
+.ink .entryDesk .workOverview .workQueue .jobLine button[data-job] .lineTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.ink .entryDesk .lineTitle small {
+  font-size: 12px;
+  color: #a7b1b6;
+  flex: none;
+}
+.ink .entryDesk .workQueue .jobLine .recordGlyph {
+  color: #9ba5ad;
+  display: grid;
+  place-items: center;
+}
+.ink .entryDesk .workQueue .jobLine .recordGlyph svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.65;
+}
+.ink .entryDesk .workQueue .jobLine .lineOwner {
+  display: flex;
+  justify-content: start;
+  overflow: hidden;
+}
+.ink .entryDesk .workQueue .jobLine .lineOwner .oh-names {
+  font-size: 14px;
+  font-weight: 440;
+  color: #afb8bd;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ink .entryDesk .workQueue .jobLine .lineStatus {
+  font-size: 14px;
+  font-weight: 480;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--support);
+  white-space: nowrap;
+}
+.ink .entryDesk .workQueue .jobLine .lineStatus svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.9;
+}
+.ink .entryDesk .workQueue .jobLine .lineStatus[data-stage='검토 대기'] {
+  color: var(--accent);
+}
+.ink .entryDesk .workQueue .jobLine .lineStatus[data-stage='진행 중'] {
+  color: #e8bf7c;
+}
+.ink .entryDesk .workOverview .workQueue .jobLine button[data-job] time {
+  font-size: 13px;
+  font-weight: 430;
+  color: #a6b0b6;
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  display: block;
+}
+.ink .entryDesk .workOverview .workQueue .jobLine .jobPeek {
+  position: static;
+  display: grid;
+  place-items: center;
+  justify-self: end;
+  transform: none;
+  width: 29px;
+  height: 35px;
+  min-height: 0;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--support);
+}
+.ink .entryDesk .workQueue .jobLine .jobPeek svg {
+  width: 15px;
+  height: 15px;
+}
+.ink .entryDesk .workQueue .jobLine .jobPeek[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.ink .entryDesk .workQueue .jobLine .jobExcerpt {
+  grid-column: 1/-1;
+  word-break: break-word;
+  margin: 0 0 10px;
+  padding: 14px 22px 20px;
+  border: 0;
+  background: #1d2225;
+}
+.ink .entryDesk .workQueue .jobLine:hover,
+.ink .entryDesk .workQueue .jobLine[data-peek='true'] {
+  background: #ffffff04;
+}
+.ink .entryDesk .workOverview .workQueue .jobLine button[data-job]:hover strong {
+  color: white;
+}
+@media (max-width: 1050px) {
+  .ink .entryDesk .workOverview .workQueue .jobLine button[data-job] {
+    grid-template-columns: 20px minmax(0, 1fr) 18% 83px 76px;
+    gap: 9px;
+  }
+}
+@media (max-width: 730px) {
+  .ink .entryDesk .workOverview {
+    margin-top: 40px;
+  }
+  .ink .entryDesk .indexBar {
+    gap: 18px;
+  }
+  .ink .entryDesk .indexBar button {
+    font-size: 15px;
+    gap: 5px;
+    padding-bottom: 10px;
+  }
+  .ink .entryDesk .indexBar .rightTools {
+    gap: 10px;
+    padding-bottom: 5px;
+  }
+  .ink .entryDesk .indexBar .rightTools button {
+    min-width: 30px;
+    justify-content: center;
+  }
+  .ink .entryDesk .indexBar .rightTools button:last-child {
+    display: none;
+  }
+  .ink .entryDesk .workOverview .workQueue .jobLine {
+    grid-template-columns: minmax(0, 1fr) 26px;
+  }
+  .ink .entryDesk .workOverview .workQueue .jobLine button[data-job] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    padding: 15px 1px;
+    grid-template-rows: auto auto;
+  }
+  .ink .entryDesk .workOverview .workQueue .jobLine button[data-job] .lineOwner {
+    grid-area: 2/1;
+  }
+  .ink .entryDesk .workOverview .workQueue .jobLine button[data-job] .lineStatus {
+    grid-area: 1/2;
+    justify-self: end;
+    font-size: 13px;
+  }
+  .ink .entryDesk .workOverview .workQueue .jobLine button[data-job] .lineStatus svg,
+  .ink .entryDesk .workOverview .workQueue .jobLine button[data-job] .recordGlyph {
+    display: none;
+  }
+  .ink .entryDesk .workOverview .workQueue .jobLine button[data-job] .lineOwner .oh-names {
+    font-size: 13px;
+  }
+  .ink .entryDesk .workOverview .workQueue .jobLine button[data-job] time {
+    grid-area: 2/2;
+  }
+  .ink .entryDesk .workOverview .workQueue .jobLine button[data-job] strong {
+    font-size: 15px;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+  }
+  .ink .entryDesk .workOverview .workQueue .jobLine .jobPeek {
+    width: 26px;
+    height: 54px;
+  }
+}
+.ink .entryDesk .seeRemainder {
+  display: flex;
+  align-items: center;
+  margin: 15px auto;
+  color: var(--support);
+  font-size: 14px;
+  gap: 5px;
+}
+.ink .entryDesk .seeRemainder svg {
+  width: 14px;
+  height: 14px;
+}
+.ink .entryDesk .workOverview .workQueue .jobLine button[data-job] .lineOwner {
+  padding-left: 6px;
+}
+@media (max-width: 730px) {
+  .ink .entryDesk .workOverview .workQueue .jobLine button[data-job] .lineOwner {
+    padding: 0;
+  }
+}
+.ink.app .oh-main:has(.sheet[data-inline]) > .oh-top {
+  display: none;
+}
+.ink.app .oh-main:has(.sheet[data-inline]) {
+  position: relative;
+}
+.ink.app .oh-main dialog.sheet.side[data-inline] {
+  position: static;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  max-height: none;
+  animation: none;
+  transform: none;
+  margin: 0;
+  box-shadow: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  color: var(--copy);
+  background: var(--desk-bg);
+}
+.ink.app .oh-main dialog.sheet.side[data-inline][open] {
+  display: flex;
+  flex-direction: column;
+}
+.ink.app .oh-main dialog.sheet.side[data-inline] .sheetWrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  width: 100%;
+  border-radius: 0;
+}
+.ink.app .oh-main dialog.sheet.side[data-inline] .sheetHead {
+  width: min(800px, calc(100% - 60px));
+  min-height: 72px;
+  margin-inline: auto;
+  padding: 12px 0;
+  gap: 11px;
+  align-items: center;
+  background: transparent;
+  border-color: var(--hairline);
+}
+.ink.app .oh-main dialog.sheet.side[data-inline] .sheetHead .grow {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+.ink.app .oh-main dialog.sheet.side[data-inline] .sheetHead .grow h2 {
+  font-size: 18px;
+  margin: 0;
+}
+.ink.app .oh-main dialog.sheet.side[data-inline] .sheetHead .grow p {
+  font-size: 14px;
+  margin: 0;
+}
+.ink.app .oh-main dialog.sheet.side[data-inline] .sheetHead .portrait {
+  width: 34px !important;
+  height: 34px !important;
+}
+.ink.app .oh-main dialog.sheet.side[data-inline] .threadBody {
+  padding: 24px max(calc((100% - 800px) / 2), 30px);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  max-height: none;
+  background: transparent;
+}
+.ink.app .oh-main dialog.sheet.side[data-inline] .messageFoot {
+  width: min(800px, calc(100% - 60px));
+  padding: 12px 0 24px;
+  margin: 0 auto;
+  background: transparent;
+  border: none;
+}
+.ink.app .oh-main dialog.sheet.side[data-inline] .messageInput {
+  border: 1px solid #394145;
+  border-radius: 14px;
+  background: #222629;
+}
+.ink.app .oh-main dialog.sheet.side[data-inline] .messageInput textarea {
+  font-size: 16px;
+}
+.ink.app .oh-main dialog.sheet.side[data-inline] .greet {
+  margin-top: clamp(12px, 9vh, 105px);
+}
+.ink.app .oh-main dialog.sheet.side[data-inline] .thread .chatRow.mine .bubble {
+  background: #262b2e;
+  border-radius: 14px;
+  font-size: 16px;
+}
+.ink.app .oh-main dialog.sheet.side[data-inline] .thread .chatRow:not(.mine) .bubble {
+  font-size: 16px;
+  line-height: 1.75;
+}
+.ink.app .oh-main dialog.sheet.side[data-inline] .thread .chatRow .speaker {
+  font-size: 15px;
+}
+.ink.app .oh-main dialog.sheet.side[data-inline] .thread:has(.handoff) {
+  gap: 28px;
+}
+.ink.app .oh-main dialog.sheet.side[data-inline] .thread .handoffNext {
+  border-radius: 9px;
+}
+@media (min-width: 720px) {
+  .ink.app .oh-main dialog.sheet.side[data-inline] .responseRail {
+    flex-direction: row-reverse;
+  }
+  .ink.app .oh-main dialog.sheet.side[data-inline] .handoff {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ink.app .oh-main dialog.sheet.side[data-inline] .handoffOwner {
+    flex: 1;
+  }
+  .ink.app .oh-main dialog.sheet.side[data-inline] .handoffNext {
+    width: auto;
+    min-width: 155px;
+    margin: 0 0 0 15px;
+  }
+}
+@media (max-width: 719px) {
+  .ink.app .oh-main dialog.sheet.side[data-inline] .sheetHead {
+    width: 100%;
+    padding: 10px 15px;
+    gap: 6px;
+  }
+  .ink.app .oh-main dialog.sheet.side[data-inline] .sheetHead .grow {
+    display: block;
+  }
+  .ink.app .oh-main dialog.sheet.side[data-inline] .sheetHead .grow h2 {
+    font-size: 17px;
+  }
+  .ink.app .oh-main dialog.sheet.side[data-inline] .sheetHead .grow p {
+    font-size: 13px;
+  }
+  .ink.app .oh-main dialog.sheet.side[data-inline] .messageFoot {
+    width: calc(100% - 28px);
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .ink.app .oh-main dialog.sheet.side[data-inline] .threadBody {
+    padding: 16px;
+  }
+  .ink.app .oh-main dialog.sheet.side[data-inline] .thread:has(.handoff) {
+    gap: 16px;
+  }
+}

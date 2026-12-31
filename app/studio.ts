@@ -66,7 +66,14 @@ export type Staff = {
   model?: string
   memo?: string
 }
-export type Msg = { who: string; text: string; mode: string; speakerId?: string; proof?: string[] }
+export type Msg = {
+  who: string
+  text: string
+  mode: string
+  speakerId?: string
+  proof?: string[]
+  at?: number
+}
 export type Run = {
   key: string
   at: string
@@ -200,6 +207,7 @@ export const demoReply = (
   rule: string,
   history: Msg[] = [],
   people: Staff[] = [],
+  reports: Job[] = [],
 ) => {
   const example = q.replace(/\s+/g, ' ').slice(0, 70)
   const exampleText = (v: string) => v + (rule ? '\n\n팀 기준 · ' + rule : '')
@@ -216,6 +224,23 @@ export const demoReply = (
       ?.text.split('\n')
       .find((v) => v.length > 8 && !v.startsWith('「'))
     if (last) return last.slice(0, 135)
+  }
+  // Answer a discrepancy before matching the broader campaign-planning intent.
+  // Only cite the report when this workspace still contains that example.
+  if (
+    /누락|미지급|이중 지급|중복 지급|초과 지급|못 받/.test(q) &&
+    /정산|지급|보상|수령|송금|전송/.test(q)
+  ) {
+    const report = /Orbit Days/i.test(q)
+      ? reports.find(
+          (j) => j.id === 'example-0' && j.mode === '예시 업무' && /Orbit Days/i.test(j.title),
+        )
+      : undefined
+    return exampleText(
+      report?.body
+        ? 'Orbit Days 지급 대조 · 예시 보고서 기준\n\n' + report.body.slice(0, 1800)
+        : '지급 누락 확인\n\n수령 명단과 주소별 전송 기록이 필요합니다. 지급 총액만으로는 누락 여부를 알 수 없습니다. 중복 기록을 제외하고, 수령액이 약속액보다 적은 주소부터 확인하세요. 확인 전에는 전원 지급 공지를 보류하세요.',
+    )
   }
   if (/(금액|정산|지급|보상|거래내역|온체인)/.test(q) && /온체인|리스크|토큰/.test(s.role))
     return exampleText(

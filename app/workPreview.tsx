@@ -14,7 +14,6 @@ import {
   MessagesSquare,
   ListFilter,
   MessageSquareText,
-  PencilLine,
 } from 'lucide-react'
 
 import { isExample, ownsJob } from './examples'
@@ -131,15 +130,17 @@ export function JobFilter({
   )
 }
 
-type Props = { jobs: Job[]; people: Staff[]; nav: Navigation; draft: string; start: () => void }
-export function WorkOverview({ jobs, people, nav, draft, start }: Props) {
+type Props = { jobs: Job[]; people: Staff[]; nav: Navigation; start: () => void }
+export function WorkOverview({ jobs, people, nav, start }: Props) {
   const [opened, peek] = useState('')
   const [status, filter] = useState('')
   const inbox = jobs.filter((j) => j.stage === '검토 대기')
-  const rest = jobs.filter((j) => j.stage !== '검토 대기')
+  const [waiting, toggleWaiting] = useState(false)
+  const [filters, setFilters] = useState(false)
+  const rest = waiting ? inbox : jobs
   const stage = rest.some((j) => j.stage === status) ? status : ''
   const [owner, assignee] = useState('')
-  const options = people.filter((p) => rest.some((j) => ownsJob(j, p.id)))
+  const options = people.filter((p) => jobs.some((j) => ownsJob(j, p.id)))
   const picked = options.find((p) => p.id === owner)
   const visible = rest.filter((j) => (!stage || j.stage === stage) && (!picked || ownsJob(j, picked.id)))
   const mixed = jobs.some(isExample) && jobs.some((j) => !isExample(j))
@@ -173,6 +174,7 @@ export function WorkOverview({ jobs, people, nav, draft, start }: Props) {
       <div key={j.id} className="jobLine" data-peek={expanded}>
         <button
           className={review ? 'oh-req' : 'oh-row'}
+          title={review ? reviewSummary(j) : j.title}
           data-job={j.id}
           onClick={() => nav.report(j)}
           onKeyDown={(e) => keys(e, j.id)}
@@ -180,35 +182,17 @@ export function WorkOverview({ jobs, people, nav, draft, start }: Props) {
           aria-label={review ? j.title + ' 검토' : undefined}
         >
           <Kind job={j} />
-          <span className={review ? 'oh-from' : 'oh-owner'} title={j.by}>
+          <span className="lineTitle">
+            <strong>{j.title}</strong>
+            {mixed && isExample(j) && <small>예시</small>}
+          </span>
+          <span className="lineOwner" title={j.by}>
             <Owners job={j} people={people} />
           </span>
-          {review ? (
-            <span className="oh-doc">
-              <strong>
-                {j.title}
-                {mixed && isExample(j) && <small>예시</small>}
-              </strong>
-              <span>{reviewSummary(j)}</span>
-            </span>
-          ) : (
-            <>
-              <strong>
-                {j.title}
-                {mixed && isExample(j) && <small>예시</small>}
-              </strong>
-              <span className={'oh-stage' + (j.stage === '승인 완료' ? '' : ' oh-doing')}>
-                {j.stage === '승인 완료' ? <CircleCheck /> : <CircleDashed />}
-                {j.stage}
-              </span>
-            </>
-          )}
-          {review && (
-            <span className="reviewNow">
-              검토하기
-              <ArrowRight />
-            </span>
-          )}
+          <span className="lineStatus" data-stage={j.stage}>
+            {j.stage === '승인 완료' ? <CircleCheck /> : <CircleDashed />}
+            {j.stage}
+          </span>
           <time title={'수정 시각 ' + j.date}>
             {lastEdited(j.date).replace(
               /(\d+)월 (\d+)일 /,
@@ -264,38 +248,49 @@ export function WorkOverview({ jobs, people, nav, draft, start }: Props) {
         }
       }}
     >
-      {draft.trim() && (
-        <button className="homeDraft" onClick={start}>
-          <PencilLine />
-          <b>작성 중</b>
-          <span>{draft}</span>
-          <strong>
-            이어서 작성
-            <ChevronRight />
-          </strong>
-        </button>
-      )}
-      {inbox.length > 0 && (
-        <section className="oh-priority">
-          <div className="oh-heading">
-            <h2>
-              검토 요청 <b>{inbox.length}</b>
-            </h2>
+      <section className="workQueue">
+        <div className="indexBar">
+          <button
+            aria-pressed={!waiting}
+            onClick={() => {
+              toggleWaiting(false)
+              filter('')
+              peek('')
+            }}
+          >
+            최근 업무
+          </button>
+          <button
+            aria-pressed={waiting}
+            onClick={() => {
+              toggleWaiting(true)
+              filter('')
+              peek('')
+            }}
+          >
+            검토 대기 <span>{inbox.length}</span>
+          </button>
+          <div className="rightTools">
+            {jobs.length > 0 && jobs.every(isExample) && <small>예시 업무</small>}
             <button
-              className="oh-more"
-              aria-label="검토 요청 모두 보기"
-              onClick={() => nav.open('approval')}
+              title="필터"
+              aria-label="필터"
+              aria-expanded={filters}
+              data-filtered={!!(stage || picked)}
+              onClick={() => setFilters(!filters)}
             >
-              결재함 열기
+              <ListFilter />
+            </button>
+            <button
+              onClick={() => nav.open(waiting ? 'approval' : 'jobs')}
+              aria-label={waiting ? '검토 요청 모두 보기' : '업무 모두 보기'}
+            >
+              전체 보기
               <ChevronRight />
             </button>
           </div>
-          <div className="oh-requests">{inbox.slice(0, 3).map(row)}</div>
-        </section>
-      )}
-      <section className="oh-tail">
-        <div className="oh-heading">
-          <h2>최근 업무</h2>
+        </div>
+        {filters && (
           <div className="queueFilters">
             <label className="jobFilter personFilter" data-on={!!picked}>
               <UsersRound />
@@ -317,45 +312,63 @@ export function WorkOverview({ jobs, people, nav, draft, start }: Props) {
                 ))}
               </select>
             </label>
-            <JobFilter
-              stage={stage}
-              change={(s) => {
-                filter(s)
-                peek('')
-              }}
-              label="최근 업무 상태"
-              jobs={rest}
-            />
-          </div>
-          <button className="oh-more" onClick={() => nav.open('jobs')}>
-            전체 보기 <ChevronRight />
-          </button>
-        </div>
-        <div className="oh-history">
-          {visible.slice(0, 5).map(row)}
-          {rest.length > 0 && !visible.length && (
-            <div className="oh-empty" role="status">
-              선택한 조건에 맞는 업무가 없습니다.
+            {!waiting && (
+              <JobFilter
+                stage={stage}
+                change={(s) => {
+                  filter(s)
+                  peek('')
+                }}
+                label="최근 업무 상태"
+                jobs={rest}
+              />
+            )}
+            {(picked || stage) && (
               <button
                 onClick={() => {
-                  filter('')
                   assignee('')
+                  filter('')
+                  peek('')
                 }}
               >
                 필터 초기화
               </button>
-            </div>
-          )}
-          {!rest.length && (
-            <div className="oh-empty">
-              {!jobs.length ? '아직 등록된 업무가 없습니다.' : '현재 모든 업무가 검토 대기 중입니다.'}
-              <button onClick={start}>
-                <PencilLine />
-                업무 작성
-              </button>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
+        {visible.slice(0, 5).map(row)}
+        {visible.length > 5 && (
+          <button className="seeRemainder" onClick={() => nav.open(waiting ? 'approval' : 'jobs')}>
+            전체 {visible.length}건 보기
+            <ChevronRight />
+          </button>
+        )}
+        {!visible.length && (
+          <div className="indexEmpty" role="status">
+            {picked || stage ? (
+              <>
+                <span>조건에 맞는 업무가 없습니다.</span>
+                {!filters && (
+                  <button
+                    onClick={() => {
+                      assignee('')
+                      filter('')
+                    }}
+                  >
+                    필터 초기화
+                  </button>
+                )}
+              </>
+            ) : waiting ? (
+              '검토할 업무가 없습니다.'
+            ) : (
+              <>
+                <span>새로 맡긴 업무가 여기에 표시됩니다.</span>
+                <button onClick={start}>업무 배정하기</button>
+              </>
+            )}
+          </div>
+        )}
       </section>
     </div>
   )

@@ -1,22 +1,12 @@
 'use client'
 import { useState, type ReactNode } from 'react'
-import {
-  ArrowUpRight,
-  ChevronRight,
-  Inbox,
-  Video,
-  Plus,
-  BookOpen,
-  Network,
-  ScanLine,
-  History,
-} from 'lucide-react'
+import { Inbox, Video, BookOpen, Network, ScanLine, History } from 'lucide-react'
 import { WorkspaceShell } from './workspaceShell'
-import { StudioIcon } from './dotIcons'
+import { RequestBox, type RequestMode } from './requestBox'
 import { WorkOverview } from './workPreview'
-import { DotWindow } from './dotWindow'
+
 import { type Desk, Sheet } from './common'
-import { type Staff, templates } from './studio'
+import { type Staff, chatKey } from './studio'
 import type { Navigation } from './workspace'
 import { isExample, isLiveJob } from './examples'
 
@@ -30,6 +20,11 @@ type Props = {
   menu: (val: boolean) => void
   start: () => void
   draft: string
+  write: (v: string) => void
+  disabled: boolean
+  request: (q: string, p: Staff, mode: RequestMode) => void
+  conversation?: ReactNode
+  chatting?: string
   children?: ReactNode
   active?: Staff
   office: boolean
@@ -45,9 +40,14 @@ export function TeamHome({
   menu,
   start,
   draft,
+  write,
+  request,
+  disabled,
   active,
   office,
   seat,
+  conversation,
+  chatting,
   children,
 }: Props) {
   const { title, people } = d.data
@@ -55,11 +55,20 @@ export function TeamHome({
   const [askClear, confirm] = useState(false)
   const work = d.data.jobs.filter((j) => isLiveJob(j) === d.live)
   const inbox = work.filter((j) => j.stage === '검토 대기')
-  const template = templates.find((t) => t.title === title)
+  const recent = people
+    .flatMap((person) => {
+      const history = d.data.chats[chatKey(person.id, d.live)] || []
+      const msg = history.findLast((m) => m.who === '나')
+      return msg ? [{ at: history.at(-1)?.at ?? 0, name: msg.text, open: () => nav.chat(person) }] : []
+    })
+    .sort((a, b) => b.at - a.at)
+  const [recipient, setRecipient] = useState('')
   const atHome = !office && !active
   return (
     <>
       <WorkspaceShell
+        workspace={title}
+        recent={recent}
         enterOffice={() => nav.open('office')}
         home={() => nav.open('home')}
         drawer={drawer}
@@ -69,7 +78,7 @@ export function TeamHome({
           name: p.name,
           role: p.role,
           face: p.portrait ?? p.color,
-          selected: p.id === active?.id,
+          selected: p.id === (chatting ?? active?.id),
           open: () => {
             if (office) {
               seat(p.id)
@@ -81,11 +90,9 @@ export function TeamHome({
         add={() => nav.open('hire')}
         manage={() => nav.open('members')}
         settings={settings}
-        links={[
-          [Inbox, '결재함', () => nav.open('approval'), inbox.length],
-          [History, '팀 활동', () => nav.open('activity')],
-        ]}
+        links={[[Inbox, '결재함', () => nav.open('approval'), inbox.length]]}
         tools={[
+          [History, '팀 활동', () => nav.open('activity')],
           [ScanLine, '캠페인 점검', () => nav.open('campaign')],
           [BookOpen, '회사 기억', () => nav.open('rules')],
         ]}
@@ -109,57 +116,47 @@ export function TeamHome({
         }
         actions={
           <>
-            <button className="oh-btn" aria-label="회의 소집" onClick={() => nav.open('meeting')}>
+            <button
+              className="oh-btn"
+              aria-label="회의 소집"
+              onClick={() => {
+                const who = people.find((p) => p.id === recipient) ?? people[0]
+                if (atHome && who) request(draft, who, 'meeting')
+                else nav.open('meeting')
+              }}
+            >
               <Video />
-              <span>회의 소집</span>
+              <span>팀 회의</span>
             </button>
-            {atHome && (
-              <button className="oh-btn oh-new" aria-label="새 업무" onClick={start}>
-                <Plus />새 업무
-              </button>
-            )}
           </>
         }
       >
-        {atHome ? (
-          <div className="oh-scroll">
-            <div className="oh-body">
-              <div className="oh-window">
-                <DotWindow />
-                <div className="oh-sign">
-                  <h1>{title}</h1>
-                  <div className="oh-desc">
-                    {template && <span>{template.desc}</span>}
-                    {!template && (
-                      <button onClick={() => nav.open('members')} aria-label="팀원 관리">
-                        팀원 {people.length}명<ChevronRight />
-                      </button>
-                    )}
-                  </div>
-                  <button
-                    className="oh-enter"
-                    aria-label="픽셀 오피스"
-                    onClick={() => nav.open('office')}
-                  >
-                    <StudioIcon />
-                    픽셀 오피스
-                    <ArrowUpRight />
-                  </button>
-                </div>
+        {conversation ||
+          (atHome ? (
+            <div className="oh-scroll">
+              <div className="entryDesk">
+                <RequestBox
+                  key={String(d.live)}
+                  recipient={recipient}
+                  onSelect={setRecipient}
+                  group={start}
+                  people={people.map((p) => ({ ...p, face: p.portrait ?? p.color }))}
+                  draft={draft}
+                  write={write}
+                  disabled={disabled}
+                  add={() => nav.open('members')}
+                  confirmTask={d.live}
+                  send={(text, id, mode) => {
+                    const p = people.find((member) => member.id === id)
+                    if (p) request(text, p, mode)
+                  }}
+                />
+                <WorkOverview key={String(d.live)} jobs={work} people={people} nav={nav} start={start} />
               </div>
-              <WorkOverview
-                key={String(d.live)}
-                jobs={work}
-                people={people}
-                nav={nav}
-                draft={draft}
-                start={start}
-              />
             </div>
-          </div>
-        ) : (
-          children
-        )}
+          ) : (
+            children
+          ))}
       </WorkspaceShell>
       {askClear && (
         <Sheet small title="예시 업무 삭제" onClose={() => confirm(false)}>

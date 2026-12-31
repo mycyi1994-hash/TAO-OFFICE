@@ -23,6 +23,7 @@ export function Sheet({
   subtitle,
   wide = false,
   side = false,
+  inline = false,
   icon,
   small = false,
   actions,
@@ -33,6 +34,7 @@ export function Sheet({
   subtitle?: string
   wide?: boolean
   side?: boolean
+  inline?: boolean
   icon?: ReactNode
   small?: boolean
   actions?: ReactNode
@@ -41,20 +43,28 @@ export function Sheet({
     close = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     const dialog = d.current!
-    dialog.showModal()
-    close.current?.focus({ preventScroll: true })
+    if (inline) {
+      dialog.show()
+      const target = dialog.querySelector<HTMLTextAreaElement>('.messageInput textarea:enabled')
+      if (target && window.matchMedia('(pointer:fine)').matches) target.focus({ preventScroll: true })
+      else dialog.focus({ preventScroll: true })
+    } else {
+      dialog.showModal()
+      close.current?.focus({ preventScroll: true })
+    }
     return () => dialog.close()
-  }, [])
+  }, [inline])
   return (
     <dialog
       aria-label={title}
+      data-inline={inline || undefined}
       className={`sheet ${wide ? 'wide' : ''} ${side ? 'side' : ''} ${small ? 'small' : ''}`}
       onCancel={(e) => {
         e.preventDefault()
         onClose()
       }}
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose()
+        if (!inline && e.target === e.currentTarget) onClose()
       }}
       ref={d}
     >
@@ -335,7 +345,7 @@ export function useDesk() {
     try {
       if (!live) {
         await new Promise((r) => setTimeout(r, 420))
-        return { text: demoReply(s, q, rule, hist, now.people), mode: '체험' }
+        return { text: demoReply(s, q, rule, hist, now.people, now.jobs), mode: '체험' }
       }
       if (!s.tools.includes(64) || !configs[64]) throw Error('SN64 사용 권한과 키를 확인하세요.')
       if ((now.day === today() ? now.usage[s.id] || 0 : 0) >= s.limit)

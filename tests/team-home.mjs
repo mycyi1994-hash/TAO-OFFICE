@@ -22,6 +22,13 @@ await p.route('**/*', (r) => {
 })
 const btn = (name) => p.getByRole('button', { name, exact: typeof name === 'string' })
 const dialog = p.getByRole('dialog')
+const input = p.getByLabel('요청 내용')
+const recipient = p.getByLabel('요청할 팀원')
+const jobs = p.locator('.workQueue [data-job]')
+const waiting = btn(/^검토 대기/)
+const chooseTask = () => btn('업무 지시').click()
+const draft = '팀의 리서치 요청'
+
 async function open(action, name) {
   await action.click()
   await dialog.waitFor()
@@ -38,19 +45,21 @@ try {
     const fonts = await document.fonts.load('500 15px "Pretendard Variable"', '팀 홈 10 USDC')
     if (!fonts.length || fonts[0].status !== 'loaded') throw Error('Missing Pretendard')
     const weight = (selector) => Number(getComputedStyle(document.querySelector(selector)).fontWeight)
-    if (weight('.oh-doc strong') <= weight('.oh-doc span')) throw Error('Review title lost emphasis')
+    if (weight('.lineTitle strong') <= weight('.lineOwner .oh-names'))
+      throw Error('Review title lost emphasis')
     if (getComputedStyle(document.querySelector('.oh-row time')).fontVariantNumeric !== 'tabular-nums')
       throw Error('Uneven table digits')
-    const wall = document.querySelector('.oh-wall')
-    if (wall.width < 500 || wall.height !== 120) throw Error('Incorrect canvas grid')
-    const pixels = wall.getContext('2d').getImageData(0, 0, wall.width, wall.height)
-    if (new Set(new Uint32Array(pixels.data.buffer)).size < 64) throw Error('Missing scene')
+    if (document.querySelector('.oh-window, .oh-wall')) throw Error('Decorative header returned')
     if (document.querySelectorAll('.oh-face svg').length < 5) throw Error('Missing pixel faces')
-    for (const icon of document.querySelectorAll('.oh-mark, .oh-face svg, .oh-enter svg:first-child')) {
+    for (const icon of document.querySelectorAll('.oh-mark, .oh-face svg')) {
       if (getComputedStyle(icon).shapeRendering !== 'crispedges')
         throw Error('Non-pixel icon: ' + icon.outerHTML.slice(0, 150))
     }
   })
+  assert(await input.isVisible())
+  assert(await btn('보내기').isDisabled())
+  assert.equal(await btn('대화').getAttribute('aria-pressed'), 'true')
+  assert.equal(await jobs.count(), 5)
   assert.equal(await p.locator('.oh-req').count(), 2)
   assert.equal(await p.locator('.oh-row').count(), 3)
   assert.match(await p.locator('.oh-req').first().innerText(), /루나.*노아/s)
@@ -82,7 +91,7 @@ try {
     const faults = await p.evaluate(() =>
       Array.from(
         document.querySelectorAll(
-          'html,.oh-area,.oh-panel,.oh-links,.oh-scroll,.oh-body,.oh-req,.oh-row,.oh-top,.oh-requests,.oh-sign,.oh-names,.oh-meta small,.oh-row strong,.oh-row time',
+          'html,.oh-area,.oh-panel,.oh-links,.oh-scroll,.entryDesk,.requestArea,.requestBox,.composeFoot,.requestModes,.indexBar,.oh-req,.oh-row,.oh-top,.oh-meta small,.lineStatus,.jobLine time',
         ),
       )
         .filter((e) => e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 2)
@@ -100,36 +109,26 @@ try {
         .map((el) => el.className || el.nodeName)
     })
     assert.deepEqual(wrongTypeface, [], w + 'px unexpected font ' + wrongTypeface)
-    // The title must sit completely on the dark wall, well clear of shelves and lights.
-    const clearTitle = await p.locator('.oh-wall').evaluate((canvas) => {
-      const glass = canvas.getBoundingClientRect()
-      const title = document.querySelector('.oh-sign h1').getBoundingClientRect()
-      const sx = canvas.width / glass.width,
-        sy = canvas.height / glass.height
-      const underTitle = canvas
-        .getContext('2d')
-        .getImageData(
-          Math.floor((title.x - glass.x) * sx),
-          Math.floor((title.y - glass.y) * sy),
-          Math.ceil((title.width + 8) * sx),
-          Math.ceil(title.height * sy),
-        )
-      return underTitle.data.every((value, i) => i % 4 === 3 || value <= 48)
-    })
-    assert(clearTitle, w + 'px artwork collides with the team title')
+    const composer = await p.locator('.requestBox').boundingBox()
+    const queue = await p.locator('.workQueue').boundingBox()
+    assert(
+      composer.y >= 0 && composer.y + composer.height < h && composer.y + composer.height <= queue.y,
+      w + 'px first request without scrolling',
+    )
+    assert(Math.abs(composer.x - queue.x) < 3, w + 'px composer and queue alignment')
     if (w >= 941 && h >= 768)
       assert(
         await p.locator('.oh-links').evaluate((e) => e.scrollHeight <= e.clientHeight + 2),
         w + 'px default tools cropped',
       )
     if (w >= 1024) {
-      const a = await p.locator('.oh-doc strong').first().boundingBox()
+      const a = await p.locator('.oh-req .lineTitle strong').first().boundingBox()
       const c = await p.locator('.oh-row strong').first().boundingBox()
       assert(Math.abs(a.x - c.x) < 3, w + ' text columns')
     }
   }
   console.log(
-    'PASS readable type, tabular time, pixel scene and portraits, 18 sizes, no horizontal overflow, desktop alignment and sidebar',
+    'PASS readable type, tabular time, request before queue, pixel portraits, 18 sizes, no horizontal overflow, desktop alignment and sidebar',
   )
 
   await p.keyboard.press('Control+k')
@@ -161,7 +160,7 @@ try {
   await p.locator('.studioProfile').waitFor()
   assert.match(await p.locator('.personHero h1').innerText(), /루나/)
   await p.locator('.personBack').click()
-  await p.locator('.oh-window').waitFor()
+  await input.waitFor()
   console.log('PASS search focus, arrows, empty results, Korean IME, enter and return')
   await p.locator('.oh-fold').click()
   assert(!(await p.locator('#member-list').isVisible()))
@@ -169,6 +168,9 @@ try {
   await p.keyboard.press('Control+Backslash')
   await btn('사이드바 펼치기').waitFor()
   await p.keyboard.press('Control+Backslash')
+  await waiting.click()
+  assert.equal(await waiting.getAttribute('aria-pressed'), 'true')
+  assert.equal(await jobs.count(), 2)
   await p.locator('.oh-req').first().focus()
   await p.keyboard.press('Space')
   assert.match(await p.locator('.jobExcerpt').innerText(), /A10/)
@@ -176,22 +178,32 @@ try {
   assert.match(await p.locator('.jobExcerpt').innerText(), /지갑/)
   await p.keyboard.press('Escape')
   assert.equal(await p.locator('.jobExcerpt').count(), 0)
+  await open(btn('검토 요청 모두 보기'), '결재함')
+  await btn('최근 업무').click()
+  assert.equal(await jobs.count(), 5)
+  await btn('필터').click()
   const filter = p.getByLabel('최근 업무 상태')
   await filter.selectOption('진행 중')
   assert.equal(await p.locator('.oh-row').count(), 1)
   const owner = p.getByLabel('최근 업무 담당자')
   await owner.selectOption({ label: '루나' })
-  assert.equal(await p.locator('.oh-row').count(), 0)
+  assert.equal(await jobs.count(), 0)
   await btn('필터 초기화').click()
   assert.equal(await filter.inputValue(), '')
   assert.equal(await owner.inputValue(), '')
   assert.equal(await p.locator('.oh-row').count(), 3)
+  assert.equal(await jobs.count(), 5)
+  await btn('필터').click()
+  await input.fill('초안')
+  await chooseTask()
   await btn('새 업무').click()
   const question = dialog.getByLabel('업무 요청')
-  await question.fill('팀의 리서치 요청')
+  assert.equal(await question.inputValue(), '초안')
+  await question.fill(draft)
   await p.keyboard.press('Escape')
-  await p.locator('.homeDraft').click()
-  assert.equal(await question.inputValue(), '팀의 리서치 요청')
+  assert.equal(await input.inputValue(), draft)
+  await btn('새 업무').click()
+  assert.equal(await question.inputValue(), draft)
   await p.keyboard.press('Escape')
   console.log(
     'PASS roster, sidebar shortcuts, Space preview, arrows, Escape, status filter and draft resume',
@@ -219,19 +231,20 @@ try {
   await p.locator('.relatedStaff button').first().click()
   assert.match(await p.locator('.personHero h1').innerText(), /노아/)
   await p.locator('.personBack').click()
-  assert.match(await p.locator('.homeDraft').innerText(), /팀의 리서치 요청/)
+  assert.equal(await input.inputValue(), draft)
   console.log(
     'PASS employee queue, source disclosure, follow-up with context, separate drafts and co-owner route',
   )
   await open(p.locator('.oh-req').first(), 'Orbit Days 캠페인 결과 보고서')
   await open(p.locator('.oh-req').last(), '커뮤니티 FAQ 업데이트')
   await open(p.locator('.oh-row').nth(1), '주간 마케팅 전략 회의록')
+  await chooseTask()
   await open(btn('새 업무'), '업무 배정')
   await open(btn('회의 소집'), '회의실')
   await open(btn('체험 모드'), '서브넷 설정')
   await open(btn('팀 관리'), '팀 관리')
-  await open(btn('전체 보기'), '업무 보드')
-  await open(p.locator('.oh-priority .oh-more'), '결재함')
+  await open(btn('업무 모두 보기'), '업무 보드')
+  await open(btn(/^결재함/), '결재함')
   await p.locator('.oh-worker').first().hover()
   await open(btn('루나와 바로 대화'), '루나')
   await btn('루나 프로필').click()
@@ -240,13 +253,122 @@ try {
   await p.locator('.pf-home').click()
   await btn('사이드바 접기').click()
   await btn('사이드바 펼치기').click()
-  console.log('PASS 10 dialogs, profile, office and sidebar controls')
+  console.log('PASS dialogs, profile, office and sidebar controls')
+
+  // Switching threads must keep both unsent messages separate from the
+  // workspace request. Reopening a thread should never submit its draft.
+  await btn('루나와 바로 대화').click()
+  const luna = dialog.getByLabel('루나에게 메시지 보내기')
+  const mint = dialog.getByLabel('민트에게 메시지 보내기')
+  await luna.fill('루나에게 보낼 초안')
+  await btn('민트와 바로 대화').click()
+  assert.equal(await mint.inputValue(), '')
+  await mint.fill('민트에게 보낼 초안')
+  await btn('루나와 바로 대화').click()
+  assert.equal(await luna.inputValue(), '루나에게 보낼 초안')
+  assert.equal(await dialog.locator('.chatRow').count(), 0)
+  await p.keyboard.press('Escape')
+  assert.equal(await input.inputValue(), draft)
+  await btn('민트와 바로 대화').click()
+  assert.equal(await mint.inputValue(), '민트에게 보낼 초안')
+  assert.equal(await dialog.locator('.chatRow').count(), 0)
+  await btn('닫기').click()
+  assert.equal(await input.inputValue(), draft)
+  console.log('PASS inline conversation switching, separate teammate drafts and return to workspace')
+
+  // A home submission is a single user action. Opening the returned thread
+  // after reloading must not submit a new turn or repeat the previous one.
+  const chat = '다음 주 계획을 세워 줘'
+  await btn('대화').click()
+  await recipient.selectOption({ index: 1 })
+  await input.fill(chat)
+  await input.dispatchEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true })
+  await input.dispatchEvent('keydown', { key: 'Enter', repeat: true, bubbles: true })
+  assert.equal(await dialog.count(), 0)
+  await input.press('End')
+  await input.press('Shift+Enter')
+  assert.equal(await input.inputValue(), chat + '\n')
+  await input.press('Enter')
+  await dialog.locator('.chatRow:not(.mine)').waitFor()
+  assert.equal(await dialog.getAttribute('aria-label'), '레오')
+  assert.equal(await dialog.locator('.chatRow').count(), 2)
+  assert.equal(await dialog.locator('.chatRow.mine .bubble').innerText(), chat)
+  await btn('닫기').click()
+  assert.equal(await input.inputValue(), '')
+  await p.reload()
+  const recent = p.locator('.recentThreads').getByRole('button', { name: chat })
+  await recent.click()
+  assert.equal(await dialog.getAttribute('aria-label'), '레오')
+  assert.equal(await dialog.locator('.chatRow').count(), 2)
+  await btn('닫기').click()
+  console.log('PASS composer IME, Shift+Enter, single 1:1 request and restored recent conversation')
+
+  const task = 'FAQ 수정 사항을 정리해 줘'
+  await recipient.selectOption({ index: 2 })
+  await input.fill(task)
+  await btn('회의 소집').click()
+  assert.equal(await dialog.getByLabel('진행자').inputValue(), '민트')
+  assert.equal(await dialog.getByLabel('회의 안건').inputValue(), task)
+  await btn('취소').click()
+  await chooseTask()
+  await btn('업무 시작').click()
+  await dialog.locator('.chatRow:not(.mine)').waitFor()
+  assert.equal(await dialog.locator('.chatRow').count(), 2)
+  await btn('기록 후 닫기').click()
+  assert.equal(await input.inputValue(), '')
+  const taskRow = jobs.filter({ hasText: task })
+  assert.equal(await taskRow.count(), 1)
+  assert.equal(await taskRow.locator('.lineOwner').innerText(), '민트')
+  assert.equal(await taskRow.locator('.lineStatus').innerText(), '진행 중')
+  assert.equal(await jobs.count(), 5)
+  await open(btn('전체 6건 보기'), '업무 보드')
+  console.log('PASS meeting owner and agenda, one-step demo task without approval, queue limit')
   await p.setViewportSize({ width: 390, height: 844 })
   await btn('메뉴').click()
   await open(btn('설정'), '오피스 설정')
   await btn('메뉴').click()
   await btn('탐색 닫기').click()
+  await chooseTask()
   await open(btn('새 업무'), '업무 배정')
+  await input.fill('모바일 초안')
+  await recipient.selectOption('group')
+  assert.equal(await question.inputValue(), '모바일 초안')
+  await btn('취소').click()
+  assert.equal(await input.inputValue(), '모바일 초안')
+  // Hold the demo response while switching threads, without a timing race
+  // against the real clock or depending on the simulated response delay.
+  await p.setViewportSize({ width: 1440, height: 900 })
+  await p.clock.install({ time: new Date('2026-05-01T09:00:00Z') })
+  await p.clock.pauseAt(new Date('2026-05-01T09:01:00Z'))
+  await btn('대화').click()
+  await recipient.selectOption({ index: 0 })
+  await input.fill('회신 전 중복 전송 방지')
+  await btn('보내기').click()
+  await btn('민트와 바로 대화').click()
+  const threadInput = dialog.locator('textarea')
+  await threadInput.fill('다른 대화의 초안')
+  assert(await dialog.locator('.send').isEnabled())
+  await btn('루나와 바로 대화').click()
+  await threadInput.fill('두 번째 요청')
+  assert(await dialog.locator('.send').isDisabled())
+  assert.equal(await dialog.locator('.chatRow').count(), 1)
+  await threadInput.press('Enter')
+  assert.equal(await threadInput.inputValue(), '두 번째 요청')
+  await btn('업무 공간').click()
+  await input.fill('답변을 기다리면서 작성한 홈 초안')
+  await btn('보내기').click()
+  assert.equal(await dialog.count(), 0)
+  await p.clock.runFor(2000)
+  assert.equal(await input.inputValue(), '답변을 기다리면서 작성한 홈 초안')
+  await btn('루나와 바로 대화').click()
+  assert.equal(await dialog.locator('.chatRow').count(), 2)
+  assert(await dialog.locator('.send').isEnabled())
+  assert.equal(await threadInput.inputValue(), '두 번째 요청')
+  await p.clock.resume()
+  console.log(
+    'PASS pending reply follows teammate across switches, duplicate sends blocked and lock released',
+  )
+
   assert.deepEqual(errors, [])
   console.log('PASS mobile navigation, no uncaught exceptions or network requests')
 } catch (e) {

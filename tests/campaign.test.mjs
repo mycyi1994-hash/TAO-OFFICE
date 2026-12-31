@@ -248,3 +248,25 @@ test('source export / aggregate and internal history have different audiences', 
       !partner.includes('trace-only'),
   )
 })
+
+test('a missing payout cites only the matching demo report, never a deleted or private job', () => {
+  const member = team().people[0]
+  const question = 'Orbit Days 캠페인에서 지급이 누락된 건을 확인하고 결과를 정리해 줘.'
+  const report = {
+    title: 'Orbit Days 캠페인 결과 보고서',
+    id: 'example-0',
+    mode: '예시 업무',
+    body: 'A10 수령 기록 없음',
+  }
+  const reply = (rows, q = question) => demoReply(member, q, '', [], [], rows)
+  assert.match(reply([report]), /예시 보고서 기준[\s\S]*A10/)
+  for (const other of [
+    reply([]),
+    reply([{ ...report, mode: '실시간' }]),
+    reply([report], '다른 캠페인 지급 누락 확인'),
+  ]) {
+    assert.doesNotMatch(other, /A10|캠페인 준비물/)
+    assert.match(other, /전송 기록/)
+  }
+  assert.match(reply([report], '새 캠페인 준비물을 정리해 줘'), /캠페인 준비물/)
+})
