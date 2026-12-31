@@ -1,0 +1,7 @@
+Live mode with provider doubles · 31 Dec 2026 · Node v22.24.0 · Chromium · production preview
+No provider or paid request is made. /api/state, /api/ai and /api/tools are answered inside the test.
+PASS mode switches keep a single request box
+PASS live task marks an answer that stopped at the length limit
+PASS a failed speaker resumes without repeating finished statements
+PASS a failed summary retries with the latest notes and reaches review
+PASS partial statements can go to review after a failure

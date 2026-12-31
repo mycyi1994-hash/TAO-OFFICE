@@ -232,6 +232,21 @@ test('SN64 / whitelist fallback, IDs and token usage', async () => {
   assert.equal(r.requestId, 'model-request')
   assert.equal(r.text, 'Response')
 })
+test('SN64 / a cut-off answer is flagged and an empty one names the cause', async () => {
+  const reply = (message, finish_reason) => {
+    globalThis.fetch = async () => Response.json({ choices: [{ message, finish_reason }] })
+  }
+  reply({ content: 'Complete' }, 'stop')
+  assert.equal((await generate(credentials, 'role', [])).truncated, false)
+  reply({ content: 'Half of a rep' }, 'length')
+  const cut = await generate(credentials, 'role', [])
+  assert.equal(cut.truncated, true)
+  assert.equal(cut.text, 'Half of a rep')
+  reply({ content: null, reasoning_content: 'thinking' }, 'length')
+  await assert.rejects(() => generate(credentials, 'role', []), /길이 한도/)
+  reply({ content: '' }, 'stop')
+  await assert.rejects(() => generate(credentials, 'role', []), /빈 응답/)
+})
 test('SN64 / charged requests do not retry silently', async () => {
   let calls = 0
   globalThis.fetch = async () => {

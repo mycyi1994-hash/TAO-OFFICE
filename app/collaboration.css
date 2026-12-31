@@ -1102,3 +1102,15 @@
     padding-top: 0;
   }
 }
+
+/* Recovery choices after a failed statement or summary. */
+.ink .sheet .recoverRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 16px 12px;
+}
+.ink .sheet .recoverRow .soft {
+  flex: 1 1 200px;
+  justify-content: center;
+}

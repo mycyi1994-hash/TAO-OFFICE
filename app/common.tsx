@@ -172,7 +172,15 @@ type ApiResponse = {
     tools?: ToolState
     models?: string[]
   }
-  ai: { text: string; time: number; tokens: number | null; model: string; requestId: string; at: string }
+  ai: {
+    text: string
+    time: number
+    tokens: number | null
+    model: string
+    requestId: string
+    at: string
+    truncated?: boolean
+  }
   archive: {
     id: string
     url?: string
@@ -381,9 +389,15 @@ export function useDesk() {
             ' · ' +
             v.time +
             'ms · ID ' +
-            (v.requestId || '미제공').slice(0, 130),
+            (v.requestId || '미제공').slice(0, 130) +
+            (v.truncated ? ' · 길이 한도에서 중단' : ''),
         ],
-        mode: 'SN64 · ' + v.time + 'ms' + (v.tokens ? ' · ' + v.tokens + ' 토큰' : ''),
+        mode:
+          'SN64 · ' +
+          v.time +
+          'ms' +
+          (v.tokens ? ' · ' + v.tokens + ' 토큰' : '') +
+          (v.truncated ? ' · 길이 한도로 잘림' : ''),
       }
     } finally {
       setWorking((a) => {

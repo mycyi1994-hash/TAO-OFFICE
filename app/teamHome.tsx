@@ -136,7 +136,7 @@ export function TeamHome({
             <div className="oh-scroll">
               <div className="entryDesk">
                 <RequestBox
-                  key={String(d.live)}
+                  key={'request-' + d.live}
                   recipient={recipient}
                   onSelect={setRecipient}
                   group={start}
@@ -151,7 +151,7 @@ export function TeamHome({
                     if (p) request(text, p, mode)
                   }}
                 />
-                <WorkOverview key={String(d.live)} jobs={work} people={people} nav={nav} start={start} />
+                <WorkOverview key={'work-' + d.live} jobs={work} people={people} nav={nav} start={start} />
               </div>
             </div>
           ) : (

@@ -324,7 +324,11 @@ export function Dialogs({
             <div>
               <div className="speaker">
                 {m.who}
-                <small>{meeting && p ? p.role : m.mode}</small>
+                <small>
+                  {meeting && p
+                    ? p.role + (m.mode.includes('잘림') ? ' · 길이 한도로 잘림' : '')
+                    : m.mode}
+                </small>
                 {p && excerpt && (
                   <button
                     type="button"
@@ -671,6 +675,11 @@ export function Meeting({
   const [removed, rememberRemoval] = useState<{ index: number; step: FollowUp } | null>(null)
   const [entry, writeAction] = useState<FollowUp>(blankFollowUp)
   const [spoken, complete] = useState(0)
+  // What stopped, kept as data. The retry always runs with the current notes and roster.
+  const [failed, setFailed] = useState<{
+    label: string
+    resume?: { request: string; msgs: Msg[]; at: number }
+  } | null>(null)
   const source =
     !d.live && hist.some((m) => m.mode === '체험 · 예시 보고서')
       ? d.data.jobs.find((j) => j.id === 'example-0' && j.mode === '예시 업무')
@@ -768,22 +777,24 @@ export function Meeting({
     setHist(msgs)
     record(draft(msgs))
   }
-  async function discuss(q: string) {
-    if (!roster.length || running.current || !q.trim()) return
-    if (!started) onDraft('')
-    setStarted(true)
+  // One pass over the roster from `from`. Finished statements are kept when a
+  // later speaker fails, and the failed step can be continued without repeating them.
+  async function round(q: string, held: Msg[], from: number, restore = '') {
+    if (running.current) return
     running.current = true
-    complete(0)
+    complete(from)
     warn('')
+    setFailed(null)
     let request = q
-    let msgs = [...hist, { who: '나', text: q, mode: hist.length ? '추가 지시' : '안건' }]
-    hold(msgs)
+    let msgs = held
+    let at = from
     try {
-      for (const p of roster) {
+      for (; at < roster.length; at++) {
+        const p = roster[at]
         setBusy(p.name + ' 의견 작성 중')
         if (next.current) {
           request = next.current
-          msgs.push({ who: '나', text: next.current, mode: '추가 지시' })
+          msgs = [...msgs, { who: '나', text: next.current, mode: '추가 지시' }]
           next.current = ''
           setPending('')
         }
@@ -832,22 +843,24 @@ export function Meeting({
         complete((n) => n + 1)
       }
       if (next.current) {
+        // The instruction stays queued until it is answered, so a retry asks it again.
         const extra = next.current
-        next.current = ''
-        setPending('')
-        msgs.push({ who: '나', text: extra, mode: '추가 지시' })
-        hold(msgs)
+        const asked = [...msgs, { who: '나', text: extra, mode: '추가 지시' }]
+        hold(asked)
+        setBusy(active.name + ' 의견 작성 중')
         const follow = await d.talk(
           active,
           extra,
           [],
-          msgs
+          asked
             .map((m) => m.who + ' ' + m.text)
             .join('\n')
             .slice(-11000),
         )
+        next.current = ''
+        setPending('')
         msgs = [
-          ...msgs,
+          ...asked,
           {
             who: active.name,
             speakerId: active.id,
@@ -858,12 +871,29 @@ export function Meeting({
         hold(msgs)
       }
     } catch (e) {
-      if (!started && task) onDraft(q)
+      if (restore) onDraft(restore)
       warn(err(e))
+      const stalled = roster[at]
+      setFailed({
+        label:
+          roster.length === 1 || !stalled
+            ? '다시 요청'
+            : stalled.name + (at ? '부터 이어서 진행' : '부터 다시 진행'),
+        resume: { request, msgs, at },
+      })
     } finally {
       running.current = false
       setBusy('')
     }
+  }
+  async function discuss(q: string) {
+    if (!roster.length || running.current || !q.trim()) return
+    const fresh = !started
+    if (fresh) onDraft('')
+    setStarted(true)
+    const msgs = [...hist, { who: '나', text: q, mode: hist.length ? '추가 지시' : '안건' }]
+    hold(msgs)
+    await round(q, msgs, 0, fresh && task ? q : '')
   }
   useHomeSubmission(startDemo && task && !d.live && !!assigned, () => {
     if (roster.length === 1 && active.id === assigned) void discuss(topic)
@@ -876,14 +906,19 @@ export function Meeting({
     }
     onClose()
   }
-  async function finish() {
-    if (error || !active || !hist.some((m) => m.who !== '나') || busy) return
+  async function finish(retry = false) {
+    if ((error && !retry) || !active || !hist.some((m) => m.who !== '나') || busy) return
     setBusy('결과 정리 중')
     warn('')
+    setFailed(null)
     try {
       const pieces = hist.filter((m) => m.who !== '나')
       const summary = task
-        ? pieces.map((m) => m.who + '\n' + m.text).join('\n\n')
+        ? pieces
+            .map(
+              (m) => m.who + (m.mode.includes('잘림') ? ' · 길이 한도로 잘림' : '') + '\n' + m.text,
+            )
+            .join('\n\n')
         : d.live
           ? (
               await d.talk(
@@ -920,6 +955,7 @@ export function Meeting({
       report(j)
     } catch (e) {
       warn(err(e))
+      setFailed({ label: '결과 다시 정리' })
     } finally {
       setBusy('')
     }
@@ -1382,22 +1418,50 @@ export function Meeting({
       )}
       <Notice message={error} />
       {error && !busy && (
-        <button
-          className="soft"
-          onClick={() => {
-            setStarted(false)
-            setHist([])
-            saveExcerpts([])
-            setActions([])
-            endAction()
-            rememberRemoval(null)
-            warn('')
-            next.current = ''
-            setPending('')
-          }}
-        >
-          참석자와 요청 다시 확인
-        </button>
+        <div className="recoverRow">
+          {failed && (
+            <button
+              className="soft"
+              onClick={() => {
+                const step = failed.resume
+                if (step) void round(step.request, step.msgs, step.at)
+                else void finish(true)
+              }}
+            >
+              {failed.label}
+            </button>
+          )}
+          {failed?.resume && hist.some((m) => m.who !== '나') && (
+            <button
+              className="soft"
+              onClick={() => {
+                setFailed(null)
+                warn('')
+                next.current = ''
+                setPending('')
+              }}
+            >
+              지금까지 내용으로 정리
+            </button>
+          )}
+          <button
+            className="soft"
+            onClick={() => {
+              setStarted(false)
+              setHist([])
+              saveExcerpts([])
+              setActions([])
+              endAction()
+              rememberRemoval(null)
+              warn('')
+              setFailed(null)
+              next.current = ''
+              setPending('')
+            }}
+          >
+            참석자와 요청 다시 확인
+          </button>
+        </div>
       )}
       <div className="foot">
         <span className="grow muted noteProgress">
@@ -1429,7 +1493,7 @@ export function Meeting({
           <button
             className="primary"
             disabled={!!busy || !!error || !hist.some((m) => m.who !== '나')}
-            onClick={finish}
+            onClick={() => void finish()}
           >
             <ClipboardCheck />
             {task ? '결재 요청' : '회의록 결재'}
