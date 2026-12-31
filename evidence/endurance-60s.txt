@@ -1,0 +1,3 @@
+{"seconds":0,"total":120,"checks":1,"blocked":1,"heapMB":10,"maxBatchMs":54}
+{"seconds":60,"total":4920,"checks":41,"blocked":41,"heapMB":12,"maxBatchMs":54}
+All checks passed.

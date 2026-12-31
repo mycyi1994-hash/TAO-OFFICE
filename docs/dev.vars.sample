@@ -1,0 +1,10 @@
+# Local example only. Use a private bucket and credentials with minimum required permissions.
+MACROCOSMOS_API_KEY=
+DESEARCH_API_KEY=
+BLOCKMACHINE_API_KEY=
+CHUTES_API_KEY=
+CHUTES_MODEL=
+CHUTES_ALT_MODELS=
+HIPPIUS_ACCESS_KEY=
+HIPPIUS_SECRET_KEY=
+HIPPIUS_BUCKET=

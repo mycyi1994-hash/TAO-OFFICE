@@ -1,0 +1,146 @@
+{
+  "scope": "Synthetic, deliberately balanced by failure category. No live APIs or LLM. Not an estimate of field accuracy.",
+  "cases": 1200,
+  "stats": {
+    "rawTotal": {
+      "approveCorrectly": 200,
+      "holdCorrectly": 200,
+      "falseApproval": 700,
+      "unnecessaryHold": 100
+    },
+    "uniqueTotal": {
+      "approveCorrectly": 300,
+      "holdCorrectly": 200,
+      "falseApproval": 700,
+      "unnecessaryHold": 0
+    },
+    "office": {
+      "approveCorrectly": 300,
+      "holdCorrectly": 900,
+      "falseApproval": 0,
+      "unnecessaryHold": 0
+    }
+  },
+  "results": [
+    {
+      "name": "all amounts match",
+      "shouldApprove": true,
+      "cases": 100,
+      "approvalCount": {
+        "rawTotal": 100,
+        "uniqueTotal": 100,
+        "office": 100
+      }
+    },
+    {
+      "name": "split amount into two logs",
+      "shouldApprove": true,
+      "cases": 100,
+      "approvalCount": {
+        "rawTotal": 100,
+        "uniqueTotal": 100,
+        "office": 100
+      }
+    },
+    {
+      "name": "one receipt repeated",
+      "shouldApprove": true,
+      "cases": 100,
+      "approvalCount": {
+        "rawTotal": 0,
+        "uniqueTotal": 100,
+        "office": 100
+      }
+    },
+    {
+      "name": "missing last payment",
+      "shouldApprove": false,
+      "cases": 100,
+      "approvalCount": {
+        "rawTotal": 0,
+        "uniqueTotal": 0,
+        "office": 0
+      }
+    },
+    {
+      "name": "shift one micro-unit between recipients",
+      "shouldApprove": false,
+      "cases": 100,
+      "approvalCount": {
+        "rawTotal": 100,
+        "uniqueTotal": 100,
+        "office": 0
+      }
+    },
+    {
+      "name": "pay another winner instead",
+      "shouldApprove": false,
+      "cases": 100,
+      "approvalCount": {
+        "rawTotal": 100,
+        "uniqueTotal": 100,
+        "office": 0
+      }
+    },
+    {
+      "name": "pay an outside address instead",
+      "shouldApprove": false,
+      "cases": 100,
+      "approvalCount": {
+        "rawTotal": 100,
+        "uniqueTotal": 100,
+        "office": 0
+      }
+    },
+    {
+      "name": "duplicate proof replaces missing transfer",
+      "shouldApprove": false,
+      "cases": 100,
+      "approvalCount": {
+        "rawTotal": 100,
+        "uniqueTotal": 0,
+        "office": 0
+      }
+    },
+    {
+      "name": "unknown official terms",
+      "shouldApprove": false,
+      "cases": 100,
+      "approvalCount": {
+        "rawTotal": 100,
+        "uniqueTotal": 100,
+        "office": 0
+      }
+    },
+    {
+      "name": "unresolved receipt",
+      "shouldApprove": false,
+      "cases": 100,
+      "approvalCount": {
+        "rawTotal": 100,
+        "uniqueTotal": 100,
+        "office": 0
+      }
+    },
+    {
+      "name": "proof previously approved elsewhere",
+      "shouldApprove": false,
+      "cases": 100,
+      "approvalCount": {
+        "rawTotal": 100,
+        "uniqueTotal": 100,
+        "office": 0
+      }
+    },
+    {
+      "name": "mutually inconsistent proof",
+      "shouldApprove": false,
+      "cases": 100,
+      "approvalCount": {
+        "rawTotal": 0,
+        "uniqueTotal": 100,
+        "office": 0
+      }
+    }
+  ]
+}

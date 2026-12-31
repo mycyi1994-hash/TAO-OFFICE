@@ -1,0 +1,85 @@
+# TAO Office
+
+**2026 Bittensor Global Hackathon · Track 3 · Build with Bittensor Subnets**
+
+A campaign operator owes ten people 10 USDC each. The sender spent 100 USDC. One address received 20 and another received nothing. What should the operator tell the community?
+
+TAO Office turns a brief into tasks for a small virtual team. For campaign closeout it checks the evidence for each address, drafts a Korean and English update, extracts the most frequent question and prepares a report for the partner. A human decides what to approve and what the next team should remember. The product never controls a wallet or sends public posts.
+
+![TAO Office team workspace](docs/screens/home.png)
+
+[Phone](docs/screens/phone.png) · [Profile](docs/screens/profile.png) · [Meeting](docs/screens/meeting.png) · [Ten seats](docs/screens/ten-seats.png) · [Review](docs/screens/campaign.png) · [Track 3 assessment](docs/JUDGING.md)
+
+**Prototype validation.** A real read-only call to Blockmachine matched one public Base USDC log to its receipt. The other four integrations have production request code and local tests using simulated provider responses. They require service accounts and live validation. The example event, Orbit Days, is synthetic. No public launch, hackathon submission, traction or prize is claimed.
+
+[Technical evidence and live test plan](docs/EVIDENCE.md) · [Pitch and pilot plan](docs/PITCH.md) · [Submission checklist](docs/RELEASE.md) · [한국어 가이드](docs/KOREAN.md)
+
+## Try the product
+
+1. Open the app and choose **English tour**, or add `?tour=en` to its URL. The standalone demo also runs in an ordinary browser with JavaScript enabled. No keys are needed for the synthetic tour.
+2. Select **Check transfers**, then compare **Exact match**, **Double payment** and **Repeated receipt**. Look at the differences between 100 USDC total, 90 USDC credited and 8 exact amounts. The total for a repeated receipt drops to 90.
+3. Switch off SN19. The evidence disappears and review is blocked. Restore SN19 and expand **Public RPC verification** for a separate, saved observation. In a signed-in server session or the restricted preview, open 서브넷 연결 and run a new public read.
+4. Review the draft and approve the progress update. Observe the UTC and KST rule on the next notice. The exercise adds a sample record to this office. It sends no campaign data to third parties.
+5. Return to the office. Open a profile to chat, edit instructions or delegate. Search with Ctrl/⌘ K. Click 픽셀 오피스 for seating. New anonymous offices include removable examples. The main office is in Korean. Use **캠페인 점검** for the full review flow, including CSV, per-event evidence, source links, run JSON and approval history.
+
+## Quick preview
+
+Use Node 24. After `npm ci && npm run build`, run `npm run preview` on a trusted machine. The preview binds port 3000 on all interfaces, uses local browser storage and allows a fixed, rate-limited public Base read. It has no D1 binding, login or paid provider keys. Stop it when finished. To run the UI suite, use another terminal with Chromium installed and run `npm run offline && APP_URL=http://127.0.0.1:3000/ npm run test:browser`. Set `CHROME` to the browser executable if it differs from /usr/bin/chromium.
+
+## Local development
+
+Use Node.js 24 and npm 11. A fresh install was checked on Linux with Node 24.24.0. Modern Chromium is recommended. Run the following from the extracted project directory.
+
+```sh
+npm ci
+npm run db:local
+npm run dev
+```
+
+Open [the local app](http://127.0.0.1:5173/) and then [sign in locally](http://127.0.0.1:5173/signin-with-chatgpt?return_to=%2F). Keep the same hostname. Portable development simulates one identity on loopback and uses local D1-compatible storage. It does not provision remote resources. The first visit without login uses browser storage. Anonymous and signed-in offices are separate. Export a backup before changing storage.
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+node scripts/compare.mjs
+npm run offline
+npm run build
+```
+
+The offline build writes `outputs/TAO_Office_Demo.html`. Open it directly from disk. It blocks network requests from the app using a content security policy and embeds the UI, drawing code and fixed data. Do not use real campaign data in a demo. A browser may restrict clipboard or storage on local files.
+
+`npm start` launches the built worker through local Wrangler. It does not reproduce hosted sign-in. Use `npm run dev` to try the loopback identity. The hosting manifest in the portable release declares a local DB binding and omits the original project identifier. Production authentication requires the trusted Sites proxy, or a replacement authentication integration. Never expose the worker directly to untrusted identity headers.
+
+## Optional service configuration
+
+For local development, copy `docs/dev.vars.sample` to `.dev.vars` in the project root and fill only the values you control. Restart the dev server. Leave optional fields empty when unused. These values belong on the server. Keep them out of chat, client code, localStorage, source control, screenshots and the release archive. A service may charge per request. The public proof checker uses the unkeyed route.
+
+| NetUID | Provider | Configuration | Product effect |
+| --- | --- | --- | --- |
+| 13 | Data Universe | `MACROCOSMOS_API_KEY` | Groups X questions by topic for the bilingual FAQ |
+| 22 | Desearch | `DESEARCH_API_KEY` | Retrieves documents from a chosen hostname for owner review |
+| 19 | Blockmachine | Public Base RPC, optional `BLOCKMACHINE_API_KEY` for receipt checks | Supplies finalized native USDC transfer evidence |
+| 64 | Chutes | `CHUTES_API_KEY`, `CHUTES_MODEL`, optional `CHUTES_ALT_MODELS` | Runs staff conversations and structured drafting |
+| 75 | Hippius | `HIPPIUS_ACCESS_KEY`, `HIPPIUS_SECRET_KEY`, `HIPPIUS_BUCKET` | Writes and rereads an approved record, restores the rule, creates an optional expiring report link |
+
+Choose **서브넷 연결 → 실시간 모드**. Configuration badges show available settings. They cannot certify a completed call. Requests that fail do not fall back to generated examples. Allow only suitable models, use a private S3 bucket and apply your own spending limits. An agent is a configurable software role within one owner's workspace.
+
+## Code map
+
+| Path | Purpose |
+| --- | --- |
+| `app/art.ts`, `room.tsx` | Original pixel artwork, office layout, movement, zoom and meeting room |
+| `app/people.tsx`, `teamForms.tsx` | Hiring, direct messages, meetings and delegated work |
+| `app/campaign.tsx`, `audit.ts`, `studio.ts` | Research, integer accounting, approval conditions and evidence index |
+| `app/records.tsx`, `reviewData.tsx`, `admin.tsx` | Human review, exports, archive handoff and backup |
+| `app/api`, `lib/access.ts` | Worker routes, scoped state, conflict handling and daily limits |
+| `lib/providers.ts`, `lib/vault.ts` | Provider requests, receipt filtering and archive readback |
+| `drizzle`, `db` | Office state and accounting for requests |
+| `tests`, `scripts` | Offline tests, stress workloads, comparison, proof checker and build tooling |
+
+## Scope and attribution
+
+This is a new application built for the hackathon concept, with AI-assisted development. [Moat AI](https://www.moatai.io/) informed the idea of treating staff roles, delegation, review and organizational memory as product interactions. The application code, campaign workflow and pixel scene were developed independently. No affiliation, endorsement or reused Moat artwork is implied.
+
+The project uses the Sites Vinext starter for framework wiring, identity, local tools, bindings and build configuration. It includes React, Vinext, Vite, Cloudflare Workers, D1, Drizzle, Zod, Lucide icons and starter dependencies. Consult the lockfile, vendor notices and upstream licenses before redistribution. The Seoul scene and staff portraits were generated for this workspace. Pretendard ships with its [font license](public/Pretendard-LICENSE.txt). The owner has not yet selected a license for the application source. See [release notes](docs/RELEASE.md) before turning this package into an open-source entry.

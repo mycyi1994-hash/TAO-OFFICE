@@ -1,0 +1,1471 @@
+@font-face {
+  font-family: 'Pretendard Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/PretendardVariable.woff2') format('woff2');
+}
+:root {
+  --accent: #52dfbd;
+  --green: #4cd8ae;
+  --light: #7ae5c7;
+  --text: #f2f5f6;
+  --dim: #9ca9b0;
+  --muted: #8e9da6;
+  --paper: #171e22;
+  --border: #2b3439;
+  --input: #101619;
+  --edge: clamp(24px, 3vw, 58px);
+}
+body,
+main {
+  background: #0e1316;
+}
+body {
+  letter-spacing: -0.018em;
+  -webkit-font-smoothing: antialiased;
+}
+button {
+  font-weight: 520;
+}
+button:focus-visible,
+.station:focus-visible .nameplate {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+aside {
+  flex-basis: clamp(228px, 17.6vw, 276px);
+  max-width: none;
+  background: #131a1e;
+  border-color: #273035;
+}
+.brand {
+  height: 77px;
+  padding: 0 23px;
+}
+.brand button:first-child {
+  gap: 10px;
+}
+.brand button:first-child svg {
+  width: 35px;
+  height: 35px;
+}
+.brand b {
+  font:
+    730 22px/1.1 'Pretendard Variable',
+    sans-serif;
+  letter-spacing: -0.034em;
+}
+.sideScroll {
+  padding: 6px 15px 12px;
+}
+.jump {
+  height: 38px;
+  width: 100%;
+  border: 1px solid #303a40;
+  background: #1b2328;
+  border-radius: 8px;
+  font-size: 14px;
+  gap: 10px;
+  color: #a5b0b5;
+  padding: 0 12px;
+}
+.jump:hover {
+  background: #202c31;
+}
+.jump svg {
+  width: 16px;
+}
+kbd {
+  margin-left: auto;
+  font:
+    500 11px/18px 'Pretendard Variable',
+    sans-serif;
+  letter-spacing: 0;
+  color: #99a5aa;
+  border: 1px solid #374249;
+  border-radius: 4px;
+  padding: 0 5px;
+}
+nav {
+  margin-top: 22px;
+  padding-bottom: 16px;
+  border-color: var(--border);
+}
+.navbtn {
+  height: 42px;
+  color: #c3ccd1;
+  border-radius: 8px;
+  letter-spacing: -0.012em;
+  font-size: 15px;
+  font-weight: 510;
+  gap: 13px;
+  margin-bottom: 3px;
+}
+.navbtn svg {
+  width: 19px;
+  height: 19px;
+  color: #9ca9b0;
+}
+.navbtn.on {
+  background: #193831;
+  color: var(--accent);
+  font-weight: 650;
+}
+.navbtn.on svg {
+  color: inherit;
+}
+.count {
+  background: var(--accent);
+  color: #0b2923;
+  font-weight: 720;
+  font-size: 12px;
+  line-height: 20px;
+  min-width: 20px;
+  padding: 0 6px;
+  text-align: center;
+  border-radius: 6px;
+}
+.teamHead {
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 590;
+  padding: 15px 3px 6px 13px;
+}
+.teamHead b {
+  font:
+    500 13px 'Pretendard Variable',
+    sans-serif;
+  color: #8c9ba2;
+}
+.teamHead .icon svg {
+  width: 17px;
+}
+.workerLink,
+.account {
+  gap: 11px;
+  padding: 7px 12px;
+  min-height: 47px;
+  border-radius: 8px;
+}
+.workerLink b {
+  font-weight: 580;
+  flex-shrink: 0;
+  max-width: 44%;
+  color: #e5e9ea;
+}
+.workerLink small {
+  font-size: 13px;
+  margin: 0;
+  color: #93a2ab;
+  font-weight: 440;
+}
+.currentStaff {
+  background: #202c30;
+}
+footer {
+  padding: 10px 15px 14px;
+  background: inherit;
+}
+footer .navbtn {
+  margin: 0 0 12px;
+}
+footer .navbtn svg:last-child {
+  width: 15px;
+}
+footer .account {
+  padding-top: 15px;
+  border-radius: 0;
+  border-top: 1px solid var(--border);
+}
+.account > svg {
+  width: 18px;
+}
+.boss {
+  background: #293739;
+  color: #c0d3d1;
+  width: 36px;
+  height: 36px;
+}
+.boss svg {
+  width: 19px;
+}
+.topLine,
+.crumbs,
+.toolsTop,
+.dateLine,
+.bannerActions,
+.sectionHead,
+.cardControls,
+.taskOwner,
+.jobTitle,
+.ownerFaces,
+.stage,
+.roomBar,
+.resumeHead,
+.actionStats,
+.toolBadges {
+  display: flex;
+  align-items: center;
+}
+.topLine {
+  justify-content: space-between;
+  gap: 16px;
+  height: 65px;
+  padding: 0 var(--edge);
+  flex: none;
+  border-bottom: 1px solid #252c30;
+  background: #101619;
+}
+.crumbs,
+.toolsTop {
+  gap: 15px;
+  min-width: 0;
+}
+.crumbs b,
+.workspaceName span,
+.jobTitle > span,
+.taskOwner > span:last-child,
+.updated,
+.officeBanner h1,
+.cardIdentity b,
+.cardIdentity small,
+.quickFind button span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.crumbs button,
+.toolsTop button {
+  color: #b5bfc5;
+  font-size: 14px;
+}
+.crumbs button:hover,
+.toolsTop button:hover {
+  color: white;
+}
+.crumbs b {
+  font-size: 14px;
+  font-weight: 600;
+  max-width: 14vw;
+}
+.crumbs > svg {
+  color: #637077;
+  width: 14px;
+}
+.crumbs .icon {
+  margin-left: -8px;
+}
+.divider {
+  height: 16px;
+  width: 1px;
+  background: #354047;
+  flex: none;
+}
+.workspaceName {
+  max-width: 28vw;
+  gap: 8px;
+}
+.workspaceName svg,
+.tourBtn svg {
+  width: 17px;
+}
+.workspaceName svg:last-child {
+  width: 13px;
+}
+.toolsTop {
+  flex: none;
+  gap: 18px;
+}
+.toolsTop .modeSwitch {
+  font-size: 13px;
+  color: #d7dfe2;
+  border: 1px solid #354045;
+  height: 31px;
+  border-radius: 20px;
+  padding: 0 11px;
+  gap: 8px;
+  background: #192125;
+}
+.modeSwitch i,
+.stage i {
+  background: #f5bb69;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+.modeSwitch.isLive i {
+  background: var(--accent);
+}
+.modeSwitch svg {
+  width: 13px;
+  color: #99a7ad;
+}
+.roomBar {
+  padding: 14px var(--edge) 0;
+  gap: 8px;
+}
+.roomBar button:first-child {
+  margin-right: auto;
+}
+.pageScroll {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1;
+}
+.homeContent {
+  max-width: 1440px;
+  margin: auto;
+  padding: 30px var(--edge) 48px;
+  container-type: inline-size;
+}
+.officeBanner {
+  border: 1px solid #2e4149;
+  position: relative;
+  border-radius: 15px;
+  background:
+    linear-gradient(90deg, #0d222cf7 0%, #0e252ede 20%, #0b222e54 43%, transparent 64%),
+    url('/seoul.webp') center 51% / cover;
+  min-height: clamp(200px, 19cqw, 252px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 26px clamp(26px, 3.25cqw, 52px);
+  overflow: hidden;
+}
+.officeBanner h1 {
+  font-size: clamp(31px, 3.15cqw, 42px);
+  font-weight: 710;
+  line-height: 1.3;
+  color: white;
+  margin: 7px 0 25px;
+  max-width: 86%;
+  letter-spacing: -0.045em;
+  text-shadow: 0 1px 10px #04111955;
+}
+.dateLine {
+  font-size: 14px;
+  color: #cae1e5;
+  gap: 8px;
+  font-weight: 500;
+  min-height: 21px;
+}
+.dateLine svg {
+  width: 16px;
+  height: 16px;
+}
+.bannerActions {
+  gap: 10px;
+}
+.bannerActions button,
+.resumeHead button {
+  border-radius: 8px;
+  height: 40px;
+  font-size: 14.5px;
+  padding: 0 16px;
+}
+.bannerActions .soft,
+.officeSwitch {
+  background: #111e25ab;
+  border: 1px solid #ffffff4d;
+  backdrop-filter: blur(12px);
+  color: #f9fcfc;
+}
+.bannerActions .soft:hover,
+.officeSwitch:hover {
+  background: #24393f;
+}
+.bannerActions svg,
+.resumeHead button svg {
+  width: 18px;
+  height: 18px;
+}
+.bannerActions .primary svg {
+  stroke-width: 2.2;
+}
+.officeSwitch {
+  position: absolute;
+  right: 20px;
+  bottom: 18px;
+  border-radius: 7px;
+  height: 31px;
+  padding: 0 10px;
+  gap: 6px;
+  font-size: 12.5px;
+  border-color: #ffffff38;
+}
+.officeSwitch svg {
+  width: 15px;
+}
+.officeSwitch svg:last-child {
+  width: 13px;
+}
+.sectionHead {
+  margin: 30px 0 14px;
+  justify-content: space-between;
+  min-height: 30px;
+  gap: 6px;
+}
+.sectionHead h2 {
+  font-size: 20px;
+  letter-spacing: -0.028em;
+  font-weight: 670;
+}
+.sectionHead h2 span {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-left: 3px;
+}
+.sectionHead .flex {
+  gap: 14px;
+}
+.subAction {
+  color: #adb9bf;
+  font-size: 14px;
+  gap: 6px;
+  min-height: 30px;
+  font-weight: 530;
+}
+.subAction svg {
+  width: 16px;
+  height: 16px;
+}
+.accent {
+  color: var(--accent);
+}
+.accent:hover {
+  color: #a0f7e0;
+}
+.staffGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(10px, 1.35cqw, 20px);
+}
+.teamCard,
+.jobTable,
+.resume,
+.emptyTeam {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+}
+.teamCard {
+  position: relative;
+  min-width: 0;
+  padding: 21px clamp(12px, 1.37cqw, 22px) 15px;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s;
+}
+.teamCard:hover {
+  border-color: #485b5f;
+}
+.cardPerson {
+  flex: 1;
+  flex-direction: column;
+  gap: 11px;
+  align-self: stretch;
+}
+.face {
+  background-image: url('/colleagues.webp');
+  background-size: 500% 200%;
+  background-repeat: no-repeat;
+  border: 0;
+  border-radius: 50%;
+  background-color: #263538;
+  vertical-align: middle;
+}
+.personalPhoto {
+  position: relative;
+  display: flex;
+}
+.personalPhoto i {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  border: 3px solid var(--paper);
+  width: 16px;
+  height: 16px;
+}
+.aiMissing .personalPhoto i {
+  background: #9aa9b0;
+}
+.cardIdentity {
+  min-width: 0;
+  max-width: 100%;
+}
+.cardIdentity b {
+  display: block;
+  font-size: 17px;
+  line-height: 1.4;
+  font-weight: 650;
+}
+.cardIdentity small {
+  font-size: 13.5px;
+  font-weight: 450;
+  color: #a5b3bb;
+  margin-top: 2px;
+  line-height: 1.45;
+}
+.more {
+  color: #8c9aa3;
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  height: 30px;
+  width: 30px;
+}
+.more svg {
+  width: 20px;
+}
+.staffMenu {
+  position: absolute;
+  right: 12px;
+  top: 39px;
+  z-index: 2;
+  padding: 5px;
+  border: 1px solid #3b494f;
+  background: #202a2f;
+  box-shadow: 0 10px 32px #05080877;
+  border-radius: 10px;
+  display: grid;
+}
+.staffMenu button {
+  justify-content: flex-start;
+  padding: 8px 12px;
+  font-size: 14px;
+  border-radius: 6px;
+}
+.staffMenu button:hover {
+  background: #2e3b41;
+}
+.staffMenu button svg {
+  width: 16px;
+}
+.cardControls {
+  gap: 7px;
+  margin-top: 17px;
+}
+.cardControls button {
+  border-radius: 7px;
+  height: 34px;
+  border: 1px solid #344046;
+  background: #20292e;
+  color: #ced8dd;
+  font-size: 13px;
+  font-weight: 530;
+  gap: 7px;
+}
+.cardControls button:hover {
+  background: #253a39;
+  color: var(--accent);
+  border-color: #3e6960;
+}
+.cardControls button:first-child {
+  flex: 1;
+}
+.cardControls button:last-child {
+  width: 34px;
+}
+.cardControls svg {
+  width: 16px;
+  height: 16px;
+}
+.emptyTeam {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 118px;
+  padding: 16px;
+  color: var(--dim);
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.sampleLabel {
+  gap: 4px;
+  color: #9dabb2;
+  font-size: 12px;
+  font-weight: 470;
+  padding: 2px 7px;
+  background: #1c2428;
+  border: 1px solid #2f393e;
+  border-radius: 5px;
+}
+.sampleLabel svg {
+  width: 12px;
+  height: 12px;
+}
+.jobTable {
+  overflow: hidden;
+}
+.tableLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19% 17% max(17%, 150px) 16px;
+  gap: 12px;
+  align-items: center;
+  padding: 0 clamp(14px, 2.1cqw, 30px);
+}
+.tableLabels {
+  height: 40px;
+  background: #1a2226;
+  font-weight: 480;
+  font-size: 13px;
+  color: #97a6ae;
+}
+.taskRow {
+  width: 100%;
+  height: 57px;
+  border-top: 1px solid #293237;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 470;
+}
+.taskRow:hover {
+  background: #1d292e;
+}
+.jobTitle {
+  min-width: 0;
+  gap: 12px;
+  font-size: 14.5px;
+  font-weight: 530;
+  color: #e5eaee;
+}
+.jobTitle svg {
+  color: #92a5ae;
+  width: 17px;
+  height: 17px;
+}
+.jobTitle small {
+  white-space: nowrap;
+  font-size: 11px;
+  color: #aab9c0;
+}
+.jobTitle .sourceLive {
+  color: var(--green);
+}
+.taskOwner,
+.updated {
+  font-size: 13.5px;
+  color: #b7c4ca;
+  min-width: 0;
+  gap: 8px;
+}
+.updated {
+  color: #9eadb5;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.ownerFaces .portrait {
+  box-shadow: 0 0 0 2px var(--paper);
+}
+.ownerFaces .portrait + .portrait {
+  margin-left: -7px;
+}
+.stage {
+  justify-self: start;
+  font-size: 12.5px;
+  font-weight: 520;
+  gap: 6px;
+  line-height: 1.35;
+  padding: 4px 9px;
+  white-space: nowrap;
+  border-radius: 6px;
+  background: #213147;
+  color: #96c4ff;
+}
+.stage i {
+  background: currentColor;
+  width: 6px;
+  height: 6px;
+}
+.stage1 {
+  background: #392f20;
+  color: #f1be6e;
+}
+.stage2 {
+  background: #3d2628;
+  color: #ff9891;
+}
+.stage3 {
+  background: #18362f;
+  color: #62dcb9;
+}
+.stage3 svg {
+  width: 13px;
+  height: 13px;
+}
+.taskRow .taskArrow {
+  color: #809097;
+  width: 15px;
+}
+/* Employee workspace and shared interactions */
+.employeeContent .back {
+  margin-bottom: 18px;
+}
+.resume {
+  padding: clamp(18px, 3cqw, 40px);
+  background: linear-gradient(112deg, #182525, #151f23 64%);
+}
+.resumeHead {
+  gap: 21px;
+  flex-wrap: wrap;
+}
+.resumeHead .grow {
+  min-width: 148px;
+}
+.resumeHead p,
+.resumeHead span,
+.bioLines > div > span {
+  font-size: 14px;
+  color: var(--dim);
+}
+.resumeHead p {
+  color: var(--light);
+  font-weight: 610;
+}
+.resumeHead h1 {
+  font-size: 30px;
+  letter-spacing: -0.04em;
+  font-weight: 690;
+  margin: 2px 0;
+}
+.resumeHead .flex {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.resumeHead .soft:last-child {
+  padding: 0;
+  width: 40px;
+}
+.bioLines {
+  border-block: 1px solid #ffffff16;
+  margin: 24px 0;
+  padding: 21px 0;
+  display: grid;
+  gap: 13px;
+}
+.bioLines > div {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  align-items: baseline;
+}
+.bioLines p {
+  color: #d2dcde;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  font-size: 15px;
+}
+.toolBadges {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.toolBadges button {
+  background: #212e31;
+  border: 1px solid #384749;
+  font-size: 13px;
+  border-radius: 7px;
+  gap: 6px;
+  padding: 5px 10px;
+  color: #c3d8d8;
+}
+.toolBadges button svg {
+  width: 15px;
+  height: 15px;
+}
+.actionStats {
+  justify-content: space-around;
+}
+.actionStats button {
+  flex: 1;
+  font-size: 14px;
+  color: var(--dim);
+}
+.actionStats button + button {
+  border-left: 1px solid #374344;
+}
+.actionStats b {
+  font-size: 21px;
+  font-weight: 620;
+}
+.actionStats button[aria-pressed='true'],
+.actionStats button:hover,
+.toolBadges button:hover {
+  color: var(--accent);
+}
+.quickFind button {
+  display: flex;
+  width: 100%;
+  padding: 9px;
+  gap: 10px;
+  justify-content: flex-start;
+  font-size: 15px;
+  border-radius: 8px;
+}
+.quickFind button small {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.quickFind button:hover {
+  background: #233235;
+}
+.quickFind h4 {
+  color: var(--dim);
+  font-size: 13px;
+}
+.sheet {
+  background: #161e22;
+  border-radius: 16px;
+  box-shadow: 0 24px 88px #0006;
+}
+.sheet::backdrop {
+  background: #05090bb5;
+  backdrop-filter: blur(3px);
+}
+.sheet.side {
+  border-radius: 0;
+  width: min(500px, 100vw);
+}
+.sheet.wide {
+  width: min(780px, 95vw);
+}
+.sheet button,
+.sheet input,
+.sheet textarea,
+.sheet select {
+  border-radius: 8px;
+}
+.sheet .primary,
+.sheet .send {
+  color: #062c23;
+}
+.sheet .symbol,
+.tag,
+.selected,
+.seg .selected,
+.segments .selected,
+.participants .picked,
+.facegrid .picked,
+.templateGrid .picked,
+.subnets .netOn {
+  color: #79e3c6;
+  background: #193931;
+  border-color: #306454;
+}
+.sheetHead .portrait,
+.resumeHead .portrait,
+.profileLine .face,
+.greet .face {
+  border-radius: 23%;
+}
+.facegrid.headshots {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.facegrid.headshots button {
+  width: 100%;
+  justify-content: center;
+  padding: 5px 0;
+}
+.facegrid.headshots .face {
+  max-width: 85%;
+  height: auto !important;
+  aspect-ratio: 1;
+}
+.faces .face {
+  border: 2px solid #192428;
+}
+.sheet .hint,
+.sheet .note {
+  line-height: 1.62;
+}
+.sheet .threadBody {
+  overscroll-behavior: contain;
+}
+.sheet .suggestion,
+.sheet .bubble,
+.sheet .paper {
+  background: #202b30;
+}
+.sheet .mine .bubble {
+  background: #1a5046;
+  color: #edfffb;
+}
+.sheet .bubble {
+  font-size: 15px;
+}
+.sheet .foot,
+.sheet .sheetHead {
+  padding-block: 17px;
+}
+.sheet .seg {
+  background: var(--input);
+}
+.sheet .note {
+  background: #1d292e;
+  border-color: #303e42;
+  color: #bdcdd2;
+}
+.sheet :is(.job, .template, .participants button):not(.picked) {
+  background: #1c2529;
+  border-color: #303b40;
+}
+.sheet :is(.job, .template, .participants button):hover {
+  background: #243334;
+  border-color: #476862;
+}
+.sheet .chatActions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (min-width: 861px) {
+  .railClosed aside {
+    display: none;
+  }
+}
+@media (max-height: 850px) and (min-width: 861px) {
+  .brand {
+    height: 65px;
+  }
+  .jump {
+    height: 35px;
+  }
+  nav {
+    margin-top: 15px;
+    padding-bottom: 11px;
+  }
+  .navbtn {
+    height: 38px;
+    margin-bottom: 2px;
+  }
+  .teamHead {
+    padding-block: 8px 2px;
+  }
+  .workerLink {
+    min-height: 42px;
+    padding-block: 5px;
+  }
+  footer {
+    padding-block: 5px 10px;
+  }
+  footer .navbtn {
+    margin-bottom: 7px;
+  }
+  footer .account {
+    padding-top: 11px;
+  }
+  .topLine {
+    height: 58px;
+  }
+  .homeContent {
+    padding-top: 24px;
+  }
+  .officeBanner {
+    min-height: 186px;
+    padding-block: 22px;
+    background-position: center 43%;
+  }
+  .sectionHead {
+    margin: 23px 0 12px;
+  }
+  .teamCard {
+    padding-block: 16px 12px;
+  }
+  .cardControls {
+    margin-top: 13px;
+  }
+  .taskRow {
+    height: 52px;
+  }
+}
+@media (max-width: 1150px) {
+  :root {
+    --edge: 24px;
+  }
+  aside {
+    flex-basis: 213px;
+  }
+  .sideScroll,
+  footer {
+    padding-inline: 11px;
+  }
+  .toolsTop,
+  .crumbs {
+    gap: 10px;
+  }
+  .workerLink {
+    gap: 9px;
+    padding-inline: 9px;
+  }
+  .workerLink small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 860px) {
+  .desktopToggle,
+  .crumbs > .divider {
+    display: none;
+  }
+  aside {
+    width: 268px;
+    background: #131a1e;
+  }
+  .brand {
+    height: 65px;
+  }
+  .toolsTop {
+    gap: 12px;
+  }
+  .topLine {
+    height: 58px;
+  }
+  .toolsTop .mobile {
+    width: 26px;
+  }
+  .homeContent {
+    padding-top: 21px;
+  }
+}
+@container (max-width:890px) {
+  .cardControls {
+    gap: 5px;
+  }
+  .cardControls button:first-child {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .teamCard {
+    padding-inline: 9px;
+  }
+  .cardControls button:last-child {
+    width: 30px;
+  }
+  .more {
+    right: 2px;
+    top: 3px;
+  }
+  .tableLine {
+    grid-template-columns: minmax(0, 1fr) 16% 15% 123px 12px;
+    gap: 9px;
+  }
+  .taskOwner {
+    gap: 5px;
+  }
+  .ownerFaces .portrait:nth-child(n + 3) {
+    display: none;
+  }
+  .updated {
+    font-size: 12.5px;
+  }
+  .officeBanner {
+    min-height: 190px;
+  }
+}
+@container (max-width:740px) {
+  .staffGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .teamCard {
+    padding: 16px 13px 12px;
+  }
+  .personalPhoto .face {
+    max-width: 54px;
+    max-height: 54px;
+  }
+  .cardControls {
+    margin-top: 13px;
+  }
+  .tableLine {
+    grid-template-columns: minmax(0, 1fr) 20% 18% 15px;
+  }
+  .updated,
+  .tableLabels span:last-child {
+    display: none;
+  }
+  .bioLines > div {
+    grid-template-columns: 82px 1fr;
+  }
+  .resumeHead .flex {
+    width: 100%;
+  }
+}
+@container (max-width:570px) {
+  .staffGrid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    margin-inline: calc(-1 * var(--edge));
+    padding: 0 var(--edge) 3px;
+    scrollbar-width: none;
+  }
+  .teamCard {
+    flex: 0 0 min(162px, 43cqw);
+    scroll-snap-align: center;
+    padding: 17px 10px 12px;
+  }
+  .staffMenu {
+    right: 2px;
+  }
+  .staffMenu button {
+    font-size: 13px;
+    padding: 9px 8px;
+  }
+  .more {
+    top: 5px;
+    right: 4px;
+  }
+  .cardPerson {
+    gap: 8px;
+  }
+  .cardIdentity b {
+    font-size: 16px;
+  }
+  .cardIdentity small {
+    font-size: 13px;
+  }
+  .cardControls button {
+    height: 34px;
+  }
+  .cardControls button:last-child {
+    width: 34px;
+  }
+  .personalPhoto i {
+    bottom: 1px;
+    right: 0;
+    width: 14px;
+    height: 14px;
+  }
+  .sectionHead {
+    margin: 22px 0 10px;
+  }
+  .sectionHead h2 {
+    font-size: 18px;
+  }
+  .sectionHead h2 span {
+    font-size: 15px;
+  }
+  .sectionHead .flex {
+    gap: 9px;
+  }
+  .subAction {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .subAction svg {
+    width: 15px;
+  }
+  .officeBanner {
+    background-image:
+      linear-gradient(90deg, #081e27ed, #0d242dbc 35%, #10202111 98%), url('/seoul.webp');
+    background-position: 64% 50%;
+    min-height: 180px;
+    padding: 21px;
+  }
+  .officeBanner h1 {
+    font-size: 27px;
+    margin: 8px 0 22px;
+    max-width: 100%;
+  }
+  .dateLine {
+    font-size: 12.5px;
+    gap: 6px;
+  }
+  .dateLine svg {
+    width: 14px;
+  }
+  .bannerActions {
+    gap: 7px;
+  }
+  .bannerActions button {
+    font-size: 13.5px;
+    gap: 5px;
+    height: 37px;
+    padding: 0 12px;
+  }
+  .officeSwitch {
+    top: 14px;
+    right: 12px;
+    font-size: 11.5px;
+    padding: 0 7px;
+    height: 27px;
+    gap: 4px;
+  }
+  .officeSwitch svg {
+    width: 12px;
+  }
+  .officeSwitch svg:last-child {
+    display: none;
+  }
+  .tableLabels {
+    display: none;
+  }
+  .taskRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'title status' 'owner owner';
+    height: auto;
+    min-height: 77px;
+    gap: 6px 9px;
+    padding: 12px 13px;
+    position: relative;
+  }
+  .jobTitle {
+    grid-area: title;
+    gap: 7px;
+    font-size: 14px;
+  }
+  .jobTitle svg {
+    display: none;
+  }
+  .taskOwner {
+    grid-area: owner;
+    gap: 7px;
+    font-size: 12.5px;
+    max-width: 45%;
+  }
+  .updated {
+    display: block;
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+    font-size: 12px;
+    max-width: 45%;
+  }
+  .ownerFaces .portrait {
+    max-width: 21px;
+    max-height: 21px;
+  }
+  .stage {
+    grid-area: status;
+    font-size: 11.5px;
+    padding: 4px 7px;
+  }
+  .taskArrow {
+    display: none;
+  }
+  .jobTable > .taskRow:first-of-type {
+    border-top: 0;
+  }
+  .emptyTeam {
+    width: 100%;
+  }
+  .resumeHead {
+    gap: 13px;
+  }
+  .resumeHead .face {
+    max-width: 66px;
+    max-height: 66px;
+  }
+  .resumeHead h1 {
+    font-size: 23px;
+  }
+  .resumeHead button {
+    font-size: 13px;
+    height: 36px;
+    padding: 0 9px;
+    gap: 6px;
+  }
+  .resumeHead .soft:last-child {
+    width: 36px;
+  }
+  .resumeHead .flex {
+    margin-top: 10px;
+    gap: 6px;
+  }
+  .actionStats button {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .actionStats b {
+    font-size: 17px;
+  }
+  .bioLines {
+    margin: 19px 0;
+  }
+  .bioLines > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+@media (max-width: 620px) {
+  :root {
+    --edge: 16px;
+  }
+  .topLine {
+    height: 55px;
+    gap: 5px;
+  }
+  .toolsTop,
+  .crumbs {
+    gap: 7px;
+  }
+  .crumbs b {
+    max-width: 25vw;
+    font-size: 15px;
+  }
+  .crumbs .workspaceName,
+  .crumbs > svg,
+  .toolsTop .divider {
+    display: none;
+  }
+  .toolsTop .tourBtn,
+  .toolsTop .modeSwitch {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .toolsTop .modeSwitch {
+    padding-inline: 8px;
+  }
+  .tourBtn svg {
+    width: 15px;
+  }
+  .homeContent {
+    padding-top: 16px;
+  }
+  .sheet.wide,
+  .sheet.side,
+  .sheet {
+    width: 100vw;
+    border-radius: 15px 15px 0 0;
+  }
+  .sheet .foot,
+  .sheet .sheetHead {
+    padding: 13px 15px;
+    gap: 8px;
+  }
+  .sheet .foot {
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .sheet .foot button {
+    padding-inline: 11px;
+  }
+  .sheet .toolbar {
+    gap: 7px;
+  }
+  .sheet .tag {
+    font-size: 12px;
+    padding: 6px 7px;
+  }
+  .sheet .slim {
+    font-size: 13px;
+  }
+  .sheet .toolbar .muted {
+    font-size: 12px;
+  }
+  .sheet .composer textarea {
+    font-size: 16px;
+  }
+  .roomBar {
+    gap: 4px;
+  }
+  .roomBar .slim {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+  .roomBar svg {
+    width: 15px;
+  }
+}
+@media (max-width: 375px) {
+  :root {
+    --edge: 12px;
+  }
+  .toolsTop .tourBtn svg,
+  .sectionHead .divider {
+    display: none;
+  }
+  .crumbs b {
+    max-width: 21vw;
+  }
+  .cardControls button:first-child {
+    font-size: 12px;
+  }
+  .cardControls button:first-child svg {
+    display: none;
+  }
+  .officeBanner {
+    padding-inline: 14px;
+  }
+  .sectionHead .flex {
+    gap: 6px;
+  }
+  .sheet .foot button {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+}
+.connectionSummary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 16px;
+}
+.connectionSummary > div {
+  padding: 12px 6px;
+  text-align: center;
+  background: #1d282c;
+  border-radius: 8px;
+}
+.connectionSummary small {
+  font-size: 12px;
+}
+.connectionSummary b {
+  display: block;
+  font-size: 16px;
+  margin-top: 4px;
+}
+.netMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #a7b9bd;
+  flex-wrap: wrap;
+  font-size: 13px;
+  margin-top: 5px;
+}
+.netMeta span + span,
+.speakerList button small {
+  color: var(--accent);
+}
+.meetingStrip {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--input);
+}
+.speakerList {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+}
+.speakerList button {
+  font-size: 13px;
+  color: #bbced1;
+  padding: 5px 8px;
+  opacity: 1;
+  border: 1px solid transparent;
+}
+.speakerList button.speaking {
+  background: #183730;
+  border-color: #2e6859;
+}
+.meetingStrip .textBtn {
+  font-size: 13px;
+}
+@media (max-width: 620px) {
+  .meetingStrip {
+    padding: 6px 12px;
+  }
+  .meetingStrip .textBtn svg {
+    display: none;
+  }
+}

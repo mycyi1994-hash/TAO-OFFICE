@@ -1,0 +1,9 @@
+
+> tao-office@0.1.0 test:browser
+> node tests/browser.mjs
+
+PASS profile, appearance, reload, chat, delegation, revision and approval
+PASS meeting, speaker selection, minutes and search
+PASS ten staff, seat swap, capacity, template and undo
+PASS reconciliation, no SN19, hold, memory isolation, EN walkthrough
+PASS offline file, responsive widths 320–1440, mobile chat and campaign, zero provider POSTs

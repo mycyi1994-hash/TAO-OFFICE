@@ -1,0 +1,357 @@
+import { strict as assert } from 'node:assert'
+import { test, afterEach, beforeEach } from 'node:test'
+import { decode, contract, generate, receipts, community, research, safeURL } from '../lib/providers.ts'
+import { vault, digest } from '../lib/vault.ts'
+const original = globalThis.fetch
+beforeEach(() => {
+  globalThis.fetch = () => {
+    throw Error('External requests forbidden')
+  }
+})
+afterEach(() => {
+  globalThis.fetch = original
+})
+const tx = '0x' + 'b'.repeat(64)
+const blockHash = '0x' + 'c'.repeat(64)
+const from = '0x' + '1'.repeat(40),
+  to = '0x' + '2'.repeat(40)
+const topic = (a) => '0x' + '0'.repeat(24) + a.slice(2)
+const event = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+const log = {
+  address: contract,
+  topics: [event, topic(from), topic(to)],
+  logIndex: '0x1',
+  data: '0x' + (10000000).toString(16).padStart(64, '0'),
+}
+const receipt = { transactionHash: tx, blockHash, status: '0x1', blockNumber: '0xa', logs: [log] }
+const expected = { key: '8453:' + tx + ':1', to, amount: 10000000 }
+const credentials = {
+  DESEARCH_API_KEY: 'example',
+  MACROCOSMOS_API_KEY: 'example',
+  CHUTES_MODEL: 'small',
+  CHUTES_API_KEY: 'example',
+  HIPPIUS_ACCESS_KEY: 'test',
+  HIPPIUS_SECRET_KEY: 'dummy',
+  HIPPIUS_BUCKET: 'test-private',
+}
+test('decode / Base native USDC and Transfer sender', () => {
+  assert.deepEqual(decode(receipt, tx, from), [expected])
+  assert.deepEqual(decode(receipt, tx, to), [])
+  assert.throws(() => decode({ ...receipt, status: '0x0' }, tx, from))
+  assert.throws(() => decode(receipt, blockHash, from))
+})
+test('decode / repeated TX with distinct indices is preserved', () => {
+  const items = decode({ ...receipt, logs: [log, { ...log, logIndex: '0x2' }] }, tx, from)
+  assert.equal(items.length, 2)
+  assert.notEqual(items[0].key, items[1].key)
+})
+for (const [name, fragment] of [
+  ['non-USDC contract', { address: from }],
+  ['removed', { removed: true }],
+  ['wrong event', { topics: [tx, topic(from), topic(to)] }],
+  ['bad topic padding', { topics: [event, tx, topic(to)] }],
+  ['extra topic', { topics: [event, topic(from), topic(to), tx] }],
+  ['malformed amount', { data: '0x18' }],
+  ['zero amount', { data: '0x' + '0'.repeat(64) }],
+])
+  test('decode / ignores ' + name, () =>
+    assert.deepEqual(decode({ ...receipt, logs: [{ ...log, ...fragment }] }, tx, from), []),
+  )
+for (const [name, fragment] of [
+  ['oversized amount', { data: '0x' + 'f'.repeat(64) }],
+  ['no log index', { logIndex: 'invalid' }],
+])
+  test('decode / blocks ' + name, () =>
+    assert.throws(() => decode({ ...receipt, logs: [{ ...log, ...fragment }] }, tx, from)),
+  )
+function rpc(opts = {}) {
+  let calls = []
+  globalThis.fetch = async (url, init) => {
+    assert.equal(url, 'https://rpc-base.blockmachine.io')
+    assert.equal(init.redirect, 'manual')
+    const { method, params } = JSON.parse(init.body)
+    calls.push(method)
+    if (opts.badFirst && calls.length === 1) return new Response('', { status: 503 })
+    const result =
+      method === 'eth_chainId'
+        ? opts.net || '0x2105'
+        : method === 'eth_getTransactionReceipt'
+          ? opts.pending
+            ? null
+            : opts.receipt || receipt
+          : params[0] === 'finalized'
+            ? { number: opts.finalized || '0xc' }
+            : { timestamp: opts.time || '0x3e8', hash: opts.hash || blockHash }
+    return Response.json({ result })
+  }
+  return calls
+}
+test('SN19 / finalized receipt, input dedupe and keyless URL', async () => {
+  const calls = rpc()
+  const v = await receipts({}, [tx, tx.toUpperCase()], from, 1000, 1000)
+  assert.equal(v.duplicates, 1)
+  assert.deepEqual(v.logs, [expected])
+  assert.deepEqual(calls, [
+    'eth_chainId',
+    'eth_getBlockByNumber',
+    'eth_getTransactionReceipt',
+    'eth_getBlockByNumber',
+  ])
+})
+test('SN19 / transient RPC failure retries a read', async () => {
+  const calls = rpc({ badFirst: true })
+  assert.equal((await receipts({}, [tx], from, 999, 1001)).logs.length, 1)
+  assert.equal(calls.length, 5)
+})
+for (const [name, opts] of [
+  ['wrong chain', { net: '0x1' }],
+  ['missing finality', { finalized: 'no' }],
+])
+  test('SN19 / rejects ' + name, async () => {
+    rpc(opts)
+    await assert.rejects(() => receipts({}, [tx], from, 999, 1001))
+  })
+for (const [name, opts] of [
+  ['missing TX', { pending: true }],
+  ['not finalized', { finalized: '0x1' }],
+  ['reorg', { hash: tx }],
+  ['outside period', { time: '0xff' }],
+  ['bad block number', { receipt: { ...receipt, blockNumber: 'nan' } }],
+  ['reverted TX', { receipt: { ...receipt, status: '0x0' } }],
+])
+  test('SN19 / flags ' + name, async () => {
+    rpc(opts)
+    const r = await receipts({}, [tx], from, 999, 1001)
+    assert.equal(r.logs.length, 0)
+    assert.equal(r.issues.length, 1)
+  })
+test('SN13 / deduplicates posts and masks handles', async () => {
+  const info = {}
+  globalThis.fetch = async (url, init) => {
+    assert.equal(new URL(url).hostname, 'constellation.api.cloud.macrocosmos.ai')
+    const q = JSON.parse(init.body)
+    assert.equal(q.source, 'X')
+    assert.equal(q.limit, 100)
+    assert(q.startDate)
+    return Response.json({
+      data: [
+        { content: '@chris when?', uri: 'https://x.com/user/status/9' },
+        { content: '@someone when?', url: 'https://twitter.com/user/status/9?utm=test' },
+        { content: 'RT @name money?' },
+      ],
+    })
+  }
+  const list = await community(credentials, 'Orbit', 3, info)
+  assert.equal(list.length, 1)
+  assert.equal(list[0].url, 'https://x.com/i/status/9')
+  assert.equal(info.items, 1)
+  assert.doesNotMatch(list[0].excerpt, /@/)
+})
+test('SN13 / absence and provider error are separate', async () => {
+  globalThis.fetch = async () => Response.json({ data: [] })
+  assert.deepEqual(await community(credentials, 'word'), [])
+  globalThis.fetch = async () => new Response('', { status: 429 })
+  await assert.rejects(() => community(credentials, 'word'), /429/)
+})
+test('SN22 / pinned domain, full text, billing header and highlights', async () => {
+  const info = {}
+  let count = 0
+  globalThis.fetch = async (url, init) => {
+    const u = new URL(url)
+    count++
+    assert.equal(u.hostname, 'api.desearch.ai')
+    if (u.pathname === '/search') {
+      const q = JSON.parse(init.body)
+      assert.equal(q.count, 10)
+      assert.equal(q.query, 'site:example.org orbit')
+      return Response.json(
+        {
+          results: [
+            { title: 'one', url: 'https://example.org/terms', highlights: ['matched'] },
+            { title: 'excluded', url: 'https://example.org.bad.invalid/terms' },
+            { title: 'excluded', url: 'javascript:alert(1)' },
+            { title: 'two', url: 'https://www.example.org/archive', highlights: ['cached summary'] },
+          ],
+        },
+        { headers: { 'X-Desearch-Cost-Usd': '0.003' } },
+      )
+    }
+    assert.equal(u.pathname, '/web/extract')
+    if (u.searchParams.get('url').includes('archive')) return new Response('', { status: 404 })
+    return new Response('10 USDC per recipient', {
+      headers: { 'Content-Type': 'text/plain', 'X-Desearch-Cost-Usd': '0.001' },
+    })
+  }
+  const r = await research(credentials, 'orbit', 'example.org', info)
+  assert.equal(count, 3)
+  assert.equal(r.length, 2)
+  assert.equal(info.cost, 0.004)
+  assert(r[0].full)
+  assert.equal(r[0].excerpt, '10 USDC per recipient')
+  assert(!r[1].full)
+  assert.equal(r[1].excerpt, 'cached summary')
+})
+test('SN22 / reject unsafe sources', () => {
+  for (const x of [
+    'http://example.org',
+    'https://user:pw@example.org',
+    'https://127.0.0.1/',
+    'data:text/plain,xx',
+    'https://example.org:8080',
+    'https://localhost/',
+    'file:///bad',
+  ])
+    assert.equal(safeURL(x), '')
+})
+test('SN64 / whitelist fallback, IDs and token usage', async () => {
+  globalThis.fetch = async (url, init) => {
+    const q = JSON.parse(init.body)
+    assert.equal(q.model, 'small')
+    assert.equal(q.messages[0].role, 'system')
+    assert.equal(q.stream, false)
+    return Response.json({
+      id: 'model-request',
+      choices: [{ message: { content: 'Response' } }],
+      usage: { total_tokens: 70 },
+    })
+  }
+  const r = await generate(credentials, 'role', [], 'not-allowed')
+  assert.equal(r.tokens, 70)
+  assert.equal(r.requestId, 'model-request')
+  assert.equal(r.text, 'Response')
+})
+test('SN64 / charged requests do not retry silently', async () => {
+  let calls = 0
+  globalThis.fetch = async () => {
+    calls++
+    return new Response('', { status: 503 })
+  }
+  await assert.rejects(() => generate(credentials, 'role', []))
+  assert.equal(calls, 1)
+})
+test('SN75 / private paths, signature envelope and readback integrity', async () => {
+  const store = new Map(),
+    raw = JSON.stringify({ rule: 'KST and UTC' }),
+    id = await digest(raw)
+  globalThis.fetch = async (url, init) => {
+    const u = new URL(url)
+    assert.equal(u.hostname, 's3.hippius.com')
+    assert.match(init.headers.Authorization, /decentralized\/s3\/aws4_request/)
+    assert.doesNotMatch(url, /dummy|chris/)
+    if (init.method === 'PUT') {
+      store.set(url, init.body)
+      return new Response('')
+    }
+    if (!store.has(url)) return new Response('', { status: 404 })
+    return new Response(store.get(url))
+  }
+  await vault(credentials, 'chris', id, raw)
+  assert.equal(await vault(credentials, 'chris', id), raw)
+  await assert.rejects(() => vault(credentials, 'second-owner', id))
+  await assert.rejects(() => vault(credentials, 'chris', '../path'))
+})
+test('missing credentials fail before any outbound request', async () => {
+  let count = 0
+  globalThis.fetch = async () => {
+    count++
+    throw Error()
+  }
+  for (const f of [
+    () => community({}, 'x'),
+    () => research({}, 'x'),
+    () => generate({}, 'hello', []),
+    () => vault({}, 'u', 'abc'),
+  ])
+    await assert.rejects(f)
+  assert.equal(count, 0)
+})
+
+test('SN75 / optional read-only partner link contains no secret, roster or team rules', async () => {
+  const { partnerURL } = await import('../lib/vault.ts')
+  const store = new Map()
+  globalThis.fetch = async (url, init) => {
+    if (init.method === 'PUT') {
+      store.set(url, init.body)
+      return new Response('')
+    }
+    return new Response(store.get(url))
+  }
+  const payload = { summary: '9 matched', ledger: ['A01 10 USDC'], checkedAt: new Date().toISOString() }
+  const link = new URL(await partnerURL(credentials, 'owner', payload))
+  assert.equal(link.searchParams.get('X-Amz-Expires'), '900')
+  assert.equal(link.hostname, 's3.hippius.com')
+  assert.match(link.pathname, /\/report-[a-f0-9]{64}.json/)
+  assert.doesNotMatch(link.href, /dummy|9 matched|A01|owner/)
+  assert.equal([...store.values()][0].includes('rule'), false)
+  await assert.rejects(() => partnerURL(credentials, 'owner', { ...payload, summary: from }))
+})
+test('SN19 / public probe compares the same event from a receipt and the finalized log list', async () => {
+  const { publicProof } = await import('../lib/providers.ts')
+  globalThis.fetch = async (url, init) => {
+    const q = JSON.parse(init.body)
+    assert.equal(url, 'https://rpc-base.blockmachine.io')
+    const block = { number: '0xa', timestamp: '0x3e8', hash: blockHash }
+    const result =
+      q.method === 'eth_getLogs'
+        ? [{ ...log, transactionHash: tx }]
+        : q.method === 'eth_chainId'
+          ? '0x2105'
+          : q.method === 'eth_getTransactionReceipt'
+            ? receipt
+            : block
+    return Response.json({ result })
+  }
+  const r = await publicProof()
+  assert.equal(r.duplicateInputs, 1)
+  assert.equal(r.observedMicro, 10000000)
+  assert(r.matched)
+  assert(!JSON.stringify(r).includes(from) && !JSON.stringify(r).includes(to))
+})
+test('SN19 / public probe never synthesizes a transfer for an empty block', async () => {
+  const { publicProof } = await import('../lib/providers.ts')
+  globalThis.fetch = async (url, init) =>
+    Response.json({
+      result:
+        JSON.parse(init.body).method === 'eth_getLogs'
+          ? []
+          : { number: '0xa', timestamp: '0x3e8', hash: blockHash },
+    })
+  await assert.rejects(() => publicProof(), /찾지/)
+})
+
+test('SN13 / nested retweet flags and day boundaries do not influence the selected period', async () => {
+  const recent = new Date(Date.now() - 10000).toISOString()
+  const earlier = new Date(Date.now() - 86400000 * 2).toISOString()
+  globalThis.fetch = async () =>
+    Response.json({
+      status: 'success',
+      data: [
+        { content: 'When?', datetime: recent, tweet: { id: '156', is_retweet: true } },
+        { content: 'Claim?', datetime: recent, tweet: { id: '160', isRetweet: true } },
+        { content: 'How?', datetime: earlier, tweet: { id: '165' } },
+        { content: 'Where is my receipt?', datetime: recent, tweet: { id: '170' } },
+      ],
+    })
+  assert.equal((await community(credentials, 'word', 1)).length, 1)
+  assert.equal((await community(credentials, 'word', 3)).length, 2)
+})
+test('SN13 / an error inside a successful HTTP response does not mean zero questions', async () => {
+  globalThis.fetch = async () => Response.json({ status: 'error', data: [] })
+  await assert.rejects(() => community(credentials, 'word'), /SN13/)
+})
+
+test('Workers redirect handling / all adapters stop at a redirect and never resend credentials', async () => {
+  let count=0
+  globalThis.fetch=async(url,init)=>{
+    count++
+    assert.equal(init.redirect,'manual')
+    assert.notEqual(new URL(url).hostname,'redirect.invalid')
+    return new Response(null,{status:307,headers:{location:'https://redirect.invalid'}})
+  }
+  await assert.rejects(community(credentials,'test'), /307/)
+  await assert.rejects(research(credentials,'test'), /307/)
+  await assert.rejects(receipts(credentials,[tx],from,1,2), /307/)
+  await assert.rejects(generate(credentials,'test',[]), /307/)
+  await assert.rejects(vault(credentials,'owner','sample','body'),/Storage request failed/)
+  assert.equal(count,5)
+})

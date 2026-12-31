@@ -1,0 +1,3 @@
+{"elapsed":0,"rounds":1,"accepted":1,"stale":7,"restored":0,"uniqueOwners":1}
+{"elapsed":60,"rounds":31,"accepted":31,"stale":217,"restored":23,"uniqueOwners":8}
+Concurrent handler checks passed.

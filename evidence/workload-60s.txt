@@ -1,0 +1,3 @@
+{"elapsed":0,"edits":1,"conflicts":1,"events":10,"holds":1,"matched":0,"archived":1,"owners":1,"localP95Ms":136.55,"heapMB":15}
+{"elapsed":60,"edits":21,"conflicts":21,"events":206,"holds":17,"matched":4,"archived":8,"owners":6,"localP95Ms":40.62,"heapMB":15}
+Integrated simulation passed.

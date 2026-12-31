@@ -1,0 +1,26 @@
+{
+  "purpose": "Read-only integration check. Test rosters, no campaign or ownership claim.",
+  "rpc": "https://rpc-base.blockmachine.io",
+  "methods": [
+    "eth_getLogs",
+    "eth_chainId",
+    "eth_getBlockByNumber",
+    "eth_getTransactionReceipt"
+  ],
+  "chain": 8453,
+  "provider": "Blockmachine",
+  "block": 77346285,
+  "finalized": 77346285,
+  "time": "2026-12-30T19:40:32.000Z",
+  "hash": "0xdba1d36d06c4e174eb452e0c50fb9c4b5f22780f93ebabf7d3b88a41a726377c",
+  "logIndex": 1,
+  "observedMicro": 2451986840,
+  "duplicateInputs": 1,
+  "matched": true,
+  "exampleRoster": {
+    "oneAddress": true,
+    "secondMissing": false
+  },
+  "elapsedMs": 8384,
+  "observedAt": "2026-12-30T20:02:28.210Z"
+}
