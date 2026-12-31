@@ -4,6 +4,7 @@ import { err, type Desk } from './common'
 import { date, uid, type Job, type Staff } from './studio'
 import type { Source } from '../lib/providers'
 import { advance, flowJob, newFlow, type Flow, type Ports } from './flow'
+import { showDate, tr } from './lang'
 
 // Runs team work for the whole page. A run keeps going when its panel closes and
 // saves after every unit, so a stopped or reloaded run continues where it left off.
@@ -57,11 +58,17 @@ export function useFlows(d: Desk) {
       while (flow.phase !== 'done' && !halts.current.has(id)) {
         const now = desk.current
         if (now.live !== live)
-          throw Error('실행 모드가 바뀌어 멈췄습니다. 처음 맡긴 모드에서 이어서 진행해 주세요.')
+          throw Error(
+            tr(
+              '실행 모드가 바뀌어 멈췄습니다. 처음 맡긴 모드에서 이어서 진행해 주세요.',
+              'The mode changed, so the run stopped. Continue in the mode it started in.',
+            ),
+          )
         flow = await advance(flow, ports(now))
         if (!save(id, flow)) return
       }
-      if (flow.phase === 'done') desk.current.notify('팀 업무가 결재함에 올라왔어요.')
+      if (flow.phase === 'done')
+        desk.current.notify(tr('팀 업무가 결재함에 올라왔어요.', 'The team task is in Approvals.'))
     } catch (e) {
       save(id, { ...flow, error: err(e).slice(0, 300) })
     } finally {
@@ -71,18 +78,25 @@ export function useFlows(d: Desk) {
   }
   function create(request: string, lead: Staff, parent?: Job) {
     const now = desk.current
-    const job = flowJob(newFlow(request, lead.id), now.data.people, {
-      id: parent?.id ?? uid(),
-      date: date(),
-      mode: now.live ? '실시간' : '체험',
-      title: parent?.title,
-      revision: parent
-        ? [
-            ...(parent.revision || []),
-            '다시 배정 · ' + date() + '\n과거 결과 · ' + parent.body.slice(0, 3600),
-          ].slice(-20)
-        : [],
-    })
+    const job = flowJob(
+      newFlow(request, lead.id, now.lang === 'en' ? 'en' : undefined),
+      now.data.people,
+      {
+        id: parent?.id ?? uid(),
+        date: date(),
+        mode: now.live ? '실시간' : '체험',
+        title: parent?.title,
+        revision: parent
+          ? [
+              ...(parent.revision || []),
+              tr('다시 배정 · ', 'Reassigned · ') +
+                showDate(date()) +
+                tr('\n과거 결과 · ', '\nEarlier result · ') +
+                parent.body.slice(0, 3600),
+            ].slice(-20)
+          : [],
+      },
+    )
     now.update((db) => ({ ...db, jobs: [job, ...db.jobs.filter((j) => j.id !== job.id)].slice(0, 120) }))
     return job
   }

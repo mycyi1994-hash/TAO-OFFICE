@@ -26,6 +26,16 @@ Focus a task and press Space to preview it. Use the arrow keys to read the next 
 
 [Technical evidence and live test plan](docs/EVIDENCE.md) · [Pitch and pilot plan](docs/PITCH.md) · [Submission checklist](docs/RELEASE.md) · [한국어 가이드](docs/KOREAN.md)
 
+## English interface
+
+A browser that is not set to Korean opens the office in English. Add `?lang=en` or `?lang=ko` to force a language, or switch under **More** in the sidebar and in **Settings**. Korean remains the source language and the default for Korean browsers.
+
+The anonymous office is kept separately for each language, so English starts with English teammates, sample tasks and scripted demo replies. Stage, mode and date values are stored in one form and translated for display. Team tasks, meetings and reviews write their records in the language of the office. In live mode staff are asked to answer in English.
+
+The campaign check screen is still Korean. In English it opens the guided English version of the same exercise. Error messages returned by the server are Korean as well. An office created in Korean keeps its Korean names and records when viewed in English.
+
+[English home](docs/screens/english-home.png) · [Chat](docs/screens/english-chat.png) · [Team task](docs/screens/english-team-run.png) · [Review](docs/screens/english-review.png)
+
 ## Try the product
 
 1. Open **More** next to Settings in the left sidebar and choose **English tour**, or add `?tour=en` to its URL. The standalone demo also runs in an ordinary browser with JavaScript enabled. No keys are needed for the synthetic tour.
@@ -36,7 +46,7 @@ Focus a task and press Space to preview it. Use the arrow keys to read the next 
 
 ## Quick preview
 
-Use Node 24. After `npm ci && npm run build`, run `npm run preview` on a trusted machine. The preview binds port 3000 on all interfaces, uses local browser storage and allows a fixed, rate-limited public Base read. It has no D1 binding, login or paid provider keys. Stop it when finished. To run the UI suite, use another terminal with Chromium installed and run `npm run offline && APP_URL=http://127.0.0.1:3000/ npm run test:browser`. Set `CHROME` to the browser executable if it differs from /usr/bin/chromium. `npm run test:live` drives live mode on the same preview with every provider replaced by a local double. It checks mode switching, a reply cut off at the length limit, recovery after a failed speaker or summary and a live team run with search, failure and rework. `npm run test:team` runs team work in demo mode, including a revision request and a reload halfway.
+Use Node 24. After `npm ci && npm run build`, run `npm run preview` on a trusted machine. The preview binds port 3000 on all interfaces, uses local browser storage and allows a fixed, rate-limited public Base read. It has no D1 binding, login or paid provider keys. Stop it when finished. To run the UI suite, use another terminal with Chromium installed and run `npm run offline && APP_URL=http://127.0.0.1:3000/ npm run test:browser`. Set `CHROME` to the browser executable if it differs from /usr/bin/chromium. `npm run test:live` drives live mode on the same preview with every provider replaced by a local double. It checks mode switching, a reply cut off at the length limit, recovery after a failed speaker or summary and a live team run with search, failure and rework. `npm run test:team` runs team work in demo mode, including a revision request and a reload halfway. `npm run test:english` opens the app with an English browser, walks the main screens and fails on any leftover Korean.
 
 ## Local development
 
@@ -83,6 +93,7 @@ Choose **서브넷 연결 → 실시간 모드**. Configuration badges show avai
 | --- | --- |
 | `app/floor/`, `app/room.tsx` | Pixel desks, seated portraits, three Seoul views, seating, motion and meeting controls |
 | `app/people.tsx`, `teamForms.tsx` | Hiring, direct messages, meetings and delegated work |
+| `app/lang.ts`, `english.ts` | Interface language, display labels for stored values, English templates, sample tasks and demo replies |
 | `app/flow.ts`, `flowRunner.ts`, `teamRun.tsx` | Team run: plan, steps, review, one rework round, resume. `flow.ts` has no browser or provider access |
 | `app/campaign.tsx`, `audit.ts`, `studio.ts` | Research, integer accounting, approval conditions and evidence index |
 | `app/records.tsx`, `reviewData.tsx`, `admin.tsx` | Human review, exports, archive handoff and backup |

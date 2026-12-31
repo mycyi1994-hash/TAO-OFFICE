@@ -4,6 +4,7 @@ import { X, Check, ChevronDown, LoaderCircle, Copy } from 'lucide-react'
 import { exampleOffice } from './examples'
 import { officeSchema } from './models'
 import { Workspace, team, Staff, Job, Msg, demoReply, today, rulesFor } from './studio'
+import { tr, useLang, voiceLabel } from './lang'
 declare const OFFLINE_DEMO: boolean
 export const offline = typeof OFFLINE_DEMO !== 'undefined' && OFFLINE_DEMO
 export type ToolState = Record<string, boolean>
@@ -76,7 +77,7 @@ export function Sheet({
             {subtitle && <p>{subtitle}</p>}
           </div>
           {actions}
-          <button ref={close} className="icon" aria-label="닫기" onClick={onClose}>
+          <button ref={close} className="icon" aria-label={tr('닫기', 'Close')} onClick={onClose}>
             <X />
           </button>
         </div>
@@ -92,7 +93,7 @@ export function Notice({ message }: { message: string }) {
     </div>
   ) : null
 }
-export function Busy({ text = '처리 중' }: { text?: string }) {
+export function Busy({ text = tr('처리 중', 'Working') }: { text?: string }) {
   return (
     <span className="busy">
       <LoaderCircle className="rotating" size={17} />
@@ -113,18 +114,21 @@ export function DD({
   options,
   onChange,
   label,
+  show,
 }: {
   value: string
   options: string[]
   onChange: (x: string) => void
   label: string
+  // Text for an option when it differs from the stored value.
+  show?: (x: string) => string
 }) {
   return (
     <div className="dd">
       <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
         {options.map((op) => (
           <option key={op} value={op}>
-            {op}
+            {show ? show(op) : op}
           </option>
         ))}
       </select>
@@ -142,7 +146,13 @@ export function fileDownload(name: string, data: string, type = 'text/plain') {
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 5000)
 }
-export function CopyAction({ text, label = '복사' }: { text: string; label?: string }) {
+export function CopyAction({
+  text,
+  label = tr('복사', 'Copy'),
+}: {
+  text: string
+  label?: string
+}) {
   const [copied, set] = useState('')
   return (
     <button
@@ -150,10 +160,10 @@ export function CopyAction({ text, label = '복사' }: { text: string; label?: s
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text)
-          set('복사됨')
+          set(tr('복사됨', 'Copied'))
         } catch {
           fileDownload('TAO-Office.txt', text)
-          set('파일로 저장됨')
+          set(tr('파일로 저장됨', 'Saved as a file'))
         }
         setTimeout(() => set(''), 2000)
       }}
@@ -201,7 +211,9 @@ export async function api<K extends keyof ApiResponse>(
 ): Promise<ApiResponse[K]> {
   if (offline) {
     if (path === 'state' && !data) return { local: true, version: 0, tools: {} } as ApiResponse[K]
-    throw Error('오프라인 체험판에서는 실제 서비스에 연결하지 않아요.')
+    throw Error(
+      tr('오프라인 체험판에서는 실제 서비스에 연결하지 않아요.', 'The offline demo does not connect to real services.'),
+    )
   }
   const r = await fetch('/api/' + path, {
     method: data ? 'POST' : 'GET',
@@ -211,14 +223,16 @@ export async function api<K extends keyof ApiResponse>(
     signal: AbortSignal.timeout(56000),
   })
   const d = (await r.json()) as ApiResponse[K] & { error?: string }
-  if (!r.ok) throw Error(d.error || '요청을 처리할 수 없습니다.')
+  if (!r.ok) throw Error(d.error || tr('요청을 처리할 수 없습니다.', 'The request could not be handled.'))
   return d
 }
 export function err(e: unknown) {
-  return e instanceof Error ? e.message : '작업에 실패했습니다.'
+  return e instanceof Error ? e.message : tr('작업에 실패했습니다.', 'The action failed.')
 }
 export function useDesk() {
-  const localKey = offline ? 'tao-judge-1' : 'tao-local-1'
+  // The anonymous office is kept per language, so English starts with English people and tasks.
+  const lang = useLang()
+  const localKey = (offline ? 'tao-judge' : 'tao-local') + (lang === 'en' ? '-en' : '') + '-1'
   const [data, setData] = useState<Workspace>(() => exampleOffice()),
     current = useRef(data)
   const [probe, setProbe] = useState(false)
@@ -237,7 +251,7 @@ export function useDesk() {
     ? () => {
         update((db) => ({ ...db, ...oldTeam }))
         backup(null)
-        notify('이전 직원 구성을 복원했어요.')
+        notify(tr('이전 직원 구성을 복원했어요.', 'Restored the previous team.'))
       }
     : undefined
   const ver = useRef(0),
@@ -254,6 +268,7 @@ export function useDesk() {
   }
   useEffect(() => {
     let alive = true
+    loaded.current = false
     api('state')
       .then((x) => {
         if (!alive) return
@@ -268,7 +283,7 @@ export function useDesk() {
             next = JSON.parse(localStorage.getItem(localKey) || 'null')
           } catch {}
         }
-        if (!next) next = x.local ? exampleOffice() : team()
+        if (!next) next = x.local ? exampleOffice(lang) : team(0, lang)
         if (next) {
           const parsed = officeSchema.safeParse(next)
           if (!parsed.success) {
@@ -287,15 +302,17 @@ export function useDesk() {
     return () => {
       alive = false
     }
-  }, [localKey])
+  }, [localKey, lang])
   const update: StateUpdate = (f) => {
     if (!loaded.current) {
-      notify('데이터 연결을 먼저 확인해 주세요.')
+      notify(tr('데이터 연결을 먼저 확인해 주세요.', 'Check the data connection first.'))
       return
     }
     const d = f(current.current)
     if (!officeSchema.safeParse(d).success) {
-      notify('기록 형식을 확인하세요. 이전 상태를 유지했어요.')
+      notify(
+        tr('기록 형식을 확인하세요. 이전 상태를 유지했어요.', 'The record format is not valid. The previous state was kept.'),
+      )
       return
     }
     current.current = d
@@ -353,11 +370,14 @@ export function useDesk() {
     try {
       if (!live) {
         await new Promise((r) => setTimeout(r, 420))
-        return { text: demoReply(s, q, rule, hist, now.people, now.jobs), mode: '체험' }
+        return { text: demoReply(s, q, rule, hist, now.people, now.jobs, lang), mode: '체험' }
       }
-      if (!s.tools.includes(64) || !configs[64]) throw Error('SN64 사용 권한과 키를 확인하세요.')
+      if (!s.tools.includes(64) || !configs[64])
+        throw Error(tr('SN64 사용 권한과 키를 확인하세요.', 'Check the SN64 permission and key.'))
       if ((now.day === today() ? now.usage[s.id] || 0 : 0) >= s.limit)
-        throw Error(s.name + '의 일일 호출 한도에 도달했습니다.')
+        throw Error(
+          tr(s.name + '의 일일 호출 한도에 도달했습니다.', s.name + ' has reached the daily call limit.'),
+        )
       update((db) => {
         const u = db.day === today() ? db.usage : {}
         return { ...db, usage: { ...u, [s.id]: (u[s.id] || 0) + 1 }, day: today() }
@@ -368,16 +388,19 @@ export function useDesk() {
               ...s,
               memo: '',
               instructions: '',
-              name: '에디터',
-              skill: '공지 검토',
-              role: '문안 편집자',
-              voice: '간결한',
+              name: tr('에디터', 'Editor'),
+              skill: tr('공지 검토', 'Notice review'),
+              role: tr('문안 편집자', 'Copy editor'),
+              voice: tr('간결한', 'Concise'),
             }
-          : s,
+          : lang === 'en'
+            ? { ...s, voice: voiceLabel(s.voice) }
+            : s,
         query: q,
         history: publicOnly ? [] : hist.slice(-10),
         context: context.slice(0, 13600),
         rule: publicOnly ? '' : rule,
+        ...(lang === 'en' ? { lang } : {}),
       })
       return {
         text: v.text as string,
@@ -389,8 +412,8 @@ export function useDesk() {
             ' · ' +
             v.time +
             'ms · ID ' +
-            (v.requestId || '미제공').slice(0, 130) +
-            (v.truncated ? ' · 길이 한도에서 중단' : ''),
+            (v.requestId || tr('미제공', 'n/a')).slice(0, 130) +
+            (v.truncated ? tr(' · 길이 한도에서 중단', ' · stopped at the length limit') : ''),
         ],
         mode:
           'SN64 · ' +
@@ -424,6 +447,7 @@ export function useDesk() {
     calls,
     request,
     probe,
+    lang,
     keepTeam,
     undoTeam,
     discardUndo: () => backup(null),
@@ -431,5 +455,9 @@ export function useDesk() {
 }
 export type Desk = ReturnType<typeof useDesk>
 export function ModeTag({ live }: { live: boolean }) {
-  return <span className={'tag ' + (live ? 'mint' : '')}>{live ? '실시간' : '체험 모드'}</span>
+  return (
+    <span className={'tag ' + (live ? 'mint' : '')}>
+      {live ? tr('실시간', 'Live') : tr('체험 모드', 'Demo mode')}
+    </span>
+  )
 }

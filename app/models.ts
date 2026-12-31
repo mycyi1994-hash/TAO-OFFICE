@@ -91,6 +91,7 @@ const flowSchema = z.object({
   reviews: z.number().int().min(0).max(9),
   error: z.string().max(300).optional(),
   log: z.array(z.string().max(300)).max(30),
+  lang: z.literal('en').optional(),
 })
 const jobSchema = z.object({
   id: z.string().max(42),

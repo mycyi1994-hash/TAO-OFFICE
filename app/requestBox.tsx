@@ -2,6 +2,7 @@
 import { useRef, useState } from 'react'
 import { ArrowUp, ChevronDown, UsersRound, Workflow } from 'lucide-react'
 import { DotFace } from './dotFaces'
+import { tr } from './lang'
 
 export type RequestMode = 'chat' | 'task' | 'meeting' | 'team'
 type Colleague = { id: string; name: string; role: string; face: number }
@@ -38,29 +39,37 @@ export function RequestBox({
   const action =
     mode === 'task'
       ? confirmTask
-        ? '배정 확인'
-        : '업무 시작'
+        ? tr('배정 확인', 'Confirm assignment')
+        : tr('업무 시작', 'Start task')
       : mode === 'team'
         ? confirmTask
-          ? '진행 확인'
-          : '팀에 맡기기'
-        : '보내기'
+          ? tr('진행 확인', 'Confirm run')
+          : tr('팀에 맡기기', 'Hand to team')
+        : tr('보내기', 'Send')
   const hint =
     mode === 'task'
-      ? '담당자에게 맡길 일과 원하는 결과를 적어 주세요'
+      ? tr('담당자에게 맡길 일과 원하는 결과를 적어 주세요', 'Describe the task and the result you want')
       : mode === 'team'
-        ? '팀이 나눠서 처리할 일과 원하는 결과를 적어 주세요'
-        : '메시지를 입력하세요'
+        ? tr(
+            '팀이 나눠서 처리할 일과 원하는 결과를 적어 주세요',
+            'Describe the work for the team and the result you want',
+          )
+        : tr('메시지를 입력하세요', 'Type a message')
   const submit = () => {
     if (disabledSubmit || !employee) return
     send(draft.trim(), employee.id, mode)
   }
   return (
     <div className="requestArea">
-      <h1>{!employee ? '함께 일할 팀원을 추가하세요' : '어떤 일을 맡길까요?'}</h1>
+      <h1>
+        {!employee
+          ? tr('함께 일할 팀원을 추가하세요', 'Add teammates to work with')
+          : tr('어떤 일을 맡길까요?', 'What should the team work on?')}
+      </h1>
       {!employee ? (
         <button className="makeTeam" onClick={add}>
-          <UsersRound />팀 구성하기
+          <UsersRound />
+          {tr('팀 구성하기', 'Set up a team')}
         </button>
       ) : (
         <div className="requestBox">
@@ -71,7 +80,7 @@ export function RequestBox({
             value={draft}
             placeholder={hint}
             onChange={(ev) => write(ev.target.value)}
-            aria-label="요청 내용"
+            aria-label={tr('요청 내용', 'Request')}
             onKeyDown={(ev) => {
               if (ev.key !== 'Enter' || ev.shiftKey || ev.nativeEvent.isComposing || ev.keyCode === 229)
                 return
@@ -95,7 +104,7 @@ export function RequestBox({
               <ChevronDown />
               <select
                 value={employee.id}
-                aria-label="요청할 팀원"
+                aria-label={tr('요청할 팀원', 'Teammate')}
                 onChange={(ev) => {
                   if (ev.target.value === 'group') return group?.()
                   select(ev.target.value)
@@ -107,10 +116,12 @@ export function RequestBox({
                     {p.name} · {p.role}
                   </option>
                 ))}
-                {group && people.length > 1 && <option value="group">여러 명에게 배정…</option>}
+                {group && people.length > 1 && (
+                  <option value="group">{tr('여러 명에게 배정…', 'Assign to several…')}</option>
+                )}
               </select>
             </label>
-            <div className="requestModes" role="group" aria-label="요청 방법">
+            <div className="requestModes" role="group" aria-label={tr('요청 방법', 'Request type')}>
               <button
                 aria-pressed={mode === 'chat'}
                 onClick={() => {
@@ -118,7 +129,7 @@ export function RequestBox({
                   input.current?.focus()
                 }}
               >
-                대화
+                {tr('대화', 'Chat')}
               </button>
               <button
                 aria-pressed={mode === 'task'}
@@ -127,30 +138,33 @@ export function RequestBox({
                   input.current?.focus()
                 }}
               >
-                업무 지시
+                {tr('업무 지시', 'Assign')}
               </button>
               <button
                 className="teamMode"
                 aria-pressed={mode === 'team'}
-                aria-label="팀 업무"
-                title="총괄이 일을 나누고 팀이 차례로 처리한 뒤 결재함에 올립니다"
+                aria-label={tr('팀 업무', 'Team task')}
+                title={tr(
+                  '총괄이 일을 나누고 팀이 차례로 처리한 뒤 결재함에 올립니다',
+                  'The lead splits the work, the team handles it in turn, and it goes to Approvals',
+                )}
                 onClick={() => {
                   choose('team')
                   input.current?.focus()
                 }}
               >
                 <Workflow />
-                <span>팀 업무</span>
+                <span>{tr('팀 업무', 'Team task')}</span>
               </button>
               {mode === 'task' && group && (
                 <button
                   className="manyPeople"
-                  aria-label="새 업무"
-                  title="여러 명에게 배정"
+                  aria-label={tr('새 업무', 'New task')}
+                  title={tr('여러 명에게 배정', 'Assign to several')}
                   onClick={group}
                 >
                   <UsersRound />
-                  <span>공동 배정</span>
+                  <span>{tr('공동 배정', 'Co-assign')}</span>
                 </button>
               )}
             </div>
