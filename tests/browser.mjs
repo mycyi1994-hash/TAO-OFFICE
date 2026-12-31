@@ -36,7 +36,9 @@ const capture = async (name) => {
 }
 const layout = async () => {
   const bad = await page
-    .locator('html,main,.pageScroll,.sheetWrap,.sheetBody,.topLine')
+    .locator(
+      'html,main,.pf-header,.pf-tools,.pf-row,.pf-office,.pageScroll,.sheetWrap,.sheetBody,.topLine',
+    )
     .evaluateAll((items) =>
       items
         .filter((e) => e.scrollWidth > e.clientWidth + 2)
@@ -47,6 +49,34 @@ const layout = async () => {
 try {
   await ready(url)
   await capture('home')
+  await click('픽셀 오피스')
+  await btn('루나 좌석').waitFor()
+  assert.equal(await page.locator('.pf-desk').count(), 5)
+  await page.waitForLoadState('networkidle')
+  await capture('pixel-office')
+  await click('레오 좌석')
+  assert.match(await page.locator('.pf-member').innerText(), /레오/)
+  assert.match(await page.locator('.pf-command .pickBtn').innerText(), /레오/)
+  await page.locator('.pf-chat').click()
+  assert.match(await dialog.innerText(), /레오/)
+  await press('닫기')
+  await page.getByLabel('창밖 풍경').selectOption('2')
+  await click('확대')
+  assert.equal(await page.locator('.pf-percent').innerText(), '125%')
+  await click('화면에 맞추기')
+  await page.locator('.pf-command .pickBtn').click()
+  await page.locator('.pf-command .pop').getByText('민트').click()
+  assert.match(await page.locator('.pf-member').innerText(), /민트/)
+  await page.getByLabel('업무 지시', { exact: true }).fill('소셜 채널 의견을 정리해 줘')
+  await click('업무 지시하기')
+  assert.match(await dialog.innerText(), /민트/)
+  await press('닫기')
+  await ready(url + '?office=1')
+  await btn('루나 좌석').waitFor()
+  assert.equal(await page.getByLabel('창밖 풍경').inputValue(), '2')
+  await page.getByLabel('창밖 풍경').selectOption('0')
+  await page.locator('.pf-home').click()
+  console.log('PASS pixel office, deep link, chat, task, lighting, zoom and fit')
   await click('루나 프로필')
   await capture('profile')
   await click('직원 설정')
@@ -90,6 +120,10 @@ try {
   await press('회의 시작')
   await dialog.locator('.chatRow').nth(2).waitFor()
   await press('픽셀 보기')
+  await press('루나 진행자 선택')
+  assert.equal(await btn('루나 진행자 지정', dialog).getAttribute('aria-pressed'), 'true')
+  await press('레오 진행자 선택')
+  await capture('pixel-meeting')
   await press('접기')
   await capture('meeting')
   await press('회의록 결재')
@@ -106,6 +140,7 @@ try {
   assert.equal(await page.locator('.teamCard').count(), 10)
   assert(await btn('직원 채용').isDisabled())
   await click('픽셀 오피스')
+  assert.equal(await page.locator('.pf-desk').count(), 10)
   await click('자리 배치')
   const first = btn('루나 자리 선택')
   const before = await first.getAttribute('style')
@@ -167,6 +202,19 @@ try {
       : r.abort(),
   )
   await ready(mobile)
+  await click('픽셀 오피스')
+  for (const width of [1024, 861, 800, 670, 620, 390, 360, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    await layout()
+    if (width === 390) {
+      await capture('pixel-phone')
+      await page.locator('.pf-roster').getByText('민트').click()
+      assert.equal(await btn('민트 좌석').getAttribute('aria-pressed'), 'true')
+      await click('화면에 맞추기')
+      assert(await page.locator('.pf-scroll').evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
+    }
+  }
+  await page.locator('.pf-home').click()
   for (const width of [1440, 1024, 861, 820, 640, 390, 360, 320]) {
     await page.setViewportSize({ width, height: 844 })
     await layout()

@@ -2265,13 +2265,13 @@ details p,
 .scenes button i {
   height: 42px;
   border-radius: 7px;
-  background: linear-gradient(177deg, #574b9d, #ff99ad, #ffc575);
+  background: center/cover var(--pf-dusk);
 }
 .scenes button:nth-child(2) i {
-  background: linear-gradient(177deg, #578ade, #b8e5fa, #ffdfc6);
+  background: center/cover var(--pf-day);
 }
 .scenes button:nth-child(3) i {
-  background: linear-gradient(177deg, #161940, #293365, #7977a4);
+  background: center/cover var(--pf-night);
 }
 .scenes button[aria-pressed='true'] {
   background: #1a4844;

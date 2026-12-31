@@ -2,9 +2,14 @@ import { build } from 'esbuild'
 import { writeFileSync, readFileSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 const logo = 'data:image/svg+xml;base64,' + readFileSync('public/favicon.svg').toString('base64')
-const style = ['globals', 'workspace']
+const style = ['globals', 'workspace', 'floor/office']
   .map((name) => readFileSync('app/' + name + '.css', 'utf8'))
   .join('\n')
+  .replace(
+    /url\(['"]?\.\/([\w-]+\.webp)['"]?\)/g,
+    (_m, file) =>
+      'url(data:image/webp;base64,' + readFileSync('app/floor/' + file).toString('base64') + ')',
+  )
   .replace(
     /url\(['"]?\/([\w.-]+\.(webp|woff2))['"]?\)/g,
     (_match, file, ext) =>

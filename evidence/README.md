@@ -33,6 +33,12 @@ Only the saved public Blockmachine observation is an external service result. Th
 
 ## Workspace revision · 31 Dec 2026 KST
 
-Node 24.22.3, Linux. Typecheck, lint, [116 tests](workspace-tests.txt), offline and production builds passed. The 1,200-case comparison reproduced the committed JSON. [Playwright](browser.txt) exercised the production build in device mode. Chromium policy blocks file navigation here. The test serves the exact standalone HTML from memory with other requests aborted. See [screens](../docs/screens).
+Node 24.22.3, Linux. Typecheck, lint, [118 tests](workspace-tests.txt), offline and production builds passed. The 1,200-case comparison reproduced the committed JSON. [Playwright](browser.txt) exercised the production build in device mode. Chromium policy blocks file navigation here. The test serves the exact standalone HTML from memory with other requests aborted. See [screens](../docs/screens).
 
 Local simulations ran concurrently for 60 seconds each. [Ledger](endurance-60s.txt) checked 4,920 cases, [workflow](workload-60s.txt) held 17 of 21 runs, and [contention](contention-60s.txt) rejected 217 stale writes. Provider evidence is separate. See the [CLI](blockmachine-recheck.json) and [browser](blockmachine-ui.json) public reads. No paid API was used. The [final live recheck](blockmachine-final.json) and [demo](../docs/TAO-Office.mp4) show a subsequent observation. The checksums file covers the tracked snapshot excluding itself.
+
+## Pixel office verification
+
+Two additional tests check all team sizes from zero through ten, label clearance and seat swaps without changing the staff order or appearance. Run `npm test` with Node 24. Run `npm run offline`, start the production preview and run `APP_URL=http://127.0.0.1:3000/ npm run test:browser` in a second terminal.
+
+The [browser run](browser.txt) covers direct entry via `?office=1`, task routing, the profile and conversation flows, selecting a meeting lead, lighting persistence and mobile zoom. The scene uses three local WebP backgrounds and canvas workstations. Its monitor graphics are decorative. This UI check makes no new live subnet claims.

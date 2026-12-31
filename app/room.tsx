@@ -7,19 +7,19 @@ import {
   W,
   H,
   seatLocations,
-  avatar,
   starField,
   renderMeeting,
   loungePet,
 } from './art'
+import { drawHead } from './floor/pixels'
 import { Staff, colors } from './studio'
 
 export function PixelPortrait({ p, size = 38 }: { p: Staff; size?: number }) {
   const el = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const c = el.current?.getContext('2d')
-    if (c) avatar(c, p.color, p.hair)
-  }, [p.color, p.hair])
+    if (c) drawHead(c, {face:p.portrait??p.color,color:colors[p.color],hair:p.hair})
+  }, [p.portrait, p.color, p.hair])
   return (
     <span
       className="portrait"
@@ -30,7 +30,7 @@ export function PixelPortrait({ p, size = 38 }: { p: Staff; size?: number }) {
         borderColor: colors[p.color] + '46',
       }}
     >
-      <canvas ref={el} width="32" height="32" aria-hidden="true" />
+      <canvas ref={el} width="56" height="56" aria-hidden="true" />
     </span>
   )
 }

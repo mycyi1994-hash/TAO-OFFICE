@@ -2,9 +2,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Settings2, Send, UsersRound, FileCheck, ListChecks, ClipboardCheck } from 'lucide-react'
 import type { Source } from '../lib/providers'
-import { Staff, Msg, Job, uid, date, chatKey } from './studio'
+import { Staff, colors, Msg, Job, uid, date, chatKey } from './studio'
 import { Sheet, DD, Field, Busy, Notice, ModeTag, Desk, CopyAction, err } from './common'
-import { Portrait, Room } from './room'
+import { Portrait } from './room'
+import { PixelMeeting } from './floor/meeting'
 export function Composer({
   send,
   placeholder,
@@ -295,6 +296,7 @@ export function Chat({
   )
 }
 export function Meeting({
+  light,
   d,
   onClose,
   report,
@@ -304,6 +306,7 @@ export function Meeting({
   assigned,
   parent,
 }: {
+  light:number
   parent?: Job
   d: Desk
   onClose: () => void
@@ -589,18 +592,11 @@ export function Meeting({
             </button>)}</div>
             <button className="textBtn" aria-pressed={showRoom} onClick={()=>toggleRoom(!showRoom)}><UsersRound/>{showRoom?'접기':'픽셀 보기'}</button>
           </div>
-          {showRoom&&<div className="miniRoom">
-            <Room
-              people={roster}
-              meet
-              working={d.working}
-              open={(p) => {
-                if (!busy) setLead(p.id)
-              }}
-              move={() => {}}
-              hire={() => {}}
-            />
-          </div>}
+          {showRoom&&<PixelMeeting
+            team={roster.map((p)=>({id:p.id,name:p.name,role:p.role,seat:p.seat,face:p.portrait??p.color,
+              hair:p.hair,color:colors[p.color],busy:d.working.includes(p.id)}))}
+            light={light} selected={active?[active.id]:[]} disabled={!!busy||task} onPick={setLead}
+          />}
           <div className="sheetBody threadBody">
             <Dialogs msgs={hist} roster={roster} busy={busy} />
             <Notice message={pending ? '다음 발언에 반영 · ' + pending : ''} />

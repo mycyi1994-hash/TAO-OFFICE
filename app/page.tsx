@@ -21,16 +21,16 @@ import {
   Search,
   Globe2,
   Video,
-  UsersRound,
   Building2,
-  Box,
-  ArrowLeft,
   UserRound,
 } from 'lucide-react'
 import { Home, EmployeeHome, QuickFind, type Navigation } from './workspace'
-import { Staff, Job } from './studio'
+import { Staff, Job, colors } from './studio'
 import { useDesk, Sheet, Field, ModeTag } from './common'
-import { Portrait, Room, Sky } from './room'
+import { Portrait } from './room'
+import { clearOfficeShortcut } from './floor/entry'
+import { PixelOffice } from './floor/office'
+import { isExample, ownsJob, isLiveJob } from './examples'
 import { Hire, Template } from './teamForms'
 import { Chat, Meeting } from './people'
 import { Review, Jobs, Rules, NetworkPanel } from './records'
@@ -85,8 +85,14 @@ export default function Page() {
       toured.current = true
       if (new URLSearchParams(location.search).get('tour') === 'en')
         queueMicrotask(() => setView('tour'))
+      else if (new URLSearchParams(location.search).get('office') === '1')
+        queueMicrotask(() => {
+          clearOfficeShortcut()
+          choose(people[0]?.id ?? '')
+          display('office')
+        })
     }
-  }, [disable])
+  }, [disable, people])
   function go(v: Panel) {
     if (disable && v !== 'settings') return
     showSide(false)
@@ -163,8 +169,10 @@ export default function Page() {
       go('edit')
     },
     open(to) {
-      if (to === 'home' || to === 'office') home(to)
-      else if (to === 'meeting') setup('meeting')
+      if (to === 'home' || to === 'office') {
+        if (to === 'office') choose(people[0]?.id || '')
+        home(to)
+      } else if (to === 'meeting') setup('meeting')
       else go(to)
     },
   }
@@ -188,7 +196,21 @@ export default function Page() {
     ['rules', BookOpen, '회사 기억'],
     ['activity', ChartNoAxesCombined, '팀 활동'],
   ]
+  function setLighting(next: number) {
+    lightSet(next)
+    try {
+      localStorage.setItem('tao-light', String(next))
+    } catch {}
+  }
+  function setQuiet(value: boolean) {
+    still(value)
+    try {
+      localStorage.setItem('tao-still', value ? '1' : '0')
+    } catch {}
+  }
   const inOffice = screen === 'office'
+  const focus = director ?? people[0]
+  const currentJob = focus && jobs.find((j) => ownsJob(j, focus.id) && d.live === isLiveJob(j))
   const inProfile = screen === 'profile' && profile
   return (
     <div
@@ -248,10 +270,20 @@ export default function Page() {
           </div>
           {people.map((p) => (
             <button
-              className={'workerLink ' + (inProfile && person === p.id ? 'currentStaff' : '')}
-              title={p.name + ' 직원 홈'}
+              className={
+                'workerLink ' +
+                ((inProfile && person === p.id) || (inOffice && focus?.id === p.id)
+                  ? 'currentStaff'
+                  : '')
+              }
+              title={p.name + (inOffice ? ' 좌석으로 이동' : ' 직원 홈')}
               key={p.id}
-              onClick={() => nav.profile(p)}
+              onClick={() => {
+                if (inOffice) {
+                  choose(p.id)
+                  showSide(false)
+                } else nav.profile(p)
+              }}
             >
               <Portrait p={p} size={31} />
               <b>{p.name}</b>
@@ -328,117 +360,141 @@ export default function Page() {
           </div>
         </header>
         {inOffice ? (
-          <>
-            <Sky lighting={light} />
-            <div className="roomBar">
-              <button className="soft slim" onClick={() => home('home')}>
-                <ArrowLeft />팀 홈
-              </button>
-              <button className="soft slim" onClick={() => go('settings')}>
-                <Box />
-                공간 설정
-              </button>
-              <button className="primary slim" onClick={() => go('hire')} disabled={people.length >= 10}>
-                <Plus />
-                직원 추가
-              </button>
-            </div>
-            <div className="viewRoot">
-              <Room
-                people={people}
-                working={d.working}
-                open={chat}
-                move={swap}
-                hire={() => go('hire')}
-                quiet={quiet || !!view}
-                lighting={light}
-              />
-            </div>
-            <section className="command">
-              <div className="quick">
-                <button className="heroAction" onClick={() => go('campaign')}>
-                  <ScanLine />
-                  캠페인 점검
-                </button>
-                <button onClick={() => setup('meeting', question)}>
-                  <UsersRound />
-                  회의 소집
-                </button>
+          <div className="pageScroll" key="office">
+            <div className="homeContent taoFloor">
+              <PixelOffice
+                team={people.map((p) => ({
+                  id: p.id,
+                  name: p.name,
+                  role: p.role,
+                  seat: p.seat,
+                  color: colors[p.color],
+                  hair: p.hair,
+                  face: p.portrait ?? p.color,
+                  busy: d.working.includes(p.id),
+                }))}
+                selected={focus?.id}
+                onSelect={choose}
+                onMove={swap}
+                onHome={() => home('home')}
+                onAdd={() => go('hire')}
+                onMeeting={() => setup('meeting', question)}
+                onProfile={() => nav.profile(focus)}
+                onChat={() => chat(focus)}
+                renderFace={(p, size) => <Portrait p={people.find((x) => x.id === p.id)!} size={size} />}
+                light={light}
+                onLight={setLighting}
+                quiet={quiet}
+                onQuiet={setQuiet}
+                paused={!!view || side}
+                assignment={
+                  currentJob ? (
+                    <button onClick={() => report(currentJob)}>
+                      <small>
+                        {isExample(currentJob)
+                          ? '예시 업무'
+                          : isLiveJob(currentJob)
+                            ? '실시간 업무'
+                            : '체험 업무'}{' '}
+                        · {currentJob.stage}
+                      </small>
+                      <b>{currentJob.title}</b>
+                    </button>
+                  ) : (
+                    <button onClick={() => nav.assign(focus)}>
+                      <small>담당 업무</small>
+                      <b>새 업무 맡기기</b>
+                    </button>
+                  )
+                }
+              >
+                <section className="pf-command">
+                  <div className="promptRow">
+                    <button className="pickBtn" aria-expanded={pop} onClick={() => dropdown(!pop)}>
+                      {director ? <Portrait p={director} size={23} /> : <Users size={17} />}
+                      <span>{director?.name || '팀 전체'}</span>
+                      <ChevronDown size={14} />
+                    </button>
+                    {pop && (
+                      <>
+                        <button
+                          className="cover"
+                          aria-label="담당자 메뉴 닫기"
+                          onClick={() => dropdown(false)}
+                        />
+                        <div className="pop">
+                          <button
+                            onClick={() => {
+                              choose('')
+                              dropdown(false)
+                            }}
+                          >
+                            <Users />팀 전체
+                          </button>
+                          {people.map((p) => (
+                            <button
+                              key={p.id}
+                              onClick={() => {
+                                choose(p.id)
+                                dropdown(false)
+                                input.current?.focus()
+                              }}
+                            >
+                              <Portrait p={p} size={25} />
+                              {p.name}
+                              <small>{p.role}</small>
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                    <textarea
+                      ref={input}
+                      rows={1}
+                      placeholder={
+                        director
+                          ? director.name + '에게 맡길 업무를 입력하세요'
+                          : '팀에 맡길 업무를 입력하세요'
+                      }
+                      aria-label="업무 지시"
+                      maxLength={1400}
+                      value={question}
+                      onChange={(e) => setQuestion(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (!e.nativeEvent.isComposing && e.key === 'Enter' && !e.shiftKey) {
+                          e.preventDefault()
+                          submit()
+                        }
+                      }}
+                    />
+                    <button
+                      className="send"
+                      aria-label="업무 지시하기"
+                      title="업무 지시하기"
+                      disabled={disable}
+                      onClick={() => (question.trim() ? submit() : setup('task'))}
+                    >
+                      <Send size={19} />
+                    </button>
+                  </div>
+                </section>
+              </PixelOffice>
+              <div className="pf-links">
                 <button onClick={() => go('jobs')}>
                   <SquareCheckBig />
                   업무 확인
                 </button>
-              </div>
-              <div className="promptRow">
-                <button className="pickBtn" aria-expanded={pop} onClick={() => dropdown(!pop)}>
-                  {director ? <Portrait p={director} size={23} /> : <Users size={17} />}
-                  <span>{director?.name || '팀 전체'}</span>
-                  <ChevronDown size={14} />
+                <button onClick={() => go('campaign')}>
+                  <ScanLine />
+                  캠페인 점검
                 </button>
-                {pop && (
-                  <>
-                    <button
-                      className="cover"
-                      aria-label="담당자 메뉴 닫기"
-                      onClick={() => dropdown(false)}
-                    />
-                    <div className="pop">
-                      <button
-                        onClick={() => {
-                          choose('')
-                          dropdown(false)
-                        }}
-                      >
-                        <Users />팀 전체
-                      </button>
-                      {people.map((p) => (
-                        <button
-                          key={p.id}
-                          onClick={() => {
-                            choose(p.id)
-                            dropdown(false)
-                            input.current?.focus()
-                          }}
-                        >
-                          <Portrait p={p} size={25} />
-                          {p.name}
-                          <small>{p.role}</small>
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                )}
-                <textarea
-                  ref={input}
-                  rows={1}
-                  placeholder={
-                    director
-                      ? director.name + '에게 맡길 업무를 입력하세요'
-                      : '팀에 맡길 업무를 입력하세요'
-                  }
-                  aria-label="업무 지시"
-                  maxLength={1400}
-                  value={question}
-                  onChange={(e) => setQuestion(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (!e.nativeEvent.isComposing && e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault()
-                      submit()
-                    }
-                  }}
-                />
-                <button
-                  className="send"
-                  aria-label="업무 지시하기"
-                  title="업무 지시하기"
-                  disabled={disable}
-                  onClick={() => (question.trim() ? submit() : setup('task'))}
-                >
-                  <Send size={19} />
+                <button onClick={() => go('settings')}>
+                  <Settings2 />
+                  공간 설정
                 </button>
               </div>
-            </section>
-          </>
+            </div>
+          </div>
         ) : inProfile ? (
           <EmployeeHome d={d} p={profile} key={profile.id} nav={nav} />
         ) : (
@@ -461,6 +517,7 @@ export default function Page() {
       )}
       {(view === 'meeting' || view === 'task') && (
         <Meeting
+          light={light}
           parent={parent}
           d={d}
           initial={init}
@@ -520,32 +577,14 @@ export default function Page() {
             <h4>창밖 풍경</h4>
             <div className="scenes">
               {['노을', '아침', '심야'].map((s, i) => (
-                <button
-                  key={s}
-                  onClick={() => {
-                    lightSet(i)
-                    try {
-                      localStorage.setItem('tao-light', String(i))
-                    } catch {}
-                  }}
-                  aria-pressed={light === i}
-                >
+                <button key={s} onClick={() => setLighting(i)} aria-pressed={light === i}>
                   <i />
                   {s}
                 </button>
               ))}
             </div>
             <label className="toggle">
-              <input
-                type="checkbox"
-                checked={quiet}
-                onChange={(e) => {
-                  still(e.target.checked)
-                  try {
-                    localStorage.setItem('tao-still', e.target.checked ? '1' : '0')
-                  } catch {}
-                }}
-              />
+              <input type="checkbox" checked={quiet} onChange={(e) => setQuiet(e.target.checked)} />
               움직임 줄이기
             </label>
             <button className="job" onClick={() => go('network')}>
