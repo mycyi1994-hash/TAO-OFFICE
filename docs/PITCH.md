@@ -36,4 +36,4 @@ This is a proposed experiment. No customer count, revenue, signed partnership, l
 | 64–78 s | Restore SN19 and select Double payment. Show the progress announcement, FAQ and partner report. “A person approves what can be said today.” |
 | 78–90 s | Apply UTC and KST. “The next campaign remembers the correction. We want to pilot this with five recurring campaign operators and measure time, cost and mistakes.” |
 
-Before recording a live five-provider submission, run the full protocol in [EVIDENCE.md](EVIDENCE.md). Replace the status statement only with evidence from that run. Record the current UI for submission. This repository includes stills and an interactive tour.
+Before recording a live five-provider submission, run the full protocol in [EVIDENCE.md](EVIDENCE.md). Replace the status statement only with evidence from that run. The [75-second captioned demo](TAO-Office.mp4) uses timed browser captures of the current UI. It distinguishes a live SN19 read from the synthetic campaign and four simulated providers. It has no audio.

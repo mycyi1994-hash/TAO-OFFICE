@@ -8,7 +8,7 @@ TAO Office turns a brief into tasks for a small virtual team. For campaign close
 
 ![TAO Office team workspace](docs/screens/home.png)
 
-[Phone](docs/screens/phone.png) · [Profile](docs/screens/profile.png) · [Meeting](docs/screens/meeting.png) · [Ten seats](docs/screens/ten-seats.png) · [Review](docs/screens/campaign.png) · [Track 3 assessment](docs/JUDGING.md)
+[75-second demo](docs/TAO-Office.mp4) · [Phone](docs/screens/phone.png) · [Profile](docs/screens/profile.png) · [Meeting](docs/screens/meeting.png) · [Ten seats](docs/screens/ten-seats.png) · [Review](docs/screens/campaign.png) · [Track 3 assessment](docs/JUDGING.md)
 
 **Prototype validation.** A real read-only call to Blockmachine matched one public Base USDC log to its receipt. The other four integrations have production request code and local tests using simulated provider responses. They require service accounts and live validation. The example event, Orbit Days, is synthetic. No public launch, hackathon submission, traction or prize is claimed.
 
@@ -28,7 +28,7 @@ Use Node 24. After `npm ci && npm run build`, run `npm run preview` on a trusted
 
 ## Local development
 
-Use Node.js 24 and npm 11. A fresh install was checked on Linux with Node 24.24.0. Modern Chromium is recommended. Run the following from the extracted project directory.
+Use Node.js 24 and npm 11. This revision was tested on Linux with Node 24.22.3. Modern Chromium is recommended. Run the following from the extracted project directory.
 
 ```sh
 npm ci

@@ -29,7 +29,7 @@ const base = 'https://rpc-base.blockmachine.io'
 export class Failure extends Error {
   status?: number
 }
-const transient = (status: number) => [408, 502, 503, 504].includes(status)
+const transient = (status: number) => [408, 500, 502, 503, 504].includes(status)
 async function fetchReadOnly(url: string, init: RequestInit) {
   for (let attempt = 0; ; attempt++) {
     try {
@@ -67,7 +67,9 @@ async function call(
           ? '요청 한도를 확인하세요.'
           : res.status === 402
             ? '크레딧을 확인하세요.'
-            : '인증과 입력값을 확인하세요.'),
+            : res.status >= 500
+              ? '제공사 서버에 오류가 발생했습니다. 잠시 후 다시 시도하세요.'
+              : '인증과 입력값을 확인하세요.'),
     )
   return await res.json()
 }

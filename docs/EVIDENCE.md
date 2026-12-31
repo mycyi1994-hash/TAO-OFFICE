@@ -6,6 +6,8 @@ Snapshot dated 31 December 2026 in Seoul. Every value from Orbit Days is an exam
 
 The [CLI recheck](../evidence/blockmachine-recheck.json) matched 310 USDC in block 77,449,923, log 1. The [browser recheck](../evidence/blockmachine-ui.json) matched 52.236296 USDC in [block 77,453,862, log 11](https://basescan.org/tx/0x25e30f6418c7554306f76b0fc2eb684e2406b19a4f78cbde8b0efaf60d42a407#eventlog). The latter used the restricted preview, which proxies only four fixed, read-only RPC methods to Blockmachine. The 2,194 ms observation is one request. The default development Worker timed out behind the development network proxy.
 
+The [final recheck](../evidence/blockmachine-final.json) matched [Base block 77,461,527, log 0](https://basescan.org/tx/0xaeec53e596a15c6fcd3f1038a1d11a30dec669b025a4fe17d9703114ce35c527#eventlog). This block also appears in the demo video. An isolated preview launcher without the environment proxy failed to reach the provider. Run the preview in the normal shell with the appropriate outbound network. Only the read-only Blockmachine transport retries transient HTTP errors (up to two retries). No chargeable model request gets retried by that transport.
+
 ### Original observation
 
 [Blockmachine Base RPC](https://blockmachine.io/docs/base-rpc) returned an event for the [native USDC contract](https://developers.circle.com/stablecoins/usdc-contract-addresses) on chain 8453, block 77,346,285, log index 1. The [public transaction](https://basescan.org/tx/0xdba1d36d06c4e174eb452e0c50fb9c4b5f22780f93ebabf7d3b88a41a726377c#eventlog) had a matching receipt and block. The observed event carried 2,451,986,840 base units of USDC. One duplicate input hash was discarded.

@@ -71,7 +71,7 @@ function rpc(opts = {}) {
     assert.equal(init.redirect, 'manual')
     const { method, params } = JSON.parse(init.body)
     calls.push(method)
-    if (opts.badFirst && calls.length === 1) return new Response('', { status: 503 })
+    if (opts.badFirst && calls.length === 1) return new Response('', { status: opts.badFirst })
     const result =
       method === 'eth_chainId'
         ? opts.net || '0x2105'
@@ -98,8 +98,20 @@ test('SN19 / finalized receipt, input dedupe and keyless URL', async () => {
     'eth_getBlockByNumber',
   ])
 })
+test('SN19 / HTTP 500 retry is bounded and preserves the provider error', async () => {
+  const calls = rpc({ badFirst: 500 })
+  assert.equal((await receipts({}, [tx], from, 999, 1001)).logs.length, 1)
+  assert.equal(calls.length, 5)
+  let attempts = 0
+  globalThis.fetch = async () => {
+    attempts++
+    return new Response('', { status: 500 })
+  }
+  await assert.rejects(() => receipts({}, [tx], from, 999, 1001), /500 · 제공사 서버/)
+  assert.equal(attempts, 3)
+})
 test('SN19 / transient RPC failure retries a read', async () => {
-  const calls = rpc({ badFirst: true })
+  const calls = rpc({ badFirst: 503 })
   assert.equal((await receipts({}, [tx], from, 999, 1001)).logs.length, 1)
   assert.equal(calls.length, 5)
 })

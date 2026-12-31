@@ -24,4 +24,4 @@ Draft for the organizer via the official event page. It has not been sent.
 
 ## Current release boundary
 
-The prototype, offline exercise, evidence files and pitch are prepared for the owner. The source is intended for [TAO-OFFICE](https://github.com/mycyi1994-hash/TAO-OFFICE). No public product deployment, external outreach, social post, vote, entry submission, purchase, prize claim or fund transfer is included. No user interviews or production load test have been conducted. The archive readback test is a local simulation until credentials and a private bucket are supplied through a server environment.
+The prototype, offline exercise, evidence files, pitch and [demo video](TAO-Office.mp4) are ready for review. The source is available at [TAO-OFFICE](https://github.com/mycyi1994-hash/TAO-OFFICE). No public product deployment, external outreach, social post, vote, entry submission, purchase, prize claim or fund transfer is included. No user interviews or production load test have been conducted. The archive readback test is a local simulation until credentials and a private bucket are supplied through a server environment.
