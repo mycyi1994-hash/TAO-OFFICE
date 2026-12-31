@@ -2,12 +2,13 @@
 import { useState, useEffect, useRef } from 'react'
 import { Settings2, ChevronRight, Network, X } from 'lucide-react'
 import { TeamHome } from './teamHome'
-import { Directory, JobList, Brief, EmployeeHome, QuickFind, type Navigation } from './workspace'
+import { Directory, Brief, EmployeeHome, QuickFind, type Navigation } from './workspace'
 import { Staff, Job, colors } from './studio'
 import { useDesk, Sheet, Field, ModeTag } from './common'
 import { Portrait } from './room'
 import { clearOfficeShortcut } from './floor/entry'
 import { PixelOffice } from './floor/office'
+import { SeatReviews } from './floor/reviews'
 import { isExample, ownsJob, isLiveJob } from './examples'
 import { Hire, Template } from './teamForms'
 import { Chat, Meeting } from './people'
@@ -121,7 +122,6 @@ export default function Page() {
       ...db,
       people: db.people.map((p) => ({ ...p, seat: p.seat === a ? b : p.seat === b ? a : p.seat })),
     }))
-    d.notify('직원 자리를 바꿨어요.')
   }
   function home(to: 'home' | 'office' | 'profile') {
     if (disable) return
@@ -220,6 +220,7 @@ export default function Page() {
         nav={nav}
         drawer={side}
         menu={showSide}
+        draft={question}
         start={() => setup('task', question, '', undefined, undefined, draftKey)}
         search={() => go('search')}
         settings={() => go('settings')}
@@ -242,6 +243,9 @@ export default function Page() {
                   face: p.portrait ?? p.color,
                   busy: d.working.includes(p.id),
                 }))}
+                draftIds={people
+                  .filter((p) => drafts[(d.live ? 'live' : 'demo') + '/office/' + p.id]?.trim())
+                  .map((p) => p.id)}
                 selected={focus?.id}
                 onSelect={choose}
                 onMove={swap}
@@ -268,10 +272,12 @@ export default function Page() {
                             : '체험 업무'}{' '}
                         · {currentJob.stage}
                       </small>
-                      <b>{currentJob.title}</b>
+                      <b>
+                        {currentJob.title} <ChevronRight aria-hidden />
+                      </b>
                     </button>
                   ) : (
-                    <button onClick={() => nav.assign(focus)}>
+                    <button onClick={() => setup('task', question, '', undefined, owner?.id, draftKey)}>
                       <small>담당 업무</small>
                       <b>새 업무 맡기기</b>
                     </button>
@@ -280,23 +286,29 @@ export default function Page() {
               >
                 {brief}
               </PixelOffice>
-              {pending.length > 0 && (
-                <section className="floorNext">
-                  <header>
-                    <h2>
-                      팀 전체 검토 대기 <small>{pending.length}</small>
-                    </h2>
-                    <button className="ink-link" onClick={() => go('approval')}>
-                      결재함 열기 <ChevronRight />
-                    </button>
-                  </header>
-                  <JobList jobs={pending.slice(0, 3)} d={d} nav={nav} />
-                </section>
-              )}
+              {pending.length > 0 && <SeatReviews jobs={pending} member={focus} d={d} nav={nav} />}
             </div>
           </div>
         ) : inProfile ? (
-          <EmployeeHome d={d} p={profile} key={profile.id} nav={nav} />
+          <EmployeeHome
+            d={d}
+            p={profile}
+            key={draftKey}
+            nav={nav}
+            draft={question}
+            onFollowUp={(j) => {
+              const topic = question.trim()
+                ? question
+                : (
+                    '「' +
+                    j.title +
+                    '」의 후속 작업을 맡아 주세요.\n\n' +
+                    j.body.trim().slice(0, 960)
+                  ).slice(0, 1400)
+              if (!question.trim()) setDrafts((old) => ({ ...old, [draftKey]: topic }))
+              setup('task', topic, '', undefined, profile.id, draftKey)
+            }}
+          />
         ) : null}
       </TeamHome>
       {view === 'members' && <Directory d={d} nav={nav} close={close} />}
@@ -311,7 +323,7 @@ export default function Page() {
           close={close}
           edit={() => go('edit')}
           report={report}
-          batch={(q, v) => setup('task', q, v)}
+          batch={(q, v, receiver) => setup('task', q, v, undefined, receiver)}
         />
       )}
       {(view === 'meeting' || view === 'task') && (
@@ -330,7 +342,7 @@ export default function Page() {
           assigned={
             parent
               ? people.find((p) => p.id === parent.ownerId)?.id
-              : !del && view === 'task'
+              : view === 'task'
                 ? assignee
                 : undefined
           }

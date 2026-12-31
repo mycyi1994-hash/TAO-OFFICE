@@ -12,7 +12,7 @@ TAO Office turns a brief into tasks for a small virtual team. For campaign close
 
 [Screen review in Korean](docs/UX-REVIEW.ko.md) · [Assignment from chat](docs/screens/mobile-chat.png) · [Meeting notes](docs/screens/pixel-meeting.png)
 
-On the home page, scan the issue below each task title before opening the document. Choose a team member from the roster for their current assignment, most recent conversation and saved instructions. In the pixel office, selecting a desk brings up a work panel with that person's draft. In meetings, the facilitator can add decisions and deadlines directly to the minutes.
+Focus a task and press Space to preview it. Use the arrow keys to read the next item or Esc to close it. Open a team member to read a document beside their queue and prepare a follow-up. In the pixel office, select a desk to filter pending reviews or resume an unsent brief. Drafts last until reload. In chat, you can delegate selected checklist items to a teammate. Approval covers the entire reply. In meetings, save a quote and record an owner and a due date in the minutes. Assigning the task is a separate action.
 
 **Prototype validation.** A real read-only call to Blockmachine matched one public Base USDC log to its receipt. The other four integrations have production request code and local tests using simulated provider responses. They require service accounts and live validation. The example event, Orbit Days, is synthetic. No public launch, hackathon submission, traction or prize is claimed.
 

@@ -1,14 +1,26 @@
-Standalone HTML · Chromium · Node 24
+Chromium · Node 24 · standalone HTML · team-home.mjs and office-seats.mjs
+
 PASS readable type, tabular time, pixel scene and portraits, 18 sizes, no horizontal overflow, desktop alignment and sidebar
 PASS search focus, arrows, empty results, Korean IME, enter and return
+PASS roster, sidebar shortcuts, Space preview, arrows, Escape, status filter and draft resume
+PASS employee queue, source disclosure, follow-up with context, separate drafts and co-owner route
 PASS 10 dialogs, profile, office and sidebar controls
 PASS mobile navigation, no uncaught exceptions or network requests
+PASS member drafts, current work, shared tasks, empty filter and team reset
+PASS spatial keyboard navigation, explicit swap, undo
+PASS 16 widths, full room fit, phone seat selection, no network
 
-Production build · Chromium · read-only preview
+Production build · read-only preview · browser.mjs
 PASS home filter, assignee, cancelled draft and agenda handoff
 PASS pixel office, deep link, chat, task, lighting, zoom and fit
 PASS profile, appearance, reload, chat, delegation, revision and approval
-PASS meeting, speaker selection, minutes and search
+PASS meeting, speaker selection, mobile notes, excerpts, follow-ups and search
 PASS ten staff, seat swap, capacity, template and undo
 PASS reconciliation, no SN19, hold, memory isolation, EN walkthrough
+PASS mobile IME, checklist selection and delegated task scope and recipient
 PASS offline file, responsive widths 320–1440, mobile chat and campaign, zero provider POSTs
+
+Local Chromium interactions
+t 1440 no-preference initial CLS 0.0003 flow 0.0003 press opacity 0.78 search, detail, office toolbar, meeting, 0 POSTs OK
+t 390 no-preference initial CLS 0.0006 flow 0.0006 press opacity 0.78 search, detail, office toolbar, meeting, 0 POSTs OK
+t 320 reduce initial CLS 0.0007 flow 0.0007 press opacity 0.78 search, detail, office toolbar, meeting, 0 POSTs OK

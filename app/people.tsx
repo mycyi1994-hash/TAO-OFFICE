@@ -1,6 +1,20 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
-import { Check, Settings2, Send, UsersRound, FileCheck, ListChecks, ClipboardCheck } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  Check,
+  Settings2,
+  Send,
+  UsersRound,
+  FileCheck,
+  ListChecks,
+  ClipboardCheck,
+  ArrowRight,
+  ChevronDown,
+  Bookmark,
+  Plus,
+  X,
+  FileText,
+} from 'lucide-react'
 import type { Source } from '../lib/providers'
 import { Staff, colors, Msg, Job, uid, date, chatKey } from './studio'
 import { Sheet, DD, Field, Busy, Notice, Desk, CopyAction, err } from './common'
@@ -20,22 +34,30 @@ export function Composer({
   label?: string
 }) {
   const [q, set] = useState(initial)
+  const entry = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    const el = entry.current
+    if (!el || CSS.supports('field-sizing', 'content')) return
+    el.style.height = 'auto'
+    el.style.height = el.scrollHeight + 'px'
+  }, [q])
   function go() {
     if (!q.trim() || disabled) return
     send(q.trim())
     set('')
   }
   return (
-    <div className="composer">
+    <div className="composer messageInput">
       <textarea
+        ref={entry}
         aria-label={placeholder}
         placeholder={placeholder}
-        rows={2}
+        rows={1}
         maxLength={1400}
         value={q}
         onChange={(e) => set(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.nativeEvent.isComposing && !e.shiftKey) {
+          if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229 && !e.shiftKey) {
             e.preventDefault()
             go()
           }
@@ -53,34 +75,210 @@ export function Composer({
     </div>
   )
 }
+// Structured lines are opt-in. Free text and unrecognised lists stay intact.
+function phaseOf(line: string) {
+  const match = /^• +(.+?)　(.+)$/.exec(line)
+  return match ? { phase: match[1], item: match[2] } : undefined
+}
+function Answer({ text }: { text: string }) {
+  if (!text.includes('• ')) return <>{text}</>
+  return (
+    <>
+      {text.split('\n').map((line, i) => {
+        const step = phaseOf(line)
+        if (step)
+          return (
+            <div key={i} className="phase">
+              <b>{step.phase}</b>
+              <span>{step.item}</span>
+            </div>
+          )
+        return (
+          line && (
+            <div key={i} className={i === 0 ? 'answerTitle' : 'answerNote'}>
+              {line}
+            </div>
+          )
+        )
+      })}
+    </>
+  )
+}
+
+function Handoff({
+  result,
+  people,
+  sender,
+  submit,
+  batch,
+}: {
+  result: Msg
+  people: Staff[]
+  sender: Staff
+  submit: () => void
+  batch: (text: string, id: string, receiver?: string) => void
+}) {
+  const lines = result.text.split('\n')
+  const steps = lines.flatMap((line, i) => (phaseOf(line) ? [i] : []))
+  const [excluded, omit] = useState<number[]>([])
+  const available = people.filter((person) => person.id !== sender.id)
+  const analyst = result.text.includes('온체인 분석 담당자')
+    ? available.find((person) => /온체인/.test(person.role))
+    : undefined
+  const [receiver, choose] = useState('')
+  const selected = available.find((p) => p.id === receiver) ?? analyst ?? available[0]
+  const count = steps.length - excluded.length
+  const scope = steps.length > 1 && !!selected
+  // A recommendation in the note may name someone else. Pass only the chosen work.
+  const picked = scope
+    ? [
+        ...(steps[0] > 0 ? [lines[0]] : []),
+        ...steps.filter((i) => !excluded.includes(i)).map((i) => lines[i]),
+      ].join('\n')
+    : result.text
+  const canDelegate = !!selected && (!scope || count > 0)
+  return (
+    <>
+      <div className="bubble delegationAnswer">
+        {scope ? (
+          lines.map((line, i) => {
+            const row = phaseOf(line)
+            if (!row)
+              return (
+                line && (
+                  <div key={i} className={i === 0 ? 'answerTitle' : 'answerNote'}>
+                    {line}
+                  </div>
+                )
+              )
+            const included = !excluded.includes(i)
+            return (
+              <div key={i}>
+                {i === steps[0] && (
+                  <div className="scopeHeader">
+                    <span aria-live="polite">
+                      위임할 항목{' '}
+                      <strong>
+                        {count} / {steps.length}
+                      </strong>
+                    </span>
+                    <button type="button" onClick={() => omit(excluded.length ? [] : steps)}>
+                      {excluded.length ? '전체 선택' : '전체 해제'}
+                    </button>
+                  </div>
+                )}
+                <label className="phase handoffLine">
+                  <input
+                    type="checkbox"
+                    aria-label={row.phase + ' 위임 항목'}
+                    checked={included}
+                    onChange={() => omit(included ? [...excluded, i] : excluded.filter((n) => n !== i))}
+                  />
+                  <Check aria-hidden="true" />
+                  <b>{row.phase}</b>
+                  <span>{row.item}</span>
+                </label>
+              </div>
+            )
+          })
+        ) : (
+          <Answer text={result.text} />
+        )}
+      </div>
+      <div className="responseTools">
+        <CopyAction text={result.text} label={scope ? '전체 복사' : '답변 복사'} />
+        <button onClick={submit}>
+          <FileCheck />
+          {scope ? '답변 전체 결재 요청' : '결재 요청'}
+        </button>
+      </div>
+      {selected && (
+        <div className="handoff">
+          <label className="handoffOwner">
+            <Portrait p={selected} size={38} />
+            <span>
+              <small>위임 담당자</small>
+              <span className="receiverLine">
+                <strong>{selected.name}</strong>
+                <span>{selected.role}</span>
+                <ChevronDown aria-hidden="true" />
+              </span>
+            </span>
+            <select
+              aria-label="위임 담당자"
+              value={selected.id}
+              onChange={(ev) => choose(ev.currentTarget.value)}
+            >
+              {available.map((person) => (
+                <option key={person.id} value={person.id}>
+                  {person.name} · {person.role}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            className="handoffNext"
+            title={selected.name + '에게 전달할 내용 검토'}
+            disabled={!canDelegate}
+            onClick={() => batch(picked, sender.id, selected.id)}
+          >
+            {scope ? '선택 ' + count + '건 위임' : '업무 위임'}
+            <ArrowRight aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      {scope && !count && (
+        <p className="handoffTip" role="status">
+          위임할 항목을 한 개 이상 선택하세요.
+        </p>
+      )}
+      {selected && picked.length > 1400 && (
+        <p className="handoffTip">다음 화면에서 앞 1,400자만 업무 요청으로 가져옵니다.</p>
+      )}
+    </>
+  )
+}
+type Excerpt = { selected: (index: number) => boolean; toggle: (index: number) => void; full: boolean }
 export function Dialogs({
   msgs,
   roster,
   busy,
   meeting,
+  latest,
+  excerpt,
 }: {
+  latest?: ReactNode
+  excerpt?: Excerpt
   msgs: Msg[]
   roster: Staff[]
   busy: string
   meeting?: boolean
 }) {
   const end = useRef<HTMLDivElement>(null)
+  const follow = useRef(true)
+  const asked = msgs.at(-1)?.who === '나'
+  // Keep readers in place during long rounds and while adding an excerpt.
   useEffect(() => {
     const viewport = end.current?.closest('.threadBody')
     if (!viewport) return
-    viewport.scrollTop = viewport.scrollHeight
     const check = () => {
+      follow.current = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 30
       viewport.toggleAttribute('data-scrolled', viewport.scrollTop > 5)
     }
-    check()
+    const adjust = () => {
+      if (follow.current) viewport.scrollTop = viewport.scrollHeight
+      check()
+    }
+    if (asked) follow.current = true
+    adjust()
     viewport.addEventListener('scroll', check)
-    const observer = new ResizeObserver(check)
+    const observer = new ResizeObserver(adjust)
     observer.observe(viewport)
     return () => {
       observer.disconnect()
       viewport.removeEventListener('scroll', check)
     }
-  }, [msgs.length, busy])
+  }, [msgs.length, busy, asked])
   return (
     <div className="thread" aria-live="polite">
       {msgs.map((m, i) => {
@@ -92,28 +290,28 @@ export function Dialogs({
               <div className="speaker">
                 {m.who}
                 <small>{meeting && p ? p.role : m.mode}</small>
+                {p && excerpt && (
+                  <button
+                    type="button"
+                    className="saveRemark"
+                    disabled={excerpt.full && !excerpt.selected(i)}
+                    aria-label={m.who + ' 발언을 메모에 담기'}
+                    aria-pressed={excerpt.selected(i)}
+                    title={excerpt.selected(i) ? '메모에서 빼기' : '메모에 담기'}
+                    onClick={() => excerpt.toggle(i)}
+                  >
+                    <Bookmark aria-hidden="true" />
+                    <span>{excerpt.selected(i) ? '메모에 담음' : '메모에 담기'}</span>
+                  </button>
+                )}
               </div>
-              <div className="bubble">
-                {m.text.includes('• ')
-                  ? m.text.split('\n').map((line, i) => {
-                      const [phase, ...what] = line.slice(2).split('　')
-                      if (line.startsWith('• ') && what.length)
-                        return (
-                          <div key={i} className="phase">
-                            <b>{phase}</b>
-                            <span>{what.join('　')}</span>
-                          </div>
-                        )
-                      return (
-                        line && (
-                          <div key={i} className={i === 0 ? 'answerTitle' : 'answerNote'}>
-                            {line}
-                          </div>
-                        )
-                      )
-                    })
-                  : m.text}
-              </div>
+              {latest && i === msgs.length - 1 ? (
+                latest
+              ) : (
+                <div className="bubble">
+                  <Answer text={m.text} />
+                </div>
+              )}
               {!!m.proof?.length && (
                 <details className="chatTrace">
                   <summary>응답 근거 · {m.proof.length}건</summary>
@@ -155,7 +353,7 @@ export function Chat({
   close: () => void
   edit: () => void
   report: (j: Job) => void
-  batch: (q: string, id: string) => void
+  batch: (q: string, id: string, receiver?: string) => void
 }) {
   const [error, setError] = useState(''),
     [busy, setBusy] = useState(false)
@@ -216,9 +414,6 @@ export function Chat({
     }
   }
   const last = hist.at(-1)
-  const analyst = last?.text.includes('온체인 분석 담당자')
-    ? d.data.people.find((a) => a.id !== p.id && /온체인/.test(a.role))
-    : undefined
   const submit = () => {
     if (!last || last.who === '나') return
     const j: Job = {
@@ -276,20 +471,23 @@ export function Chat({
             ))}
           </div>
         ) : (
-          <Dialogs msgs={hist} roster={[p]} busy={busy ? sourceBusy || p.name + ' 작성 중' : ''} />
-        )}
-        {last && last.who !== '나' && (
-          <div className="chatActions">
-            <CopyAction text={last.text} />
-            <button className="soft slim" aria-label="업무 위임" onClick={() => batch(last.text, p.id)}>
-              <UsersRound />
-              {analyst ? analyst.name + '에게 위임' : '업무 위임'}
-            </button>
-            <button className="soft slim" onClick={submit}>
-              <FileCheck />
-              결재 요청
-            </button>
-          </div>
+          <Dialogs
+            msgs={hist}
+            roster={[p]}
+            busy={busy ? sourceBusy || p.name + ' 작성 중' : ''}
+            latest={
+              last && last.who !== '나' && !busy ? (
+                <Handoff
+                  key={hist.length}
+                  result={last}
+                  sender={p}
+                  people={d.data.people}
+                  batch={batch}
+                  submit={submit}
+                />
+              ) : undefined
+            }
+          />
         )}
         <Notice message={error} />
         {retry && (
@@ -336,6 +534,8 @@ export function Chat({
     </Sheet>
   )
 }
+type FollowUp = { owner: string; text: string; due: string }
+const blankFollowUp = { owner: '', text: '', due: '' }
 export function Meeting({
   onDraft,
   light,
@@ -386,7 +586,46 @@ export function Meeting({
   const [showRoom, toggleRoom] = useState(false)
   const [notes, takeNotes] = useState('')
   const [notebook, openNotes] = useState(false)
-  const noteBody = notes.trim() ? '회의 메모\n' + notes.trim() + '\n\n' : ''
+  const [excerpts, saveExcerpts] = useState<Msg[]>([])
+  const [actions, setActions] = useState<FollowUp[]>([])
+  const [adding, editAction] = useState(false)
+  const [entry, writeAction] = useState<FollowUp>(blankFollowUp)
+  const [spoken, complete] = useState(0)
+  const source =
+    !d.live && hist.some((m) => m.mode === '체험 · 예시 보고서')
+      ? d.data.jobs.find((j) => j.id === 'example-0' && j.mode === '예시 업무')
+      : undefined
+  const transcript = !task && topic.trim().length <= 70 ? hist.slice(1) : hist
+  const toggleExcerpt = (msg: Msg) =>
+    saveExcerpts((items) =>
+      items.includes(msg)
+        ? items.filter((item) => item !== msg)
+        : items.length < 8
+          ? [...items, msg]
+          : items,
+    )
+  const hasDraft = adding && !!entry.text.trim()
+  const toSave = hasDraft ? [...actions, entry] : actions
+  const noteBody = [
+    notes.trim() ? '회의 메모\n' + notes.trim() : '',
+    toSave.length
+      ? '후속 업무\n' +
+        toSave
+          .map((item) =>
+            [roster.find((p) => p.id === item.owner)?.name, item.due.trim(), item.text.trim()]
+              .filter(Boolean)
+              .join(' · '),
+          )
+          .join('\n')
+      : '',
+    excerpts.length ? '선택한 발언\n' + excerpts.map((m) => m.who + ' · ' + m.text).join('\n') : '',
+  ]
+    .filter(Boolean)
+    .map((block) => block + '\n\n')
+    .join('')
+  const limitExcerpts = excerpts.length >= 8
+  const organizing = busy === '결과 정리 중'
+
   const unavailable = d.live && roster.some((p) => !p.tools.includes(64) || !d.configs[64])
   const [lead, setLead] = useState('')
   const pid = useRef(parent?.id || uid()),
@@ -430,6 +669,7 @@ export function Meeting({
     if (!started) onDraft('')
     setStarted(true)
     running.current = true
+    complete(0)
     warn('')
     let request = q
     let msgs = [...hist, { who: '나', text: q, mode: hist.length ? '추가 지시' : '안건' }]
@@ -485,6 +725,7 @@ export function Meeting({
           },
         ]
         hold(msgs)
+        complete((n) => n + 1)
       }
       if (next.current) {
         const extra = next.current
@@ -501,7 +742,15 @@ export function Meeting({
             .join('\n')
             .slice(-11000),
         )
-        msgs = [...msgs, { who: active.name, text: follow.text.slice(0, 1200), mode: follow.mode }]
+        msgs = [
+          ...msgs,
+          {
+            who: active.name,
+            speakerId: active.id,
+            text: follow.text.slice(0, 1200),
+            mode: follow.mode,
+          },
+        ]
         hold(msgs)
       }
     } catch (e) {
@@ -512,7 +761,7 @@ export function Meeting({
     }
   }
   function closeMeeting() {
-    if (started && !task && notes.trim()) {
+    if (started && !task && noteBody) {
       const j = draft(hist)
       j.body = (noteBody + j.body).slice(0, 32000)
       record(j)
@@ -678,7 +927,12 @@ export function Meeting({
               <div className="meetingStrip">
                 {showRoom ? (
                   <span className="meetingLead">
-                    {task ? '담당' : '진행'} · {active?.name}
+                    {task ? '담당' : '진행'} <strong>{active?.name}</strong>
+                    {!task && (
+                      <span className="roundProgress" role="status">
+                        {spoken} / {roster.length}명 발언 완료
+                      </span>
+                    )}
                   </span>
                 ) : (
                   <div className="speakerList">
@@ -705,10 +959,11 @@ export function Meeting({
                 {!task && (
                   <button
                     className="textBtn showNotes"
+                    aria-label="메모"
                     aria-pressed={notebook}
                     onClick={() => openNotes(!notebook)}
                   >
-                    메모
+                    메모{excerpts.length > 0 && ' ' + excerpts.length}
                   </button>
                 )}
                 <button
@@ -740,9 +995,17 @@ export function Meeting({
               )}
               <div className="sheetBody threadBody">
                 <Dialogs
-                  key={String(showRoom)}
                   meeting={!task}
-                  msgs={!task && topic.trim().length <= 70 ? hist.slice(1) : hist}
+                  msgs={transcript}
+                  excerpt={
+                    task
+                      ? undefined
+                      : {
+                          selected: (i) => excerpts.includes(transcript[i]),
+                          toggle: (i) => toggleExcerpt(transcript[i]),
+                          full: limitExcerpts || organizing,
+                        }
+                  }
                   roster={roster}
                   busy={busy}
                 />
@@ -758,7 +1021,7 @@ export function Meeting({
                         setPending(q)
                       } else discuss(q)
                     }}
-                    disabled={!!pending || busy === '결과 정리 중' || hist.length > 45}
+                    disabled={!!pending || organizing || hist.length > 45}
                   />
                 </div>
               )}
@@ -779,19 +1042,160 @@ export function Meeting({
                     rows={4}
                     maxLength={1400}
                     value={notes}
-                    disabled={busy === '결과 정리 중'}
+                    disabled={organizing}
                     onChange={(ev) => takeNotes(ev.target.value)}
                   />
                 </label>
-                <p>회의록 첫 부분에 함께 저장됩니다.</p>
-                {!d.live &&
-                  /Orbit Days/i.test(topic) &&
-                  hist.some((m) => m.mode === '체험 · 예시 보고서') && (
-                    <div className="sourceNote">
-                      <b>검토 자료</b>Orbit Days 캠페인 결과 보고서
-                      <small>체험용 자료 · 지급 완료 공지 보류</small>
-                    </div>
+                <div className="noteActions">
+                  <div className="noteCaption">
+                    <h4>후속 업무</h4>
+                    {!adding && actions.length < 10 && (
+                      <button
+                        type="button"
+                        className="newAction"
+                        aria-label="후속 업무 추가"
+                        disabled={organizing}
+                        onClick={() => {
+                          writeAction({ ...blankFollowUp, owner: active.id })
+                          editAction(true)
+                        }}
+                      >
+                        <Plus />
+                        추가
+                      </button>
+                    )}
+                  </div>
+                  <p>회의록에만 기록됩니다. 업무 배정은 별도입니다.</p>
+                  {actions.map((step, i) => {
+                    const owner = roster.find((p) => p.id === step.owner)
+                    return (
+                      <div className="actionReady" key={i}>
+                        {owner && <Portrait p={owner} size={30} />}
+                        <div>
+                          <b>
+                            {owner?.name}
+                            <small>{step.due}</small>
+                          </b>
+                          <span>{step.text}</span>
+                        </div>
+                        <button
+                          type="button"
+                          aria-label={step.text + ' 삭제'}
+                          disabled={organizing}
+                          onClick={() => setActions((list) => list.filter((_, j) => j !== i))}
+                        >
+                          <X />
+                        </button>
+                      </div>
+                    )
+                  })}
+                  {adding && (
+                    <form
+                      className="actionDraft"
+                      onSubmit={(e) => {
+                        e.preventDefault()
+                        if (hasDraft) {
+                          setActions((list) => [...list, entry])
+                          writeAction(blankFollowUp)
+                          editAction(false)
+                        }
+                      }}
+                    >
+                      <div>
+                        <label>
+                          담당자
+                          <select
+                            value={entry.owner}
+                            aria-label="후속 담당자"
+                            disabled={organizing}
+                            onChange={(e) => writeAction({ ...entry, owner: e.target.value })}
+                          >
+                            {roster.map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.name}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label>
+                          기한
+                          <input
+                            value={entry.due}
+                            aria-label="후속 기한"
+                            placeholder="목요일 15시"
+                            maxLength={40}
+                            disabled={organizing}
+                            onChange={(e) => writeAction({ ...entry, due: e.target.value })}
+                          />
+                        </label>
+                      </div>
+                      <input
+                        value={entry.text}
+                        aria-label="후속 업무 내용"
+                        placeholder="할 일을 적으세요"
+                        maxLength={160}
+                        disabled={organizing}
+                        onChange={(e) => writeAction({ ...entry, text: e.target.value })}
+                      />
+                      <p>
+                        {hasDraft
+                          ? '작성 중인 업무도 회의록에 포함됩니다.'
+                          : '회의록에 담당자와 기한을 기록합니다.'}
+                      </p>
+                      <div className="actionControls">
+                        <button
+                          type="button"
+                          disabled={organizing}
+                          onClick={() => {
+                            editAction(false)
+                            writeAction(blankFollowUp)
+                          }}
+                        >
+                          취소
+                        </button>
+                        <button type="submit" disabled={!hasDraft || organizing}>
+                          <Check />
+                          메모에 추가
+                        </button>
+                      </div>
+                    </form>
                   )}
+                </div>
+                {excerpts.length > 0 && (
+                  <div className="meetingExcerpts">
+                    <h4>
+                      <Bookmark />
+                      선택한 발언 <span>{excerpts.length}</span>
+                    </h4>
+                    {excerpts.map((m, i) => (
+                      <div key={i} className="actionReady">
+                        <div>
+                          <b>{m.who}</b>
+                          <span>{m.text}</span>
+                        </div>
+                        <button
+                          type="button"
+                          aria-label={m.who + ' 발언을 메모에서 빼기'}
+                          disabled={organizing}
+                          onClick={() => toggleExcerpt(m)}
+                        >
+                          <X />
+                        </button>
+                      </div>
+                    ))}
+                    {limitExcerpts && <p>한 번에 발언을 8개까지 담을 수 있습니다.</p>}
+                  </div>
+                )}
+                {source && (
+                  <details className="reviewSource">
+                    <summary>
+                      <FileText />
+                      {source.title}
+                      <ChevronDown />
+                    </summary>
+                    <p>{source.body}</p>
+                  </details>
+                )}
                 <details className="rollCall">
                   <summary>참석자 {roster.length}명</summary>
                   {roster.map((person) => (
@@ -816,6 +1220,9 @@ export function Meeting({
           onClick={() => {
             setStarted(false)
             setHist([])
+            saveExcerpts([])
+            setActions([])
+            editAction(false)
             warn('')
             next.current = ''
             setPending('')
@@ -825,7 +1232,9 @@ export function Meeting({
         </button>
       )}
       <div className="foot">
-        <span className="grow muted">{busy || ''}</span>
+        <span className="grow muted noteProgress">
+          {busy || (started && !task && noteBody ? '회의록에 메모 포함' : '')}
+        </span>
         <button className="soft" disabled={!!busy} onClick={closeMeeting}>
           {started ? '기록 후 닫기' : '취소'}
         </button>

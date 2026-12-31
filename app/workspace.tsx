@@ -3,6 +3,8 @@ import { CommandList } from './commandList'
 import { useState } from 'react'
 import {
   Plus,
+  CornerDownRight,
+  PencilLine,
   ChevronDown,
   ArrowUpRight,
   LayoutTemplate,
@@ -17,6 +19,7 @@ import {
   Network,
   ArrowRight,
 } from 'lucide-react'
+import { DocumentText, JobFilter, lastEdited, peopleFor } from './workPreview'
 import { PersonHeader } from './floor/frame'
 import { Portrait } from './room'
 import { Sheet, type Desk } from './common'
@@ -210,7 +213,7 @@ export function JobList({ jobs, d, nav }: { jobs: Job[]; d: Desk; nav: Navigatio
               {j.stage === '승인 완료' ? <CircleCheck /> : <i />}
               {j.stage}
             </span>
-            <span className="updated">{j.date}</span>
+            <span className="updated">{lastEdited(j.date)}</span>
             <ChevronRight className="taskArrow" />
           </button>
         )
@@ -219,21 +222,37 @@ export function JobList({ jobs, d, nav }: { jobs: Job[]; d: Desk; nav: Navigatio
   )
 }
 
-export function EmployeeHome({ d, p, nav }: { d: Desk; p: Staff; nav: Navigation }) {
+type PersonalView = {
+  d: Desk
+  p: Staff
+  nav: Navigation
+  draft: string
+  onFollowUp: (j: Job) => void
+}
+export function EmployeeHome({ d, p, nav, draft, onFollowUp }: PersonalView) {
   const jobs = d.data.jobs.filter((j) => ownsJob(j, p.id) && isLiveJob(j) === d.live)
+  const [selected, pick] = useState('')
   const [filter, choose] = useState('')
-  const tasks = jobs.filter((j) => !filter || j.stage === filter)
+  const stage = jobs.some((j) => j.stage === filter) ? filter : ''
+  const queue = jobs.filter((j) => !stage || j.stage === stage)
+  const current =
+    queue.find((j) => j.id === selected) ??
+    queue.find((j) => j.stage === '검토 대기') ??
+    queue.find((j) => j.stage !== '승인 완료') ??
+    queue[0]
   const history = d.data.chats[chatKey(p.id, d.live)] ?? []
-  const recent = history.at(-1)
-  const lastQuestion = history.findLast((m) => m.who === '나')
-  const current = jobs.find((j) => j.stage === '검토 대기') ?? jobs.find((j) => j.stage !== '승인 완료')
+  const question = history.findLast((m) => m.who === '나')
+  const reply = history.at(-1)
   const rules = rulesFor(d.data, d.live)
+  const colleagues = current
+    ? peopleFor(current, d.data.people).filter((person) => person.id !== p.id)
+    : []
   return (
     <div className="pageScroll">
-      <div className="homeContent studioProfile">
+      <div className="homeContent studioProfile personOffice">
         <section className="resume">
           <PersonHeader
-            avatar={<Portrait p={p} size={78} />}
+            avatar={<Portrait p={p} size={80} />}
             name={p.name}
             role={p.role}
             description={p.skill}
@@ -241,8 +260,8 @@ export function EmployeeHome({ d, p, nav }: { d: Desk; p: Staff; nav: Navigation
             actions={
               <>
                 <button className="studioMain" onClick={() => nav.assign(p)}>
-                  <Plus />
-                  업무 맡기기
+                  {draft.trim() ? <PencilLine /> : <Plus />}
+                  {draft.trim() ? '초안 이어쓰기' : '업무 맡기기'}
                 </button>
                 <button className="studioSoft" onClick={() => nav.chat(p)}>
                   <MessageSquareText />
@@ -296,81 +315,156 @@ export function EmployeeHome({ d, p, nav }: { d: Desk; p: Staff; nav: Navigation
             </div>
           </details>
         </section>
-        <section className="folio">
-          <div className="ink-view">
-            <div className="ink-tabs">
-              {[
-                ['전체 업무', ''],
-                ['검토 대기', '검토 대기'],
-                ['승인 완료', '승인 완료'],
-              ].map(([label, value]) => (
-                <button key={label} onClick={() => choose(value)} aria-pressed={value === filter}>
-                  {label}
-                  <b>{jobs.filter((j) => !value || j.stage === value).length}</b>
+        <div className="staffWork">
+          <section className="workIndex">
+            <div className="queueHead">
+              <h2>
+                담당 업무 <span>{queue.length}</span>
+              </h2>
+              <JobFilter
+                label="담당 업무 상태"
+                stage={stage}
+                jobs={jobs}
+                change={(v) => {
+                  choose(v)
+                  pick('')
+                }}
+              />
+            </div>
+            <div className="queueList" role="group" aria-label="담당 업무 목록">
+              {queue.map((j, i) => (
+                <button
+                  className="deskJob"
+                  key={j.id}
+                  aria-pressed={current === j}
+                  onClick={() => pick(j.id)}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+                    event.preventDefault()
+                    const index = i + (event.key === 'ArrowDown' ? 1 : -1)
+                    if (queue[index]) {
+                      pick(queue[index].id)
+                      event.currentTarget.parentElement?.querySelectorAll('button')[index].focus()
+                    }
+                  }}
+                >
+                  <span className="queueMeta" data-wait={j.stage === '검토 대기'}>
+                    {j.stage === '승인 완료' ? (
+                      <CircleCheck />
+                    ) : j.stage === '검토 대기' ? (
+                      <Inbox />
+                    ) : (
+                      <FileText />
+                    )}
+                    {j.stage}
+                    <time>{lastEdited(j.date)}</time>
+                  </span>
+                  <strong>{j.title}</strong>
                 </button>
               ))}
             </div>
-          </div>
-          {current && tasks.includes(current) && (
-            <article className="leadReport">
-              <div className="reportLabel">
+          </section>
+          {current ? (
+            <article className="readingPane" aria-labelledby="docTitle" key={current.id}>
+              <div className="paperByline">
                 <span>
-                  {isExample(current) ? '예시 업무' : d.live ? '실시간 업무' : '체험 업무'}
-                  {' · '}
-                  {current.stage}
+                  {isExample(current)
+                    ? '예시 업무'
+                    : current.mode === '합성 시연'
+                      ? '합성 시연'
+                      : d.live
+                        ? '실시간 업무'
+                        : '체험 업무'}
                 </span>
-                <time>{current.date}</time>
+                <span>{current.stage}</span>
+                <time>{lastEdited(current.date)}</time>
               </div>
-              <h2>{current.title}</h2>
-              <div className="reportExtract">
-                {current.body
-                  .split('\n')
-                  .filter(Boolean)
-                  .slice(0, 4)
-                  .map((v, i) => (
-                    <p key={i}>{v}</p>
+              <h2 id="docTitle">{current.title}</h2>
+              {!!colleagues.length && (
+                <div className="relatedStaff">
+                  <span>함께한 팀원</span>
+                  {colleagues.map((person) => (
+                    <button
+                      key={person.id}
+                      type="button"
+                      onClick={() => nav.profile(person)}
+                      title={person.role}
+                      aria-label={person.name + ' 업무 공간 열기'}
+                    >
+                      <Portrait p={person} size={23} />
+                      {person.name}
+                      <ArrowUpRight />
+                    </button>
                   ))}
+                </div>
+              )}
+              <DocumentText job={current} />
+              {((current.proof?.length ?? 0) > 0 || !!current.revision?.length) && (
+                <details className="docSources">
+                  <summary>
+                    <ChevronRight />
+                    근거와 검토 이력
+                  </summary>
+                  {current.proof?.map((line, i) => (
+                    <p key={'source' + i}>{line}</p>
+                  ))}
+                  {current.revision?.map((line, i) => (
+                    <p key={'log' + i}>{line}</p>
+                  ))}
+                </details>
+              )}
+              <div className="docFooter">
+                <button onClick={() => nav.report(current)}>
+                  {current.stage === '검토 대기' ? '검토하고 결재하기' : '문서 열기'}
+                  <ArrowRight />
+                </button>
+                <button
+                  onClick={() => onFollowUp(current)}
+                  title={draft.trim() ? '작성 중인 초안을 유지합니다.' : undefined}
+                >
+                  <CornerDownRight />
+                  {draft.trim() ? '작성 중인 업무' : '후속 업무 맡기기'}
+                </button>
               </div>
-              <button className="fineLink" onClick={() => nav.report(current)}>
-                {current.stage === '검토 대기' ? '검토하고 결재하기' : '업무 열기'}
-                <ArrowRight />
-              </button>
             </article>
+          ) : (
+            <div className="readingPane noJobs">
+              <h2>아직 맡긴 업무가 없습니다.</h2>
+              <button onClick={() => nav.assign(p)}>
+                <Plus />
+                {p.name}에게 첫 업무 맡기기
+              </button>
+            </div>
           )}
-          {tasks.length === 0 ? (
-            <p className="ink-empty">해당 업무가 없습니다.</p>
-          ) : tasks.some((j) => j !== current) ? (
-            <JobList jobs={tasks.filter((j) => j !== current)} d={d} nav={nav} />
-          ) : null}
-          <div className="letterThread">
-            <button className="threadLink" onClick={() => nav.chat(p)}>
-              <b>{recent ? '최근 대화' : '첫 대화'}</b>
-              <span>
-                {recent ? '이어서 대화' : '대화 시작'} <ArrowRight />
-              </span>
-            </button>
-            {recent ? (
-              <>
-                {lastQuestion && (
-                  <p>
-                    <b>나</b>
-                    {lastQuestion.text}
-                  </p>
-                )}
-                {recent !== lastQuestion && (
-                  <p>
-                    <b>{recent.who}</b>
-                    {recent.text.includes('• ')
-                      ? recent.text.split('\n').filter(Boolean).at(-1)
-                      : recent.text}
-                  </p>
-                )}
-              </>
-            ) : (
-              <p>{p.name}에게 업무를 설명하거나 함께 검토할 자료를 보내세요.</p>
+          <section className="workChat">
+            <h2>
+              <button className="recentTitle" onClick={() => nav.chat(p)}>
+                최근 대화
+                <span>
+                  {reply ? '이어서 대화' : '대화 시작'}
+                  <ArrowRight />
+                </span>
+              </button>
+            </h2>
+            {question && (
+              <div>
+                <b>나</b>
+                <p>{question.text}</p>
+              </div>
             )}
-          </div>
-        </section>
+            {reply && reply !== question && (
+              <div>
+                <b>{reply.who}</b>
+                <p>
+                  {reply.text.includes('• ')
+                    ? reply.text.split('\n').filter(Boolean).at(-1)
+                    : reply.text}
+                </p>
+              </div>
+            )}
+            {!reply && <p>아직 이 모드에서 나눈 대화가 없습니다.</p>}
+          </section>
+        </div>
       </div>
     </div>
   )
