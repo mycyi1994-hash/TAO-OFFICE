@@ -128,7 +128,6 @@ try {
     [() => fromDirectory('Templates'), 'templates'],
     [() => tool('Team activity'), 'team activity'],
     [() => tool('Company memory'), 'company memory'],
-    [() => tool('Campaign check'), 'campaign check'],
     [() => button(/Demo mode/).first().click(), 'subnet settings'],
   ]) {
     await open()
@@ -138,6 +137,24 @@ try {
     if (await dialog.count()) await page.keyboard.press('Escape')
     await dialog.waitFor({ state: 'hidden' })
   }
+  await tool('Campaign check')
+  for (const name of ['Exact match', 'Repeated receipt', 'Pending finality', 'Off-roster payment', 'Double payment']) {
+    await dialog.getByLabel('Sample case', { exact: true }).selectOption({ label: name })
+    await clean('campaign check · ' + name, 'dialog')
+  }
+  assert.match(await dialog.innerText(), /Hold the all-paid announcement/)
+  assert.match(await dialog.innerText(), /90 USDC/)
+  await dialog.locator('summary', { hasText: 'Owners and subnets' }).click()
+  await dialog.locator('.subnets button').nth(2).click()
+  assert(await primary.isDisabled(), 'review is blocked without the SN19 evidence')
+  await clean('campaign check without SN19', 'dialog')
+  await dialog.locator('.subnets button').nth(2).click()
+  await primary.click()
+  await dialog.getByText(/Orbit Days/).first().waitFor()
+  await clean('campaign review', 'dialog')
+  await closeSheet()
+  console.log('PASS the campaign check compares the sample cases and sends a held notice for approval')
+
   await button('Leo profile').click()
   await page.locator('.personHero, .pf-details, .resume').first().waitFor()
   await clean('teammate workspace')

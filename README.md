@@ -8,7 +8,7 @@ TAO Office turns a brief into tasks for a small virtual team. For campaign close
 
 ![TAO Office team workspace](docs/screens/home.png)
 
-[75-second demo · prior interface](docs/TAO-Office.mp4) · [Pixel office](docs/screens/pixel-office.png) · [Phone](docs/screens/phone.png) · [Profile](docs/screens/profile.png) · [Meeting](docs/screens/meeting.png) · [Ten seats](docs/screens/ten-seats.png) · [Review](docs/screens/campaign.png) · [Track 3 assessment](docs/JUDGING.md)
+[Narrated demo · 103 s](docs/TAO-Office-EN.mp4) ([captions](docs/TAO-Office-EN.srt)) · [75-second demo · prior interface](docs/TAO-Office.mp4) · [Pixel office](docs/screens/pixel-office.png) · [Phone](docs/screens/phone.png) · [Profile](docs/screens/profile.png) · [Meeting](docs/screens/meeting.png) · [Ten seats](docs/screens/ten-seats.png) · [Review](docs/screens/campaign.png) · [Track 3 assessment](docs/JUDGING.md)
 
 [Screen review in Korean](docs/UX-REVIEW.ko.md) · [Assignment from chat](docs/screens/mobile-chat.png) · [Meeting notes](docs/screens/pixel-meeting.png)
 
@@ -32,21 +32,23 @@ A browser that is not set to Korean opens the office in English. Add `?lang=en` 
 
 The anonymous office is kept separately for each language, so English starts with English teammates, sample tasks and scripted demo replies. Stage, mode and date values are stored in one form and translated for display. Team tasks, meetings and reviews write their records in the language of the office. In live mode staff are asked to answer in English.
 
-The campaign check screen is still Korean. In English it opens the guided English version of the same exercise. Error messages returned by the server are Korean as well. An office created in Korean keeps its Korean names and records when viewed in English.
+Messages returned by the server are translated when they arrive. An office created in Korean keeps its Korean names and records when viewed in English, and text written by a model or quoted from a source stays in its own language.
 
 [English home](docs/screens/english-home.png) · [Chat](docs/screens/english-chat.png) · [Team task](docs/screens/english-team-run.png) · [Review](docs/screens/english-review.png)
 
 ## Try the product
 
+The [public demo](https://mycyi1994-hash.github.io/TAO-OFFICE/?lang=en) is the standalone build published from `main` by the Pages workflow. It runs in demo mode only, with no backend and no keys. Use [`?lang=ko`](https://mycyi1994-hash.github.io/TAO-OFFICE/?lang=ko) for Korean.
+
 1. Open **More** next to Settings in the left sidebar and choose **English tour**, or add `?tour=en` to its URL. The standalone demo also runs in an ordinary browser with JavaScript enabled. No keys are needed for the synthetic tour.
 2. Select **Check transfers**, then compare **Exact match**, **Double payment** and **Repeated receipt**. Look at the differences between 100 USDC total, 90 USDC credited and 8 exact amounts. The total for a repeated receipt drops to 90.
-3. Switch off SN19. The evidence disappears and review is blocked. Restore SN19 and expand **Public RPC verification** for a separate, saved observation. In a signed-in server session or the restricted preview, open 업무 도구 → 서브넷 연결 and run a new public read.
+3. Switch off SN19. The evidence disappears and review is blocked. Restore SN19 and expand **Public RPC verification** for a separate, saved observation. In a signed-in server session or the restricted preview, open the mode button at the top right (Subnet settings, 서브넷 설정) and run a new public read.
 4. Review the draft and approve the progress update. Observe the UTC and KST rule on the next notice. The exercise adds a sample record to this office. It sends no campaign data to third parties.
-5. Return to the office. Open a profile to chat, edit instructions or delegate. Search with Ctrl/⌘ K, use the arrow keys to select a result and press Enter. Click 픽셀 오피스 for seating. New anonymous offices include removable examples. The main office is in Korean. Use **캠페인 점검** for the full review flow, including CSV, per-event evidence, source links, run JSON and approval history.
+5. Return to the office. Open a profile to chat, edit instructions or delegate. Search with Ctrl/⌘ K, use the arrow keys to select a result and press Enter. Click 픽셀 오피스 for seating. New anonymous offices include removable examples. The office opens in English or Korean by browser language. Use **Campaign check** (캠페인 점검) under Tools for the full review flow, including CSV, per-event evidence, source links, run JSON and approval history.
 
 ## Quick preview
 
-Use Node 24. After `npm ci && npm run build`, run `npm run preview` on a trusted machine. The preview binds port 3000 on all interfaces, uses local browser storage and allows a fixed, rate-limited public Base read. It has no D1 binding, login or paid provider keys. Stop it when finished. To run the UI suite, use another terminal with Chromium installed and run `npm run offline && APP_URL=http://127.0.0.1:3000/ npm run test:browser`. Set `CHROME` to the browser executable if it differs from /usr/bin/chromium. `npm run test:live` drives live mode on the same preview with every provider replaced by a local double. It checks mode switching, a reply cut off at the length limit, recovery after a failed speaker or summary and a live team run with search, failure and rework. `npm run test:team` runs team work in demo mode, including a revision request and a reload halfway. `npm run test:english` opens the app with an English browser, walks the main screens and fails on any leftover Korean.
+Use Node 24. After `npm ci && npm run build`, run `npm run preview` on a trusted machine. The preview binds port 3000 on all interfaces, uses local browser storage and allows a fixed, rate-limited public Base read. It has no D1 binding, login or paid provider keys. Stop it when finished. To run the UI suite, use another terminal with Chromium installed and run `npm run offline && APP_URL=http://127.0.0.1:3000/ npm run test:browser`. Set `CHROME` to the browser executable if it differs from /usr/bin/chromium. `npm run test:live` drives live mode on the same preview with every provider replaced by a local double. It checks mode switching, a reply cut off at the length limit, recovery after a failed speaker or summary and a live team run with search, failure and rework. `npm run test:team` runs team work in demo mode, including a revision request and a reload halfway. `npm run test:english` opens the app with an English browser, walks the main screens and the campaign check, and fails on any leftover Korean. The narrated video is rebuilt with the scripts in `scripts/demo-video`.
 
 ## Local development
 
@@ -112,4 +114,4 @@ Use **픽셀 오피스** in the sidebar or open the web app with `?office=1`. Se
 
 This is a new application built for the hackathon concept, with AI-assisted development. [Moat AI](https://www.moatai.io/) informed the idea of treating staff roles, delegation, review and organizational memory as product interactions. The application code, campaign workflow and pixel scene were developed independently. No affiliation, endorsement or reused Moat artwork is implied.
 
-The project uses the Sites Vinext starter for framework wiring, identity, local tools, bindings and build configuration. It includes React, Vinext, Vite, Cloudflare Workers, D1, Drizzle, Zod, Lucide icons and starter dependencies. Consult the lockfile, vendor notices and upstream licenses before redistribution. The Seoul scene and staff portraits were generated for this workspace. Pretendard ships with its [font license](public/Pretendard-LICENSE.txt). The owner has not yet selected a license for the application source. See [release notes](docs/RELEASE.md) before turning this package into an open-source entry.
+The project uses the Sites Vinext starter for framework wiring, identity, local tools, bindings and build configuration. It includes React, Vinext, Vite, Cloudflare Workers, D1, Drizzle, Zod, Lucide icons and starter dependencies. Consult the lockfile, vendor notices and upstream licenses before redistribution. The Seoul scene and staff portraits were generated for this workspace. Pretendard ships with its [font license](public/Pretendard-LICENSE.txt). The application source is released under the [MIT License](LICENSE). Third-party packages, the vendored stylesheet and the font keep their own licenses.

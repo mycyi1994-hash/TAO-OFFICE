@@ -237,3 +237,83 @@ export function demoReplyEn(
             : 'I will check official sources first and choose what to compare. Sources, check dates and unverified assumptions are listed separately.'
   return '「' + example + '」\n' + lead + (rule ? '\n\nTeam rule · ' + rule : '')
 }
+
+// Messages the server returns are Korean. The English interface translates them on arrival,
+// so the worker routes and provider adapters stay unchanged.
+const serverExact: Record<string, string> = {
+  '로그인하세요.': 'Sign in first.',
+  '로그인이 필요합니다.': 'Sign-in is required.',
+  '메시지와 직원 설정을 확인하세요.': 'Check the message and the teammate settings.',
+  '이 직원의 Chutes 권한이 꺼져 있습니다.': 'This teammate does not have Chutes permission.',
+  'Chutes 설정이 필요합니다.': 'Chutes is not configured.',
+  '오늘의 AI 호출 한도를 확인하세요.': "Today's AI call limit has been reached.",
+  'SN64 응답을 받지 못했어요. 다시 시도하세요.': 'No reply from SN64. Try again.',
+  '저장할 승인 기록을 확인하세요.': 'Check the approved record to save.',
+  '요청 한도에 도달했습니다.': 'The request limit has been reached.',
+  '대조한 실제 캠페인 기록만 사용할 수 있어요.': 'Only a reconciled live campaign record can be used.',
+  'Hippius 기록 확인 실패 · 비공개 버킷과 접근 권한을 점검하세요.':
+    'Hippius record check failed · check the private bucket and access rights.',
+  '사용할 수 없는 경로입니다.': 'This route is not available.',
+  '잘못된 요청입니다.': 'Invalid request.',
+  '공개 검증만 지원합니다.': 'Only the public check is supported.',
+  '30초 후에 다시 대조해 주세요.': 'Run the check again in 30 seconds.',
+  '공개 거래 대조에 실패했습니다. 잠시 후 다시 시도하세요.':
+    'The public transfer check failed. Try again shortly.',
+  '저장 가능한 데이터 범위를 벗어났어요. 기록을 백업한 후 다시 확인해 주세요.':
+    'The data is outside what can be saved. Back up the records and check again.',
+  '저장 한도를 초과했어요. 이전 대화나 업무를 백업한 뒤 정리해 주세요.':
+    'The storage limit is exceeded. Back up and clear older chats or tasks.',
+  '다른 창에서 변경했어요. 백업하고 새로고침하세요.':
+    'It was changed in another window. Back up and reload.',
+  '검색어나 입력한 지급 자료를 다시 확인하세요.':
+    'Check the search keywords or the payout data you entered.',
+  '오늘의 서비스별 요청 한도에 도달했어요.': "Today's request limit for this service has been reached.",
+  '서비스에 연결하지 못했어요. 잠시 후 다시 시도하세요.':
+    'Could not reach the service. Try again shortly.',
+  '요청 한도를 확인하세요.': 'Check the request limit.',
+  '크레딧을 확인하세요.': 'Check the credit balance.',
+  '제공사 서버에 오류가 발생했습니다. 잠시 후 다시 시도하세요.':
+    'The provider had a server error. Try again shortly.',
+  '인증과 입력값을 확인하세요.': 'Check the credentials and the input.',
+  'SN22 키가 없습니다.': 'The SN22 key is missing.',
+  '검색 응답을 해석할 수 없습니다.': 'The search response could not be read.',
+  'SN13 키가 없습니다.': 'The SN13 key is missing.',
+  'SN13에서 게시물을 조회하지 못했어요.': 'SN13 could not fetch posts.',
+  '소셜 데이터 응답을 해석할 수 없습니다.': 'The social data response could not be read.',
+  'SN64 키 또는 모델이 없습니다.': 'The SN64 key or model is missing.',
+  'SN64 모델이 답변을 쓰기 전에 길이 한도에 도달했습니다. 다른 모델을 선택해 주세요.':
+    'The SN64 model reached the length limit before writing an answer. Choose another model.',
+  'SN64가 빈 응답을 반환했습니다.': 'SN64 returned an empty reply.',
+  '성공 거래가 아닙니다.': 'Not a successful transaction.',
+  '로그 인덱스 확인 실패': 'Log index check failed',
+  '지급액 범위 초과': 'Amount out of range',
+  '검증할 거래와 기간을 확인하세요.': 'Check the transactions and the period to verify.',
+  'Base 메인넷이 아닙니다.': 'This is not Base mainnet.',
+  '확정 블록을 확인할 수 없습니다.': 'The finalized block could not be read.',
+  '검토할 지급 이벤트가 너무 많습니다. 256건 이하로 나눠 주세요.':
+    'Too many payout events to review. Split them into 256 or fewer.',
+  '공개 확정 블록을 조회할 수 없어요.': 'The public finalized block could not be read.',
+  '해당 블록에서 대조할 전송을 찾지 못했어요. 잠시 후 다시 시도하세요.':
+    'No transfer to check was found in that block. Try again shortly.',
+  '영수증과 이벤트를 대조할 수 없어요.': 'The receipt and the event could not be matched.',
+  '확정 대기': 'not finalized yet',
+  '블록 정보 또는 지급 기간 불일치': 'block data or payout period mismatch',
+  '허용된 지급자의 USDC 로그 없음': 'no USDC log from the allowed sender',
+  '실패 또는 조회 불가': 'failed or could not be read',
+  '검색 결과': 'Search result',
+}
+const serverPatterns: [RegExp, (m: RegExpMatchArray) => string][] = [
+  [/^제공사 응답 (\d+) · (.+)$/, (m) => 'Provider response ' + m[1] + ' · ' + serverText(m[2])],
+  [/^Base RPC에서 (\S+) 조회에 실패했습니다\.$/, (m) => 'The Base RPC call ' + m[1] + ' failed.'],
+  [/^거래 (\d+) · (.+)$/, (m) => 'Transaction ' + m[1] + ' · ' + serverText(m[2])],
+  [/^X · 날짜 미상$/, () => 'X · date unknown'],
+]
+export function serverText(text: string): string {
+  const exact = serverExact[text]
+  if (exact) return exact
+  for (const [pattern, write] of serverPatterns) {
+    const m = text.match(pattern)
+    if (m) return write(m)
+  }
+  return text
+}

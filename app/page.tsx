@@ -510,9 +510,7 @@ export default function Page() {
           }}
         />
       )}
-      {/* The campaign check is Korean for now. English opens the guided English version. */}
-      {view === 'campaign' &&
-        (english() ? <Walkthrough d={d} close={close} /> : <Campaign d={d} close={close} show={report} />)}
+      {view === 'campaign' && <Campaign d={d} close={close} show={report} />}
       {view === 'settings' && (
         <Sheet
           title={tr('오피스 설정', 'Office settings')}

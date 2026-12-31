@@ -219,3 +219,29 @@
 - 한국어 쪽은 그대로다. typecheck, lint, 단위 테스트 138건, build, offline, test:browser 9항목, test:team 4항목, test:live 6항목, 단일 파일 검사 11항목, 좌석 검사 3항목 통과.
 - [영어 홈](docs/screens/english-home.png) · [대화](docs/screens/english-chat.png) · [팀 업무](docs/screens/english-team-run.png) · [결재](docs/screens/english-review.png)
 
+## 2026-12-31 · 영어 범위 확대, 영상, 라이선스, 공개 체험판 준비
+
+기준은 d740b59. 소유자가 계획한 항목을 확인 없이 끝까지 진행하라고 지시했다. 계정이나 결정이 필요한 일은 하지 않고 아래 "소유자가 할 일"에 남겼다.
+
+- 캠페인 점검 화면과 `app/audit.ts`를 영어로 옮겼다. 영어에서도 실제 캠페인 점검이 열린다. 영어 공지는 영어 문안만 쓴다. 한국어는 한·영 병기 그대로다.
+- 서버가 돌려주는 한국어 문구는 화면에 도착할 때 영어로 바꾼다. 서버 경로와 제공사 연동 코드는 손대지 않았다. 서버 파일의 오류 문구를 모아 전부 영어 대응이 있는지 확인하는 테스트가 있다.
+- [영어 내레이션 영상](docs/TAO-Office-EN.mp4) 103초와 [자막](docs/TAO-Office-EN.srt)을 만들었다. 프로덕션 미리보기를 체험 모드로 녹화했고, 영상 속 SN19 조회만 실제 호출이다. 내레이션은 이 기기에서 Piper로 합성했다. 음성 모델은 공개 도메인인 LJ Speech로 학습한 en_US-ljspeech-high다. 외부 서비스로 보낸 문장은 없다. 다시 만들 때는 `scripts/demo-video/assemble.py`의 설명을 따른다.
+- MIT 라이선스를 넣었다. 소유자의 PROJECT-BANNS 저장소와 같은 선택을 기본값으로 삼았고 따로 확인받지는 않았다.
+- `.github/workflows`에 CI와 Pages 배포를 넣었다. PROJECT-BANNS의 구성을 따랐고 액션은 같은 커밋으로 고정했다. Pages는 단일 HTML 체험판을 `main`에서 배포한다. 체험 모드 전용이며 서버와 키가 없다.
+- 발표 요약, 심사 메모, 제출 확인표를 현재 상태로 고쳤다. 확인표에 X 게시물 초안이 있다. 게시하지 않았다.
+
+### 소유자가 할 일
+
+- 저장소 설정에서 Pages를 켠다. Settings → Pages → Source: GitHub Actions. 이 세션의 권한으로는 이 설정을 읽거나 바꿀 수 없었다.
+- PR을 병합한다. 병합은 소유자의 요청이 있어야 해서 하지 않았다. 병합되면 체험판이 https://mycyi1994-hash.github.io/TAO-OFFICE/ 에 배포된다.
+- MIT 라이선스가 맞는지 확인한다.
+- HackQuest 등록과 체크포인트 1·2 제출 여부를 확인하고, 놓쳤다면 주최 측에 문의한다. 문안은 docs/RELEASE.md에 있다.
+- 체크포인트 3의 X 게시물을 올리고 URL을 제출한다. 마감은 1월 15일 23:59 UTC+8이다.
+- Chutes, Desearch, Macrocosmos, Hippius 키를 준비한다. 실호출 검증, 비용과 시간 측정, 서버 실행과 서버 배포가 이 키와 배포 대상 결정에 달려 있다.
+
+### 검증
+
+- typecheck, lint, 단위 테스트 139건, build, offline 통과. `scripts/compare.mjs`의 결과는 저장된 비교표와 같다. 5초 부하 검사 3종도 통과했다.
+- `npm run test:english` 8항목 통과. 캠페인 점검의 다섯 사례, SN19를 끈 상태, 결재 요청까지 영어로 확인한다. [결과](evidence/english.txt)
+- 한국어 쪽 test:browser 9항목, test:team 4항목, test:live 6항목, 단일 파일 검사 11항목, 좌석 검사 3항목 통과.
+

@@ -4,7 +4,8 @@ import { X, Check, ChevronDown, LoaderCircle, Copy } from 'lucide-react'
 import { exampleOffice } from './examples'
 import { officeSchema } from './models'
 import { Workspace, team, Staff, Job, Msg, demoReply, today, rulesFor } from './studio'
-import { tr, useLang, voiceLabel } from './lang'
+import { english, tr, useLang, voiceLabel } from './lang'
+import { serverText } from './english'
 declare const OFFLINE_DEMO: boolean
 export const offline = typeof OFFLINE_DEMO !== 'undefined' && OFFLINE_DEMO
 export type ToolState = Record<string, boolean>
@@ -223,7 +224,14 @@ export async function api<K extends keyof ApiResponse>(
     signal: AbortSignal.timeout(56000),
   })
   const d = (await r.json()) as ApiResponse[K] & { error?: string }
-  if (!r.ok) throw Error(d.error || tr('요청을 처리할 수 없습니다.', 'The request could not be handled.'))
+  if (!r.ok)
+    throw Error(
+      d.error
+        ? english()
+          ? serverText(d.error)
+          : d.error
+        : tr('요청을 처리할 수 없습니다.', 'The request could not be handled.'),
+    )
   return d
 }
 export function err(e: unknown) {

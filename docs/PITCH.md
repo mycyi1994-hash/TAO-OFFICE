@@ -9,6 +9,8 @@ A community team promises ten rewards of 10 USDC. The sender spends exactly 100 
 
 TAO Office catches the case where one address received 20 and one received zero. A campaign owner puts together a virtual team, delegates the review and gets a decision tied to the original terms, public transfers and participant questions. The app calculates the amounts. The editor prepares a bilingual update and an FAQ. The owner reviews the evidence, approves the wording and carries a correction into the next campaign.
 
+The owner can also hand a whole request to the team. A lead splits it into steps, each teammate does a part with the earlier results, and the lead reviews the outcome before it reaches the owner's approval inbox. In live mode the plan and the review run on Chutes and research steps search through Desearch. The interface is available in English and Korean.
+
 The product connects five distinct service roles. Data Universe supplies questions, Desearch supplies first-party terms, Blockmachine supplies the ledger evidence, Chutes drafts the text and Hippius can restore an approved rule in a later session. Every service changes a visible result. The prototype includes a public RPC observation and a deterministic interactive demo. Four credentialed integrations still require live acceptance testing.
 
 ## Who buys it
@@ -24,16 +26,22 @@ Start with one-to-five-person Web3 teams and small agencies that run recurring c
 
 This is a proposed experiment. No customer count, revenue, signed partnership, live cost savings or conversion rate has been measured.
 
-## 90-second live walkthrough
+## Narrated walkthrough · 103 seconds
 
-| Time | Action and narration |
-| --- | --- |
-| 0–12 s | Start on the pixel office. “The sender spent 100 USDC. Is it safe for our community lead to announce that everyone was paid?” |
-| 12–25 s | Open English tour. Introduce the five roles. Choose Exact match, then Double payment. “The same total hides a missing winner.” |
-| 25–40 s | Show A01 and A10. “Only 90 counts toward the promises. Eight addresses match exactly. One is overpaid and one is missing.” |
-| 40–52 s | Select Repeated receipt, then disable SN19. “One event seen twice should count once. Without the chain evidence we stop review.” |
-| 52–64 s | Open public verification. “This separate saved Base transfer shows how we cross-check a log and its receipt. The campaign examples are synthetic.” |
-| 64–78 s | Restore SN19 and select Double payment. Show the progress announcement, FAQ and partner report. “A person approves what can be said today.” |
-| 78–90 s | Apply UTC and KST. “The next campaign remembers the correction. We want to pilot this with five recurring campaign operators and measure time, cost and mistakes.” |
+[TAO-Office-EN.mp4](TAO-Office-EN.mp4) with [captions](TAO-Office-EN.srt). Recorded from the production preview in demo mode. The SN19 read in the video is a live call. The narration is synthesized on the recording machine.
 
-Before recording a live five-provider submission, run the full protocol in [EVIDENCE.md](EVIDENCE.md). Replace the status statement only with evidence from that run. The [75-second captioned demo](TAO-Office.mp4) uses timed browser captures of the current UI. It distinguishes a live SN19 read from the synthetic campaign and four simulated providers. It has no audio.
+| Time | On screen | Narration |
+| --- | --- | --- |
+| 0–11 s | English home with the team and sample tasks | TAO Office is an AI operations team for Web3 campaigns. You give the team a brief, they do the work on Bittensor subnets, and you approve the result. |
+| 11–23 s | A request is handed to the team and runs step by step | Hand a request to the team. The lead splits it into steps. The researcher and the community manager each do their part, and the lead reviews the result before it reaches you. |
+| 23–37 s | Step outputs and the reviewed result | This recording runs in demo mode with scripted replies. In live mode, planning and review run on Chutes (SN64), and research steps search the web through Desearch (SN22). |
+| 37–46 s | Review, a company rule, approval | Nothing leaves the office without approval. You can edit the result, request changes, or approve it and add a rule the team follows next time. |
+| 46–56 s | Campaign check, exact match | Now the case this office was built for. A campaign promised ten people 10 USDC each, and the sender spent exactly 100. |
+| 56–69 s | Double payment: A01 overpaid, A10 missing, notice held | But one address was paid twice and one received nothing. A check of the total would approve this. TAO Office checks every address and holds the notice that everyone was paid. |
+| 69–79 s | Subnet settings, live public read | The transfer evidence comes from Blockmachine (SN19). This read of a finalized block on Base is live and needs no key. |
+| 79–85 s | Pixel office | The team sits in a pixel office, where you can see who is working and hand out the next task. |
+| 85–103 s | Back to the home list | Today one subnet is verified live, and four more are integrated and tested with simulated responses. The next step is a pilot with five campaign operators. |
+
+The rule approved at 37–46 s appears on the campaign notice at 56–69 s as UTC and KST times. To record again after a change, follow `scripts/demo-video/assemble.py`.
+
+Before recording a live five-provider submission, run the full protocol in [EVIDENCE.md](EVIDENCE.md). Replace the status statement only with evidence from that run. The earlier [75-second captioned demo](TAO-Office.mp4) shows the previous interface. It distinguishes a live SN19 read from the synthetic campaign and four simulated providers. It has no audio.

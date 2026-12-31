@@ -2,7 +2,8 @@ import { test } from 'node:test'
 import { strict as assert } from 'node:assert'
 import { team, demoReply, templates, catalog } from '../app/studio.ts'
 import { officeSchema } from '../app/models.ts'
-import { catalogEn, templatesEn, exampleRowsEn } from '../app/english.ts'
+import { catalogEn, templatesEn, exampleRowsEn, serverText } from '../app/english.ts'
+import { readFileSync, readdirSync } from 'node:fs'
 import { advance, flowJob, newFlow, planByRules } from '../app/flow.ts'
 import './worker-harness.mjs'
 const { exampleOffice, isExample } = await import('../app/examples.ts')
@@ -137,4 +138,37 @@ test('english / a team run plans by English roles and writes an English record',
   assert.equal(flow.steps[0].status, '완료', 'stored status values stay Korean')
   assert.equal(flow.lang, 'en')
   assert.equal(newFlow('요청', luna.id).lang, undefined)
+})
+
+test('english / every message the server can return has an English form', () => {
+  const files = [
+    ...readdirSync('app/api').map((dir) => 'app/api/' + dir + '/route.ts'),
+    'lib/providers.ts',
+    'lib/vault.ts',
+    'lib/access.ts',
+  ]
+  const found = new Set()
+  for (const file of files) {
+    const source = readFileSync(file, 'utf8')
+    // Error bodies and provider failures. Prompts and stored markers are not messages.
+    for (const m of source.matchAll(
+      /(?:error:\s*(?:e instanceof Failure \? e\.message : )?|Failure\(\s*|issues\.push\(label \+ )'([^'\n]*[\uac00-\ud7a3][^'\n]*)'/g,
+    ))
+      found.add(m[1])
+  }
+  assert(found.size > 30, 'the scan found the server messages')
+  for (const text of found) {
+    const sample = text.endsWith(' ') || text.startsWith(' ') ? null : serverText(text)
+    if (sample !== null) assert(!hangul.test(sample), text + ' -> ' + sample)
+  }
+  assert.equal(
+    serverText('제공사 응답 429 · 요청 한도를 확인하세요.'),
+    'Provider response 429 · Check the request limit.',
+  )
+  assert.equal(
+    serverText('Base RPC에서 eth_chainId 조회에 실패했습니다.'),
+    'The Base RPC call eth_chainId failed.',
+  )
+  assert.equal(serverText('거래 2 · 확정 대기'), 'Transaction 2 · not finalized yet')
+  assert.equal(serverText('Something already English'), 'Something already English')
 })
