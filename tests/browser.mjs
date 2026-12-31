@@ -37,7 +37,7 @@ const capture = async (name) => {
 const layout = async () => {
   const bad = await page
     .locator(
-      'html,main,.ink-options,.ink-mast,.ink-brief,.ink-tabs,.ink-view,.directory,.jobTable,.pf-header,.pf-tools,.pf-row,.pf-office,.pageScroll,.sheetWrap,.sheetBody,.topLine',
+      'html,main,.ink-options,.ink-mast,.ink-brief,.ink-tabs,.ink-view,.directory,.jobTable,.pf-header,.pf-tools,.pf-row,.pf-office,.pageScroll,.sheetWrap,.sheetBody,.studioBar,.railBody,.pf-layout,.pf-details,.personHero,.personFocus',
     )
     .evaluateAll((items) =>
       items
@@ -96,6 +96,12 @@ try {
   assert.equal(await brief.inputValue(), '레오의 초안')
   await ready(url + '?office=1')
   await btn('루나 좌석').waitFor()
+  await click('업무 패널')
+  assert.equal(await page.locator('.pf-details').count(), 0)
+  await click('민트 좌석')
+  await page.locator('.pf-member').click()
+  await page.locator('.personBack').click()
+  assert.match(await page.locator('.pf-member').innerText(), /민트/)
   await click('공간 설정')
   assert.equal(await page.getByLabel('창밖 풍경').inputValue(), '2')
   await page.getByLabel('창밖 풍경').selectOption('0')
@@ -149,14 +155,20 @@ try {
   await press('루나 진행자 선택')
   assert.equal(await btn('루나 진행자 선택', dialog).getAttribute('aria-pressed'), 'true')
   await press('레오 진행자 선택')
+  await dialog.getByLabel('결정 사항과 다음 할 일').fill('레오가 목요일까지 대조합니다.')
   await capture('pixel-meeting')
   await press('접기')
   await capture('meeting')
   await press('회의록 결재')
+  assert.match(
+    await dialog.getByLabel(/결과물 · 직접 교정/).inputValue(),
+    /레오가 목요일까지 대조합니다/,
+  )
   await press('승인')
   await page.keyboard.press('Control+k')
   await dialog.getByRole('searchbox').fill('주간 캠페인 회의')
   await press(/주간 캠페인 회의/)
+  assert.match(await dialog.innerText(), /레오가 목요일까지 대조합니다/)
   await press('확인')
   console.log('PASS meeting, speaker selection, minutes and search')
   for (let i = 0; i < 5; i++) {
@@ -182,6 +194,18 @@ try {
   await click('공간 설정')
   assert.match(await brief.getAttribute('placeholder'), /민트/)
   assert.equal(await brief.inputValue(), '민트만 수신')
+  assert(
+    await page
+      .locator('.railPeople .railItem')
+      .last()
+      .evaluate((el) => {
+        const list = el.closest('.railBody')
+        return (
+          el.getBoundingClientRect().bottom <= list.getBoundingClientRect().bottom &&
+          list.scrollTop === 0
+        )
+      }),
+  )
   await capture('ten-seats')
   await page.locator('.roomBar').getByText('팀 홈').click()
   await click('팀 관리')
@@ -202,6 +226,8 @@ try {
     await dialog.getByLabel('예시 사례').selectOption({ label: name })
     assert.deepEqual(await dialog.locator('.metrics b').allTextContents(), want)
   }
+  for (const delta of [1, -1])
+    assert.equal(await dialog.locator('.reconBars [data-delta="' + delta + '"]').count(), 1)
   await capture('campaign')
   await dialog.locator('.ink-agents summary').click()
   await press(/SN19/)

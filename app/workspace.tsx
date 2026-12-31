@@ -18,15 +18,18 @@ import {
   CircleCheck,
   Settings2,
   Inbox,
-  ArrowLeft,
+  CalendarDays,
+  History,
+  NotebookText,
+  ListFilter,
   Network,
   ArrowRight,
 } from 'lucide-react'
-import { Skyline } from './floor/skyline'
+import { PersonHeader } from './floor/frame'
 import { Portrait } from './room'
 import { Sheet, type Desk } from './common'
 import { isExample, ownsJob, isLiveJob } from './examples'
-import { catalog, nets, type Staff, type Job } from './studio'
+import { catalog, nets, chatKey, rulesFor, type Staff, type Job } from './studio'
 
 export type Navigation = {
   chat: (p: Staff) => void
@@ -71,7 +74,12 @@ function Today() {
     const interval = setInterval(refresh, 60_000)
     return () => clearInterval(interval)
   }, [])
-  return <div className="dateLine">{date}</div>
+  return (
+    <div className="dateLine">
+      <CalendarDays />
+      {date}
+    </div>
+  )
 }
 
 export function Directory({ d, nav, close }: { d: Desk; nav: Navigation; close: () => void }) {
@@ -242,7 +250,9 @@ export function JobList({ jobs, d, nav }: { jobs: Job[]; d: Desk; nav: Navigatio
         return (
           <button className="tableLine taskRow" key={j.id} onClick={() => nav.report(j)}>
             <span className="jobTitle">
-              <Icon />
+              <i className="taskGlyph">
+                <Icon />
+              </i>
               <span title={j.title}>{j.title}</span>
               {!isExample(j) && (
                 <small className={live ? 'sourceLive' : ''}>
@@ -285,19 +295,9 @@ export function Home({ d, nav, brief }: { d: Desk; nav: Navigation; brief: React
   return (
     <div className="pageScroll" key="team">
       <div className="homeContent">
-        <div className="ink-mast">
-          <div>
-            <Today />
-            <h1>오늘의 업무</h1>
-          </div>
-          <button
-            className="ink-picture"
-            aria-label="좌석 보기"
-            title="픽셀 오피스"
-            onClick={() => nav.open('office')}
-          >
-            <Skyline />
-          </button>
+        <div className="ink-mast studioTitle">
+          <h1>오늘의 업무</h1>
+          <Today />
         </div>
         {brief}
         <section className="ink-work">
@@ -322,8 +322,8 @@ export function Home({ d, nav, brief }: { d: Desk; nav: Navigation; brief: React
               ))}
             </div>
             <button className="ink-link" onClick={() => nav.open('jobs')}>
+              <ListFilter />
               업무 보드
-              <ChevronRight />
             </button>
           </div>
           {visible.length ? (
@@ -379,51 +379,102 @@ export function EmployeeHome({ d, p, nav }: { d: Desk; p: Staff; nav: Navigation
   const jobs = d.data.jobs.filter((j) => ownsJob(j, p.id) && isLiveJob(j) === d.live)
   const [filter, choose] = useState('')
   const tasks = jobs.filter((j) => !filter || j.stage === filter)
+  const recent = d.data.chats[chatKey(p.id, d.live)]?.at(-1)
+  const current = jobs.find((j) => j.stage === '검토 대기') ?? jobs.find((j) => j.stage !== '승인 완료')
+  const rules = rulesFor(d.data, d.live)
   return (
     <div className="pageScroll">
-      <div className="homeContent employeeContent">
-        <button className="subAction back" onClick={nav.back}>
-          <ArrowLeft />
-          {nav.officeOrigin ? '픽셀 오피스' : '팀 홈'}
-        </button>
+      <div className="homeContent studioProfile">
         <section className="resume">
-          <div className="resumeHead">
-            <Portrait p={p} size={72} />
-            <div className="grow">
-              <p>{p.role}</p>
-              <h1>{p.name}</h1>
-              <span>{p.skill}</span>
-            </div>
-            <div className="flex">
-              <button className="primary" onClick={() => nav.assign(p)}>
-                <Plus />
-                업무 맡기기
+          <PersonHeader
+            back={nav.officeOrigin ? '픽셀 오피스' : '팀 홈'}
+            onBack={nav.back}
+            avatar={<Portrait p={p} size={78} />}
+            name={p.name}
+            role={p.role}
+            description={p.skill}
+            edit={() => nav.edit(p)}
+            actions={
+              <>
+                <button className="studioMain" onClick={() => nav.assign(p)}>
+                  <Plus />
+                  업무 맡기기
+                </button>
+                <button className="studioSoft" onClick={() => nav.chat(p)}>
+                  <MessageSquareText />
+                  1:1 대화
+                </button>
+              </>
+            }
+          />
+          <div className="personFocus">
+            {current ? (
+              <button className="spotlight" onClick={() => nav.report(current)}>
+                <small>
+                  <FileText />
+                  {isExample(current) ? '예시 업무 · ' : ''}
+                  {current.stage}
+                </small>
+                <strong>{current.title}</strong>
+                <p>
+                  {current.body
+                    .split('\n')
+                    .filter(Boolean)
+                    .find((line) => line.length > 25) ?? current.body}
+                </p>
+                <span>
+                  업무 열기 <ArrowRight />
+                </span>
               </button>
-              <button className="soft" onClick={() => nav.chat(p)}>
-                <MessageSquareText />
-                1:1 대화
+            ) : (
+              <button className="spotlight" onClick={() => nav.assign(p)}>
+                <small>
+                  <FileText />
+                  담당 업무
+                </small>
+                <strong>{p.name}에게 새 업무 맡기기</strong>
+                <p>{p.instructions || p.skill}</p>
+                <span>
+                  요청 작성 <ArrowRight />
+                </span>
               </button>
-              <button
-                className="soft"
-                aria-label="직원 설정"
-                title="직원 설정"
-                onClick={() => nav.edit(p)}
-              >
-                <Settings2 />
-              </button>
-            </div>
+            )}
+            <button className="spotlight" onClick={() => nav.chat(p)}>
+              <small>
+                <History />
+                최근 대화
+              </small>
+              <strong>
+                {recent ? (recent.who === '나' ? '내 메시지' : p.name + '의 답변') : '첫 대화 시작하기'}
+              </strong>
+              <p>{recent?.text || '담당할 일을 의논하고, 답변을 다른 팀원에게 위임할 수 있습니다.'}</p>
+              <span>
+                {recent ? '이어서 대화' : '대화 시작'} <ArrowRight />
+              </span>
+            </button>
           </div>
           <details className="ink-bio">
             <summary>
-              {p.rank || '팀원'} · {p.voice} 성격　/　업무 지침과 권한
+              <NotebookText />
+              업무 지침과 기억{' '}
+              <span>
+                {p.rank || '팀원'} · {p.voice} 성격
+              </span>
+              <ChevronDown />
             </summary>
             <div className="bioLines">
-              {p.instructions && (
-                <div>
-                  <span>업무 지침</span>
-                  <p>{p.instructions}</p>
-                </div>
-              )}
+              <div>
+                <span>업무 지침</span>
+                <p>{p.instructions || p.skill}</p>
+              </div>
+              <div>
+                <span>개인 메모</span>
+                <p>{p.memo || '저장한 메모가 없습니다.'}</p>
+              </div>
+              <div>
+                <span>회사 기억</span>
+                <p>{rules[0] || '이 모드에서 저장한 회사 규칙이 없습니다.'}</p>
+              </div>
               <div>
                 <span>사용 권한</span>
                 <div className="toolBadges">
@@ -437,6 +488,13 @@ export function EmployeeHome({ d, p, nav }: { d: Desk; p: Staff; nav: Navigation
                     : '없음'}
                 </div>
               </div>
+              <button className="ink-link" onClick={() => nav.edit(p)}>
+                <Settings2 />
+                지침 편집
+              </button>
+              <button className="ink-link" onClick={() => nav.open('rules')}>
+                회사 기억 열기 <ChevronRight />
+              </button>
             </div>
           </details>
           <div className="ink-view">
@@ -464,7 +522,6 @@ export function EmployeeHome({ d, p, nav }: { d: Desk; p: Staff; nav: Navigation
     </div>
   )
 }
-
 export function QuickFind({ d, nav, close }: { d: Desk; nav: Navigation; close: () => void }) {
   const [q, set] = useState('')
   const query = q.toLowerCase().trim()

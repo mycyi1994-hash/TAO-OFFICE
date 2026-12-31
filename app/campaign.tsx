@@ -536,7 +536,7 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
         if (!busy) close()
       }}
     >
-      <div className="sheetBody auditBody">
+      <div className={'sheetBody auditBody' + (demo ? ' sampleAudit' : '')}>
         <div className="seg">
           <button
             disabled={!!busy}
@@ -556,403 +556,426 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
             실제 자료 대조
           </button>
         </div>
-        {demo ? (
-          <>
-            <div className="ink-scenario">
-              <div>
-                <h3>Orbit Days</h3>
-                <small>1인당 10 USDC · 10명</small>
-              </div>
-              <select
-                aria-label="예시 사례"
-                value={idx}
-                onChange={(e) => {
-                  choose(Number(e.target.value))
-                  invalidate()
-                }}
-              >
-                {cases.map((n, i) => (
-                  <option value={i} key={n}>
-                    {n}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </>
-        ) : (
-          <>
-            <p className="hint">
-              Base 메인넷 · 네이티브 USDC 전용 · 거래 해시만 공개 RPC에 보냅니다. 서명과 송금은 실행하지
-              않아요.
-            </p>
-            {!d.live && (
-              <div className="warning">
-                <Info />
-                <div>
-                  지금은 체험 모드예요. 실시간 모드에서는 검색과 AI 호출 비용이 발생할 수 있어요.
-                  {d.configs[19] ? (
-                    <button className="textBtn" onClick={() => d.setLive(true)}>
-                      실시간 모드로 전환 <ArrowRight />
-                    </button>
-                  ) : (
-                    <a href="/signin-with-chatgpt?return_to=%2F" className="textBtn signIn">
-                      로그인하고 서버 연결
-                    </a>
-                  )}
-                </div>
-              </div>
-            )}
-          </>
-        )}
-        {!demo && (
-          <Agents
-            demo={demo}
-            people={d.data.people}
-            active={on}
-            choose={(v) => {
-              enable(v)
-              invalidate()
-            }}
-            netStatus={can}
-            marks={marks}
-          />
-        )}
-        {!demo && (
-          <fieldset disabled={!!busy}>
-            <label className="toggle">
-              <input type="checkbox" checked={consent} onChange={(e) => agree(e.target.checked)} />
-              검토 권한이 있는 자료입니다. 선택한 서비스에 검색어·공개 근거를 전달합니다.
-            </label>
-            {prev && (
-              <div className="note">
-                이전 승인본 · {previous!.title}
-                <button className="textBtn" onClick={recall} disabled={!consent}>
-                  <BookOpen />
-                  SN75에서 규칙 가져오기
-                </button>
-              </div>
-            )}
-            <details open>
-              <summary>1　행사 조건과 커뮤니티 조사</summary>
-              <div className="pair">
-                <Field title="행사 키워드">
-                  <input
-                    value={query}
-                    maxLength={100}
-                    onChange={(e) => {
-                      querySet(e.target.value)
-                      reset()
-                    }}
-                    placeholder="Bittensor"
-                  />
-                </Field>
-                <Field title="공식 도메인">
-                  <input
-                    value={domain}
-                    maxLength={170}
-                    onChange={(e) => {
-                      domainSet(e.target.value)
-                      reset()
-                    }}
-                    placeholder="bittensor.com"
-                  />
-                </Field>
-              </div>
-              <div className="split flexWrap">
-                <DD
-                  label="문의 조회 기간"
-                  options={['1일', '3일', '7일']}
-                  value={days + '일'}
-                  onChange={(v) => {
-                    period(parseInt(v))
-                    put((v) => ({ ...v, 13: undefined }))
-                    mark(13, '')
-                    invalidate()
-                    trace((t) => t.filter((v) => !v.startsWith('SN13')))
-                  }}
-                />
-                {[13, 22].map((n) => (
-                  <button
-                    key={n}
-                    className="soft slim"
-                    disabled={!can(n) || !consent}
-                    onClick={() => collect([n])}
-                  >
-                    {marks[n] && <RotateCw />}SN{n} {n === 13 ? '문의' : '공고'} 조회
-                  </button>
-                ))}
-              </div>
-              {source[13] && (
-                <details>
-                  <summary>SN13 · 문의와 게시물 {source[13].length}건</summary>
-                  <p>{notes13}</p>
-                  {source[13]?.map((r, i) => (
-                    <div className="source" key={i}>
-                      {r.url ? (
-                        <a href={r.url} target="_blank" rel="noreferrer">
-                          {r.title}
-                        </a>
-                      ) : (
-                        r.title
-                      )}
-                      <p>{r.excerpt}</p>
-                    </div>
-                  ))}
-                </details>
-              )}
-              {source[22] && (
-                <>
-                  <h4>SN22 · 출처 {source[22].length}건</h4>
-                  <p className="hint">
-                    요약만 있는 자료는 선택할 수 없어요. 조건이 다르면 최종 공고를 직접 선택하고 이유를
-                    남겨 주세요.
-                  </p>
-                  {source[22]?.map((r, i) => (
-                    <div className="source" key={i}>
-                      <a href={r.url} target="_blank" rel="noreferrer">
-                        {r.title} ↗
-                      </a>
-                      <p>{r.excerpt}</p>
-                      <label className="toggle">
-                        <input
-                          type="radio"
-                          name="source"
-                          disabled={!r.full}
-                          checked={r.url === ref && !manual}
-                          onChange={() => {
-                            link(r.url)
-                            manualMode(false)
-                            term(false)
-                            invalidate()
-                          }}
-                        />
-                        {r.full ? '이 원문을 기준으로 선택' : '검색 요약만 확인됨'}
-                      </label>
-                    </div>
-                  ))}
-                </>
-              )}
-              <label className="toggle">
-                <input
-                  type="checkbox"
-                  checked={manual}
-                  onChange={(e) => {
-                    manualMode(e.target.checked)
-                    term(false)
-                    invalidate()
-                  }}
-                />
-                공식 조건을 직접 입력하기 · SN22 기여 제외
-              </label>
-              {(manual || !!ref) && (
-                <Field title={manual ? '근거·행사 기간·지급 조건' : '공고 버전 선택 근거와 예외 사항'}>
-                  <textarea
-                    maxLength={900}
-                    rows={2}
-                    value={notes}
-                    onChange={(e) => {
-                      note(e.target.value)
-                      term(false)
-                      invalidate()
-                    }}
-                  />
-                </Field>
-              )}
-            </details>
-            <details open>
-              <summary>2　지급 자료 · 명단은 브라우저 안에서 대조</summary>
-              <div className="pair">
-                <Field title="시작 시각 · KST">
-                  <input
-                    type="datetime-local"
-                    value={start}
-                    onChange={(e) => {
-                      from(e.target.value)
-                      edits()
-                    }}
-                  />
-                </Field>
-                <Field title="종료 시각 · KST">
-                  <input
-                    type="datetime-local"
-                    value={end}
-                    onChange={(e) => {
-                      until(e.target.value)
-                      edits()
-                    }}
-                  />
-                </Field>
-              </div>
-              <Field title="지급자 주소 · Transfer 발신자">
-                <input
-                  value={sender}
-                  maxLength={44}
-                  onChange={(e) => {
-                    senderSet(e.target.value)
-                    edits()
-                  }}
-                  placeholder="0x…"
-                />
-              </Field>
-              <Field title="기본 약속액 · USDC">
-                <input
-                  inputMode="decimal"
-                  maxLength={20}
-                  value={qty}
-                  onChange={(e) => {
-                    price(e.target.value)
-                    edits()
-                  }}
-                />
-              </Field>
-              <Field title="수령 명단 · 주소 또는 주소,금액">
-                <textarea
-                  maxLength={8500}
-                  placeholder={'한 줄에 한 명씩 최대 100명\n0x…,10.5'}
-                  rows={3}
-                  value={add}
-                  onChange={(e) => {
-                    setAdd(e.target.value)
-                    edits()
-                  }}
-                />
-              </Field>
-              {add && (
-                <p className="hint">
-                  {addr.length
-                    ? addr.length +
-                      '개 주소 · 약속 합계 ' +
-                      units(due.reduce((a, b) => a + b, 0)) +
-                      ' USDC'
-                    : '주소 중복, 금액 또는 형식을 확인하세요.'}
-                </p>
-              )}
-              <Field title="거래 해시 · 최대 12건">
-                <textarea
-                  maxLength={1100}
-                  rows={3}
-                  value={tx}
-                  onChange={(e) => {
-                    setTx(e.target.value)
-                    edits()
-                  }}
-                />
-              </Field>
-              <div className="flex flexWrap">
-                <button
-                  className="soft slim"
-                  onClick={() => collect([19])}
-                  disabled={!can(19) || !consent}
-                >
-                  SN19만 대조
-                </button>
-                <button
-                  className="primary slim"
-                  disabled={!consent || !can(19) || all.length < 2}
-                  onClick={() => collect(all)}
-                >
-                  자료 병렬 조회 <ArrowRight />
-                </button>
-              </div>
-              {!can(19) && <p>실시간 조회에는 로그인과 SN19 담당자가 필요해요.</p>}
-            </details>
-            {checked && (
-              <label className="toggle">
-                <input
-                  type="checkbox"
-                  disabled={
-                    manual
-                      ? !notes.trim()
-                      : !officialDoc ||
-                        ((source[22]?.filter((x) => x.full).length || 0) > 1 && !notes.trim())
-                  }
-                  checked={terms}
-                  onChange={(e) => {
-                    term(e.target.checked)
-                    invalidate()
-                  }}
-                />
-                최종 공고의 지급 기간·인원·금액·대상 기준을 대조했고 상충하는 조건을 해소했습니다.
-              </label>
-            )}
-          </fieldset>
-        )}
-        {(demo || known) && (
-          <>
-            <div className={pass ? 'success' : 'warning'}>
-              {pass ? <ShieldCheck /> : <TriangleAlert />}
-              <div>
-                <b>{status}</b>
-                <p>{known ? problems : '공고와 지급 기록이 모두 있어야 판단할 수 있어요.'}</p>
-              </div>
-            </div>
-            <div className="metrics">
-              {[
-                ['확인 합계', can(19) ? units(math.total) + ' USDC' : '—'],
-                ['인정 금액', known ? units(math.recognized) + ' USDC' : '—'],
-                ['정확히 일치', known ? math.exact + ' / ' + addr.length : '—'],
-              ].map(([k, v]) => (
-                <div key={k}>
-                  <small>{k}</small>
-                  <b>{v}</b>
-                </div>
-              ))}
-            </div>
-            {!!conflicts.length && (
-              <details>
-                <summary>이전 캠페인에서 사용한 지급 기록</summary>
-                {conflicts.map((title, i) => (
-                  <p key={i}>{title}</p>
-                ))}
-              </details>
-            )}
-            {known && <Ledger paid={math.paid} due={due} addrs={addr} demo={demo} />}
-            {demo && (
+        <div className="auditColumns">
+          <div className="auditEvidence">
+            {demo ? (
               <>
-                <details className="ink-agents">
-                  <summary>담당 직원과 서브넷 · {on.length}/5</summary>
-                  <p className="hint">
-                    예시입니다. 직원을 눌러 해당 업무를 제외할 수 있습니다. 실제 호출은 없습니다.
-                  </p>
-                  <Agents
-                    demo={demo}
-                    people={d.data.people}
-                    active={on}
-                    choose={(v) => {
-                      enable(v)
+                <div className="ink-scenario">
+                  <div>
+                    <h3>Orbit Days</h3>
+                    <small>1인당 10 USDC · 10명</small>
+                  </div>
+                  <select
+                    aria-label="예시 사례"
+                    value={idx}
+                    onChange={(e) => {
+                      choose(Number(e.target.value))
                       invalidate()
                     }}
-                    netStatus={can}
-                    marks={marks}
-                  />
-                </details>
-                {on.length < 5 && (
-                  <p className="hint">{nets.map((n, i) => (can(n) ? '' : steps[i])).join(' ')}</p>
+                  >
+                    {cases.map((n, i) => (
+                      <option value={i} key={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="hint">
+                  Base 메인넷 · 네이티브 USDC 전용 · 거래 해시만 공개 RPC에 보냅니다. 서명과 송금은
+                  실행하지 않아요.
+                </p>
+                {!d.live && (
+                  <div className="warning">
+                    <Info />
+                    <div>
+                      지금은 체험 모드예요. 실시간 모드에서는 검색과 AI 호출 비용이 발생할 수 있어요.
+                      {d.configs[19] ? (
+                        <button className="textBtn" onClick={() => d.setLive(true)}>
+                          실시간 모드로 전환 <ArrowRight />
+                        </button>
+                      ) : (
+                        <a href="/signin-with-chatgpt?return_to=%2F" className="textBtn signIn">
+                          로그인하고 서버 연결
+                        </a>
+                      )}
+                    </div>
+                  </div>
                 )}
               </>
             )}
-            {(remote || rulesFor(d.data, !demo)[0]) && (!demo || can(75)) && (
-              <label className="toggle">
-                <input
-                  type="checkbox"
-                  disabled={!!busy}
-                  checked={apply}
-                  onChange={(e) => {
-                    setApply(e.target.checked)
-                    invalidate()
-                  }}
-                />
-                인계 규칙 적용 · {remote || rulesFor(d.data, !demo)[0]}
-              </label>
+            {!demo && (
+              <Agents
+                demo={demo}
+                people={d.data.people}
+                active={on}
+                choose={(v) => {
+                  enable(v)
+                  invalidate()
+                }}
+                netStatus={can}
+                marks={marks}
+              />
             )}
-            {!demo && official && (
-              <button className="soft" onClick={writeReport} disabled={!consent || !can(64) || !!busy}>
-                {marks[64] ? <RefreshCw /> : null} SN64 한·영 문안과 FAQ 작성
-              </button>
+            {!demo && (
+              <fieldset disabled={!!busy}>
+                <label className="toggle">
+                  <input type="checkbox" checked={consent} onChange={(e) => agree(e.target.checked)} />
+                  검토 권한이 있는 자료입니다. 선택한 서비스에 검색어·공개 근거를 전달합니다.
+                </label>
+                {prev && (
+                  <div className="note">
+                    이전 승인본 · {previous!.title}
+                    <button className="textBtn" onClick={recall} disabled={!consent}>
+                      <BookOpen />
+                      SN75에서 규칙 가져오기
+                    </button>
+                  </div>
+                )}
+                <details open>
+                  <summary>1　행사 조건과 커뮤니티 조사</summary>
+                  <div className="pair">
+                    <Field title="행사 키워드">
+                      <input
+                        value={query}
+                        maxLength={100}
+                        onChange={(e) => {
+                          querySet(e.target.value)
+                          reset()
+                        }}
+                        placeholder="Bittensor"
+                      />
+                    </Field>
+                    <Field title="공식 도메인">
+                      <input
+                        value={domain}
+                        maxLength={170}
+                        onChange={(e) => {
+                          domainSet(e.target.value)
+                          reset()
+                        }}
+                        placeholder="bittensor.com"
+                      />
+                    </Field>
+                  </div>
+                  <div className="split flexWrap">
+                    <DD
+                      label="문의 조회 기간"
+                      options={['1일', '3일', '7일']}
+                      value={days + '일'}
+                      onChange={(v) => {
+                        period(parseInt(v))
+                        put((v) => ({ ...v, 13: undefined }))
+                        mark(13, '')
+                        invalidate()
+                        trace((t) => t.filter((v) => !v.startsWith('SN13')))
+                      }}
+                    />
+                    {[13, 22].map((n) => (
+                      <button
+                        key={n}
+                        className="soft slim"
+                        disabled={!can(n) || !consent}
+                        onClick={() => collect([n])}
+                      >
+                        {marks[n] && <RotateCw />}SN{n} {n === 13 ? '문의' : '공고'} 조회
+                      </button>
+                    ))}
+                  </div>
+                  {source[13] && (
+                    <details>
+                      <summary>SN13 · 문의와 게시물 {source[13].length}건</summary>
+                      <p>{notes13}</p>
+                      {source[13]?.map((r, i) => (
+                        <div className="source" key={i}>
+                          {r.url ? (
+                            <a href={r.url} target="_blank" rel="noreferrer">
+                              {r.title}
+                            </a>
+                          ) : (
+                            r.title
+                          )}
+                          <p>{r.excerpt}</p>
+                        </div>
+                      ))}
+                    </details>
+                  )}
+                  {source[22] && (
+                    <>
+                      <h4>SN22 · 출처 {source[22].length}건</h4>
+                      <p className="hint">
+                        요약만 있는 자료는 선택할 수 없어요. 조건이 다르면 최종 공고를 직접 선택하고
+                        이유를 남겨 주세요.
+                      </p>
+                      {source[22]?.map((r, i) => (
+                        <div className="source" key={i}>
+                          <a href={r.url} target="_blank" rel="noreferrer">
+                            {r.title} ↗
+                          </a>
+                          <p>{r.excerpt}</p>
+                          <label className="toggle">
+                            <input
+                              type="radio"
+                              name="source"
+                              disabled={!r.full}
+                              checked={r.url === ref && !manual}
+                              onChange={() => {
+                                link(r.url)
+                                manualMode(false)
+                                term(false)
+                                invalidate()
+                              }}
+                            />
+                            {r.full ? '이 원문을 기준으로 선택' : '검색 요약만 확인됨'}
+                          </label>
+                        </div>
+                      ))}
+                    </>
+                  )}
+                  <label className="toggle">
+                    <input
+                      type="checkbox"
+                      checked={manual}
+                      onChange={(e) => {
+                        manualMode(e.target.checked)
+                        term(false)
+                        invalidate()
+                      }}
+                    />
+                    공식 조건을 직접 입력하기 · SN22 기여 제외
+                  </label>
+                  {(manual || !!ref) && (
+                    <Field
+                      title={manual ? '근거·행사 기간·지급 조건' : '공고 버전 선택 근거와 예외 사항'}
+                    >
+                      <textarea
+                        maxLength={900}
+                        rows={2}
+                        value={notes}
+                        onChange={(e) => {
+                          note(e.target.value)
+                          term(false)
+                          invalidate()
+                        }}
+                      />
+                    </Field>
+                  )}
+                </details>
+                <details open>
+                  <summary>2　지급 자료 · 명단은 브라우저 안에서 대조</summary>
+                  <div className="pair">
+                    <Field title="시작 시각 · KST">
+                      <input
+                        type="datetime-local"
+                        value={start}
+                        onChange={(e) => {
+                          from(e.target.value)
+                          edits()
+                        }}
+                      />
+                    </Field>
+                    <Field title="종료 시각 · KST">
+                      <input
+                        type="datetime-local"
+                        value={end}
+                        onChange={(e) => {
+                          until(e.target.value)
+                          edits()
+                        }}
+                      />
+                    </Field>
+                  </div>
+                  <Field title="지급자 주소 · Transfer 발신자">
+                    <input
+                      value={sender}
+                      maxLength={44}
+                      onChange={(e) => {
+                        senderSet(e.target.value)
+                        edits()
+                      }}
+                      placeholder="0x…"
+                    />
+                  </Field>
+                  <Field title="기본 약속액 · USDC">
+                    <input
+                      inputMode="decimal"
+                      maxLength={20}
+                      value={qty}
+                      onChange={(e) => {
+                        price(e.target.value)
+                        edits()
+                      }}
+                    />
+                  </Field>
+                  <Field title="수령 명단 · 주소 또는 주소,금액">
+                    <textarea
+                      maxLength={8500}
+                      placeholder={'한 줄에 한 명씩 최대 100명\n0x…,10.5'}
+                      rows={3}
+                      value={add}
+                      onChange={(e) => {
+                        setAdd(e.target.value)
+                        edits()
+                      }}
+                    />
+                  </Field>
+                  {add && (
+                    <p className="hint">
+                      {addr.length
+                        ? addr.length +
+                          '개 주소 · 약속 합계 ' +
+                          units(due.reduce((a, b) => a + b, 0)) +
+                          ' USDC'
+                        : '주소 중복, 금액 또는 형식을 확인하세요.'}
+                    </p>
+                  )}
+                  <Field title="거래 해시 · 최대 12건">
+                    <textarea
+                      maxLength={1100}
+                      rows={3}
+                      value={tx}
+                      onChange={(e) => {
+                        setTx(e.target.value)
+                        edits()
+                      }}
+                    />
+                  </Field>
+                  <div className="flex flexWrap">
+                    <button
+                      className="soft slim"
+                      onClick={() => collect([19])}
+                      disabled={!can(19) || !consent}
+                    >
+                      SN19만 대조
+                    </button>
+                    <button
+                      className="primary slim"
+                      disabled={!consent || !can(19) || all.length < 2}
+                      onClick={() => collect(all)}
+                    >
+                      자료 병렬 조회 <ArrowRight />
+                    </button>
+                  </div>
+                  {!can(19) && <p>실시간 조회에는 로그인과 SN19 담당자가 필요해요.</p>}
+                </details>
+                {checked && (
+                  <label className="toggle">
+                    <input
+                      type="checkbox"
+                      disabled={
+                        manual
+                          ? !notes.trim()
+                          : !officialDoc ||
+                            ((source[22]?.filter((x) => x.full).length || 0) > 1 && !notes.trim())
+                      }
+                      checked={terms}
+                      onChange={(e) => {
+                        term(e.target.checked)
+                        invalidate()
+                      }}
+                    />
+                    최종 공고의 지급 기간·인원·금액·대상 기준을 대조했고 상충하는 조건을 해소했습니다.
+                  </label>
+                )}
+              </fieldset>
             )}
-            {known && (demo ? can(64) : !!copy) && <Memos r={run} />}
-          </>
-        )}
+            {(demo || known) && (
+              <>
+                <div className={pass ? 'success' : 'warning'}>
+                  {pass ? <ShieldCheck /> : <TriangleAlert />}
+                  <div>
+                    <b>{status}</b>
+                    <p>{known ? problems : '공고와 지급 기록이 모두 있어야 판단할 수 있어요.'}</p>
+                  </div>
+                </div>
+                <div className="metrics">
+                  {[
+                    ['확인 합계', can(19) ? units(math.total) + ' USDC' : '—'],
+                    ['인정 금액', known ? units(math.recognized) + ' USDC' : '—'],
+                    ['정확히 일치', known ? math.exact + ' / ' + addr.length : '—'],
+                  ].map(([k, v]) => (
+                    <div key={k}>
+                      <small>{k}</small>
+                      <b>{v}</b>
+                    </div>
+                  ))}
+                </div>
+                {demo && known && (
+                  <div className="reconBars" aria-label="주소별 지급 상태">
+                    {math.paid.map((v, i) => (
+                      <span
+                        key={i}
+                        data-delta={Math.sign(v - due[i])}
+                        title={'A' + String(i + 1).padStart(2, '0') + ' · ' + units(v) + ' USDC'}
+                      >
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {!!conflicts.length && (
+                  <details>
+                    <summary>이전 캠페인에서 사용한 지급 기록</summary>
+                    {conflicts.map((title, i) => (
+                      <p key={i}>{title}</p>
+                    ))}
+                  </details>
+                )}
+                {known && <Ledger paid={math.paid} due={due} addrs={addr} demo={demo} />}
+                {demo && (
+                  <>
+                    <details className="ink-agents">
+                      <summary>담당 직원과 서브넷 · {on.length}/5</summary>
+                      <p className="hint">
+                        예시입니다. 직원을 눌러 해당 업무를 제외할 수 있습니다. 실제 호출은 없습니다.
+                      </p>
+                      <Agents
+                        demo={demo}
+                        people={d.data.people}
+                        active={on}
+                        choose={(v) => {
+                          enable(v)
+                          invalidate()
+                        }}
+                        netStatus={can}
+                        marks={marks}
+                      />
+                    </details>
+                    {on.length < 5 && (
+                      <p className="hint">{nets.map((n, i) => (can(n) ? '' : steps[i])).join(' ')}</p>
+                    )}
+                  </>
+                )}
+                {(remote || rulesFor(d.data, !demo)[0]) && (!demo || can(75)) && (
+                  <label className="toggle">
+                    <input
+                      type="checkbox"
+                      disabled={!!busy}
+                      checked={apply}
+                      onChange={(e) => {
+                        setApply(e.target.checked)
+                        invalidate()
+                      }}
+                    />
+                    인계 규칙 적용 · {remote || rulesFor(d.data, !demo)[0]}
+                  </label>
+                )}
+                {!demo && official && (
+                  <button
+                    className="soft"
+                    onClick={writeReport}
+                    disabled={!consent || !can(64) || !!busy}
+                  >
+                    {marks[64] ? <RefreshCw /> : null} SN64 한·영 문안과 FAQ 작성
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+          {(demo || known) && known && (demo ? can(64) : !!copy) && <Memos r={run} />}
+        </div>
         <Notice message={error} />
         {busy && <Busy text={busy} />}
         {!demo && !can(64) && (

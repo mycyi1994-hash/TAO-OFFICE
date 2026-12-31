@@ -1,0 +1,504 @@
+.ink .floorNext {
+  margin: 36px 0 0;
+}
+.ink .floorNext header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--fine);
+  padding-bottom: 9px;
+}
+.ink .floorNext h2 {
+  font-size: 17px;
+  letter-spacing: -0.03em;
+}
+.ink .floorNext small {
+  font-size: 13px;
+  color: var(--accent);
+}
+.ink .floorNext .taskRow {
+  min-height: 59px;
+}
+.ink .sheet {
+  border-color: var(--fine);
+  background: var(--ink-bg);
+  color: var(--ink-hi);
+}
+.ink .sheet .sheetHead,
+.ink .sheet .foot,
+.ink .messageFoot,
+.ink .meetingStrip {
+  background: var(--ink-bg);
+  border-color: var(--ink-rule);
+}
+.ink .sheet .sheetHead h2 {
+  font-size: 19px;
+  font-weight: 660;
+}
+.ink .sheet .sheetHead p {
+  color: var(--ink-sub);
+  margin-top: 4px;
+  font-size: 13px;
+}
+.ink .sheet .sheetHead .icon {
+  border-radius: 8px;
+  color: var(--ink-sub);
+}
+.ink .sheet .sheetHead .icon:hover {
+  background: var(--ink-field);
+}
+.ink .sheet .sheetHead .symbol {
+  background: var(--ink-tint);
+  color: var(--accent);
+  border-radius: 10px;
+}
+.ink .sheet .foot .soft,
+.ink .sheet .soft {
+  background: var(--ink-field);
+  border-color: var(--fine);
+}
+.ink .sheet .foot .primary,
+.ink .sheet .send {
+  background: var(--accent);
+  color: var(--ink-on);
+  font-weight: 660;
+}
+.ink .sheet .seg {
+  border-radius: 10px;
+  background: var(--ink-rail);
+  padding: 4px;
+}
+.ink .sheet .seg button {
+  font-size: 14px;
+  border-radius: 7px;
+  min-height: 36px;
+}
+.ink .sheet .seg .selected {
+  background: var(--ink-field);
+  box-shadow: 0 1px 3px #0004;
+  color: var(--ink-hi);
+  border-color: var(--fine);
+}
+.ink .sheet .composer,
+.ink .sheet .suggestion,
+.ink .sheet .paper,
+.ink .sheet .bubble,
+.ink .sheet :is(.job, .template, .participants button):not(.picked) {
+  background: var(--ink-box);
+  border-color: var(--fine);
+}
+.ink .sheet .composer:focus-within {
+  border-color: var(--accent);
+}
+.ink .sheet .composer textarea {
+  background: transparent;
+  border: 0;
+  font-size: 15px;
+  min-height: 39px;
+}
+.ink .sheet .chatRow.mine .bubble {
+  background: #234039;
+  color: #edfcf7;
+  border-radius: 14px 14px 3px 14px;
+  padding: 12px 15px;
+}
+.ink .sheet .chatRow:not(.mine) .bubble {
+  background: none;
+  word-break: keep-all;
+}
+.ink .chatRow .bubble .bulletLine {
+  display: block;
+  position: relative;
+  padding-left: 15px;
+  margin-top: 6px;
+}
+.ink .bulletLine:before {
+  content: '•';
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+}
+.ink .threadBody .chatActions {
+  gap: 6px;
+  border: 0;
+  padding: 14px 0 0 41px;
+}
+.ink .threadBody .chatActions button {
+  display: flex;
+  gap: 5px;
+  padding: 0 8px;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+  min-height: 34px;
+  background: none;
+}
+.ink .threadBody .chatActions button:nth-child(2) {
+  background: var(--ink-tint);
+  color: var(--accent);
+  order: -1;
+}
+.ink .chatActions button:hover {
+  background: var(--ink-field);
+}
+.ink .sheet .thread {
+  gap: 24px;
+}
+.ink .sheet .threadBody {
+  padding-block: 23px;
+}
+.ink .sheet .messageFoot {
+  padding: 14px 18px;
+}
+.ink .sheet .messageFoot > .composer {
+  min-height: 61px;
+}
+.ink .sheet .side .threadBody {
+  scroll-padding-bottom: 8px;
+}
+.ink .sheet .meetingStrip {
+  gap: 7px;
+  padding: 9px 17px;
+}
+.ink .sheet .meetingStrip .textBtn {
+  flex: none;
+  min-height: 32px;
+  font-size: 13px;
+  gap: 5px;
+}
+.ink .sheet .meetingStrip .speakerList {
+  min-width: 0;
+}
+.ink .sessionTask {
+  display: contents;
+}
+.ink .sessionThread {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.ink .sessionRoom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 305px;
+  flex: 1;
+  min-height: 0;
+}
+.ink .sheet:has(.sessionRoom) {
+  width: min(1100px, 94vw);
+  height: min(850px, 92dvh);
+}
+.ink .sheet:has(.sessionRoom) .sheetWrap {
+  height: 100%;
+  max-height: 100%;
+}
+.ink .sessionThread .pf-meeting {
+  filter: saturate(0.72);
+  max-height: 20dvh;
+  overflow: hidden;
+}
+.ink .sessionThread .pf-meeting > div {
+  max-height: 20dvh;
+}
+.ink .sheet .showNotes {
+  display: none;
+}
+.ink .meetingNotebook {
+  border-left: 1px solid var(--ink-rule);
+  background: color-mix(in srgb, var(--ink-box) 72%, var(--ink-bg));
+  padding: 22px;
+  overflow: auto;
+  min-width: 0;
+}
+.ink .meetingNotebook h3 {
+  font-size: 18px;
+  margin: 0;
+}
+.ink .meetingNotebook label {
+  display: block;
+  color: var(--ink-sub);
+  font-weight: 520;
+  font-size: 14px;
+  margin-top: 19px;
+}
+.ink .meetingNotebook textarea {
+  display: block;
+  resize: vertical;
+  margin-top: 8px;
+  width: 100%;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100px;
+  background: var(--ink-bg);
+  color: var(--ink-hi);
+  border: 1px solid var(--fine);
+  padding: 12px;
+}
+.ink .meetingNotebook p {
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 9px 0 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  color: var(--ink-dim);
+}
+.ink .meetingNotebook h4 {
+  font-size: 14px;
+  margin: 23px 0 13px;
+  padding-top: 19px;
+  border-top: 1px solid var(--fine);
+}
+.ink .voiceNote b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+}
+.ink .voiceNote small {
+  font-size: 12px;
+  font-weight: 460;
+  color: var(--ink-dim);
+}
+.ink .voiceNote p {
+  margin: 6px 0 15px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  color: var(--ink-sub);
+}
+.ink .sheet:has(.sampleAudit) {
+  width: min(1020px, 94vw);
+}
+.ink .sampleAudit .seg {
+  max-width: 340px;
+}
+.ink .sampleAudit .auditColumns:has(.results) {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.07fr);
+  gap: 27px;
+  margin-top: 22px;
+}
+.ink .sampleAudit .auditColumns .ink-scenario {
+  margin: 0 0 19px;
+}
+.ink .auditColumns .ink-scenario h3 {
+  font-size: 21px;
+}
+.ink .auditColumns .ink-scenario select {
+  color: var(--ink-hi);
+  background: var(--ink-box);
+  border: 1px solid var(--fine);
+  border-radius: 8px;
+  padding: 9px;
+}
+.ink .sampleAudit .auditColumns .warning,
+.ink .sampleAudit .auditColumns .success {
+  padding: 14px 16px;
+  border-radius: 10px;
+}
+.ink .sampleAudit .auditColumns .warning {
+  background: #352b23;
+  border-color: #674c33;
+  color: #f7c085;
+}
+.ink .auditColumns .warning p {
+  margin-top: 3px;
+  font-size: 14px;
+  word-break: keep-all;
+}
+.ink .sampleAudit .auditColumns .metrics {
+  margin: 19px 0 15px;
+}
+.ink .sampleAudit .auditColumns .metrics b {
+  font-weight: 600;
+  font-size: 19px;
+}
+.ink .sampleAudit .auditColumns .metrics small {
+  font-size: 13px;
+}
+.ink .reconBars {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0 0 13px;
+}
+.ink .reconBars span {
+  color: var(--accent);
+  padding: 7px 0;
+  font-size: 12px;
+  border-radius: 5px;
+  text-align: center;
+  background: var(--ink-tint);
+}
+.ink .reconBars span[data-delta='1'] {
+  background: #4a3a23;
+  color: #ffd398;
+}
+.ink .reconBars span[data-delta='-1'] {
+  background: #4d292b;
+  color: #ffa0a2;
+}
+.ink .sampleAudit .auditColumns .results {
+  border: 0;
+  background: var(--ink-box);
+  border-radius: 13px;
+  margin: 0;
+  min-width: 0;
+  padding: 18px;
+}
+.ink .auditBody .results .paper {
+  padding: 0;
+  margin: 18px 0 0;
+  font-size: 14.5px;
+  line-height: 1.75;
+  word-break: keep-all;
+  background: none;
+}
+.ink .auditBody .results .segments {
+  gap: 15px;
+  margin: 15px 0 0;
+  padding: 0;
+  border-bottom: 1px solid var(--fine);
+}
+.ink .auditBody .results .segments button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  padding: 6px 0 10px;
+  color: var(--ink-sub);
+  background: none;
+  font-size: 13px;
+}
+.ink .auditBody .results .segments button.selected {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.ink .auditBody details:not([open]) {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--ink-rule);
+  padding: 13px 0;
+  border-radius: 0;
+  color: var(--ink-sub);
+  font-size: 14px;
+  margin: 0;
+}
+.ink .auditBody .results details.why {
+  border: 0;
+  margin: 12px 0 0;
+  padding: 8px 0;
+}
+.ink .auditBody .results summary {
+  font-size: 13px;
+}
+.ink .auditBody details summary {
+  cursor: pointer;
+}
+.ink .sheet .foot {
+  padding-block: 14px;
+}
+@media (max-width: 875px) {
+  .ink .sessionRoom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ink .sheet .showNotes {
+    display: inline-flex;
+  }
+  .ink .meetingNotebook header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ink .sessionRoom[data-notes='false'] .meetingNotebook,
+  .ink .sessionRoom[data-notes='true'] .sessionThread {
+    display: none;
+  }
+  .ink .sampleAudit .auditColumns:has(.results) {
+    display: block;
+    margin-top: 15px;
+  }
+  .ink .sampleAudit .auditColumns .results {
+    margin-top: 20px;
+  }
+}
+@media (max-width: 600px) {
+  .ink .sheet:has(.sessionRoom),
+  .ink .sheet:has(.sampleAudit),
+  .ink .sheet.side {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+  }
+  .ink .sheet:has(.sampleAudit) .sheetWrap {
+    height: 100%;
+    max-height: 100%;
+  }
+  .ink .sheet:has(.sampleAudit) .sheetBody {
+    flex: 1;
+    padding: 16px;
+  }
+  .ink .sheet .sheetHead {
+    padding: 14px 16px;
+    gap: 11px;
+  }
+  .ink .sheet .sheetHead :is(.icon, .portrait) {
+    flex: none;
+  }
+  .ink .sheet .sheetHead .grow {
+    min-width: 0;
+  }
+  .ink .sheet .sheetHead h2 {
+    font-size: 17px;
+  }
+  .ink .sheet .threadBody {
+    padding: 17px 15px;
+  }
+  .ink .sheet .messageFoot {
+    padding: 10px 13px max(12px, env(safe-area-inset-bottom));
+  }
+  .ink .sheet .composer textarea {
+    font-size: 16px;
+  }
+  .ink .threadBody .chatActions {
+    gap: 4px;
+    padding-left: 37px;
+  }
+  .ink .threadBody .chatActions button {
+    min-height: 40px;
+    padding: 0 6px;
+    font-size: 12.5px;
+  }
+  .ink .sheet .chatRow .bubble {
+    line-height: 1.72;
+  }
+  .ink .sampleAudit .auditColumns .results {
+    padding: 14px;
+  }
+  .ink .sampleAudit .auditColumns .metrics b {
+    font-size: 15px;
+  }
+  .ink .sampleAudit .auditColumns .metrics small {
+    font-size: 12px;
+  }
+  .ink .auditBody .results .segments {
+    gap: 11px;
+  }
+  .ink .auditBody .results .segments button {
+    font-size: 12.5px;
+  }
+  .ink .sessionThread .meetingStrip {
+    padding-inline: 12px;
+  }
+}
+
+.ink .sessionRoom .threadBody[data-scrolled] {
+  mask-image: linear-gradient(to bottom, transparent 0, #000 28px);
+}

@@ -25,6 +25,7 @@ export function Sheet({
   side = false,
   icon,
   small = false,
+  actions,
 }: {
   children: ReactNode
   onClose: () => void
@@ -34,6 +35,7 @@ export function Sheet({
   side?: boolean
   icon?: ReactNode
   small?: boolean
+  actions?: ReactNode
 }) {
   const d = useRef<HTMLDialogElement>(null),
     close = useRef<HTMLButtonElement>(null)
@@ -63,6 +65,7 @@ export function Sheet({
             <h2>{title}</h2>
             {subtitle && <p>{subtitle}</p>}
           </div>
+          {actions}
           <button ref={close} className="icon" aria-label="닫기" onClick={onClose}>
             <X />
           </button>
@@ -151,7 +154,14 @@ export function CopyAction({ text, label = '복사' }: { text: string; label?: s
   )
 }
 type ApiResponse = {
-  state: { probe?:boolean; local?: boolean; version: number; data?: Workspace; tools?: ToolState; models?: string[] }
+  state: {
+    probe?: boolean
+    local?: boolean
+    version: number
+    data?: Workspace
+    tools?: ToolState
+    models?: string[]
+  }
   ai: { text: string; time: number; tokens: number | null; model: string; requestId: string; at: string }
   archive: {
     id: string
@@ -167,7 +177,10 @@ type ApiResponse = {
     info: { cost?: number; items?: number; requestId?: string }
   }
 }
-export async function api<K extends keyof ApiResponse>(path: K, data?: unknown): Promise<ApiResponse[K]> {
+export async function api<K extends keyof ApiResponse>(
+  path: K,
+  data?: unknown,
+): Promise<ApiResponse[K]> {
   if (offline) {
     if (path === 'state' && !data) return { local: true, version: 0, tools: {} } as ApiResponse[K]
     throw Error('오프라인 체험판에서는 실제 서비스에 연결하지 않아요.')
@@ -190,7 +203,7 @@ export function useDesk() {
   const localKey = offline ? 'tao-judge-1' : 'tao-local-1'
   const [data, setData] = useState<Workspace>(() => exampleOffice()),
     current = useRef(data)
-  const [probe,setProbe]=useState(false)
+  const [probe, setProbe] = useState(false)
   const [configs, config] = useState<ToolState>({}),
     [models, setModels] = useState<string[]>([])
   const [sync, setSync] = useState('불러오는 중'),
@@ -295,26 +308,29 @@ export function useDesk() {
     update((db) => ({ ...db, jobs: [job, ...db.jobs].slice(0, 120) }))
   }
   // Transient request metadata only. Never infer provider success from a saved office.
-  const [calls,setCalls]=useState<Record<number,{status:string;ms:number}>>({})
-  async function request<K extends 'ai'|'tools'|'archive'|'probe'>(path:K, data:Record<string,unknown>){
-    const n=path==='ai'?64:path==='archive'?75:path==='probe'?19:Number(data.net)
-    const started=Date.now()
-    function mark(status:string){
-      setCalls(prev=>({...prev,[n]:{status,ms:Date.now()-started}}))
+  const [calls, setCalls] = useState<Record<number, { status: string; ms: number }>>({})
+  async function request<K extends 'ai' | 'tools' | 'archive' | 'probe'>(
+    path: K,
+    data: Record<string, unknown>,
+  ) {
+    const n = path === 'ai' ? 64 : path === 'archive' ? 75 : path === 'probe' ? 19 : Number(data.net)
+    const started = Date.now()
+    function mark(status: string) {
+      setCalls((prev) => ({ ...prev, [n]: { status, ms: Date.now() - started } }))
     }
-    try{
+    try {
       mark('요청 중')
-      const reply=await api(path,data)
+      const reply = await api(path, data)
       mark('응답 수신')
       return reply
-    }catch(e){
+    } catch (e) {
       mark('요청 실패')
       throw e
     }
   }
   const talk: Talk = async (s, q, hist = [], context = '', publicOnly = false) => {
     const now = current.current,
-      rule = rulesFor(now,live).slice(0, 5).join('\n')
+      rule = rulesFor(now, live).slice(0, 5).join('\n')
     setWorking((a) => [...a, s.id])
     try {
       if (!live) {
@@ -380,7 +396,10 @@ export function useDesk() {
     live,
     setLive,
     talk,
-    working, calls, request, probe,
+    working,
+    calls,
+    request,
+    probe,
     keepTeam,
     undoTeam,
     discardUndo: () => backup(null),

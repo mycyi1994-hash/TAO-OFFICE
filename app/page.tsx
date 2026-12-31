@@ -1,27 +1,19 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
 import {
-  Plus,
   ClipboardCheck,
   Settings2,
   ChevronRight,
-  ChevronDown,
-  Menu,
   BookOpen,
   Network,
   Box,
-  Ellipsis,
   X,
   ChartNoAxesCombined,
   ScanLine,
-  PanelLeft,
   House,
-  Search,
-  Globe2,
-  Building2,
-  UserRound,
 } from 'lucide-react'
-import { Directory, Brief, Home, EmployeeHome, QuickFind, type Navigation } from './workspace'
+import { Rail, TopBar } from './floor/frame'
+import { Directory, JobList, Brief, Home, EmployeeHome, QuickFind, type Navigation } from './workspace'
 import { Staff, Job, colors } from './studio'
 import { useDesk, Sheet, Field, ModeTag } from './common'
 import { Portrait } from './room'
@@ -197,6 +189,7 @@ export default function Page() {
     ['campaign', ScanLine, '캠페인 점검'],
     ['rules', BookOpen, '회사 기억'],
     ['activity', ChartNoAxesCombined, '팀 활동'],
+    ['network', Network, '서브넷 연결'],
   ]
   function setLighting(next: number) {
     lightSet(next)
@@ -231,6 +224,7 @@ export default function Page() {
   const currentJob =
     mine.find((j) => j.stage === '검토 대기') ?? mine.find((j) => j.stage !== '승인 완료') ?? mine[0]
   const inProfile = screen === 'profile' && profile
+  const pending = jobs.filter((j) => isLiveJob(j) === d.live && j.stage === '검토 대기')
   return (
     <div
       className={[
@@ -241,161 +235,52 @@ export default function Page() {
       ].join(' ')}
     >
       {side && <button className="veil" aria-label="메뉴 닫기" onClick={() => showSide(false)} />}
-      <aside className={side ? 'visible' : ''} aria-label="사이드바">
-        <div className="brand">
-          <button onClick={() => home('home')} aria-label="TAO Office 홈">
-            <svg aria-hidden="true" viewBox="0 0 36 36" fill="none">
-              <path d="M2 5.5h32l-3 6.3H20.4V31l-6.7-3.9V11.8H5z" fill="#61e8c4" />
-              <path d="M23.5 15.2h5.7v9.7l-5.7 3.3z" fill="#29b596" />
-              <path d="M5 15.2h5.6v9.7L5 21.6z" fill="#a1f6e1" />
-            </svg>
-            <b>TAO Office</b>
-          </button>
-          <button className="icon mobile" aria-label="사이드바 닫기" onClick={() => showSide(false)}>
-            <X />
-          </button>
-        </div>
-        <div className="sideScroll">
-          <button className="jump" onClick={() => go('search')}>
-            <Search />
-            검색<kbd>Ctrl K</kbd>
-          </button>
-          <nav aria-label="워크스페이스">
-            {routes.slice(0, 4).map(([v, Icon, name]) => (
-              <button
-                key={name}
-                className={
-                  'navbtn ' +
-                  (v === 'office' ? 'officeNav ' : '') +
-                  ((v === 'office' ? inOffice : v ? view === v : !inOffice && !inProfile && !view)
-                    ? 'on'
-                    : '')
-                }
-                onClick={() => (v === 'office' ? nav.open('office') : v ? go(v) : home('home'))}
-              >
-                <Icon />
-                <span className="grow">{name}</span>
-                {v === 'approval' && needs > 0 && <span className="count">{needs}</span>}
-              </button>
-            ))}
-            <details className="ink-more">
-              <summary>
-                <Ellipsis />
-                더보기
-              </summary>
-              {routes.slice(4).map(([v, Icon, name]) => (
-                <button className="navbtn" key={name} onClick={() => v !== 'office' && go(v)}>
-                  <Icon />
-                  {name}
-                </button>
-              ))}
-              <button className="navbtn" onClick={() => go('network')}>
-                <Network />
-                서브넷 연결
-              </button>
-            </details>
-          </nav>
-          <div className="teamHead ink-teamhead">
-            <button onClick={() => go('members')} aria-label="팀 관리">
-              AI 팀 <span>{people.length}</span>
-              <ChevronRight />
-            </button>
-            <button
-              className="icon"
-              aria-label="직원 채용"
-              disabled={people.length >= 10}
-              onClick={() => go('hire')}
-            >
-              <Plus />
-            </button>
-          </div>
-          {people.map((p) => (
-            <button
-              className={
-                'workerLink ' +
-                ((inProfile && person === p.id) || (inOffice && focus?.id === p.id)
-                  ? 'currentStaff'
-                  : '')
-              }
-              aria-label={p.name + (inOffice ? ' 좌석으로 이동' : ' 프로필')}
-              title={p.name + ' · ' + p.role}
-              key={p.id}
-              onClick={() => {
-                if (inOffice) {
-                  choose(p.id)
-                  showSide(false)
-                } else nav.profile(p)
-              }}
-            >
-              <Portrait p={p} size={31} />
-              <b>{p.name}</b>
-              <small>{p.role}</small>
-            </button>
-          ))}
-          {people.length === 0 && (
-            <button className="navbtn" onClick={() => go('hire')}>
-              <Plus />
-              직원 추가
-            </button>
-          )}
-        </div>
-        <footer>
-          <button className="account" onClick={() => go('settings')} aria-label="오피스 설정">
-            <div className="boss">
-              <UserRound />
-            </div>
-            <div className="grow">
-              <b>대표</b>
-              <small>{d.sync}</small>
-            </div>
-            <Settings2 />
-          </button>
-        </footer>
-      </aside>
+      <Rail
+        drawer={side}
+        close={() => showSide(false)}
+        home={() => home('home')}
+        search={() => go('search')}
+        account={() => go('settings')}
+        add={() => go('hire')}
+        manage={() => go('members')}
+        saved={d.sync}
+        floor={inOffice}
+        links={routes.map(([v, icon, title]) => ({
+          title,
+          icon,
+          count: v === 'approval' ? needs : undefined,
+          current: v === 'office' ? inOffice : v ? view === v : !inOffice && !inProfile && !view,
+          open: () => (v === 'office' ? nav.open('office') : v ? go(v) : home('home')),
+        }))}
+        team={people.map((p) => ({
+          id: p.id,
+          name: p.name,
+          role: p.role,
+          face: <Portrait p={p} size={34} />,
+          active: !!((inProfile && person === p.id) || (inOffice && focus?.id === p.id)),
+          select: () => {
+            if (inOffice) {
+              choose(p.id)
+              showSide(false)
+            } else nav.profile(p)
+          },
+          chat: () => chat(p),
+        }))}
+      />
       <main inert={side}>
-        <header className="topLine">
-          <div className="crumbs">
-            <button
-              className="mobile icon"
-              aria-label="메뉴"
-              aria-expanded={side}
-              onClick={() => showSide(true)}
-            >
-              <Menu />
-            </button>
-            <button
-              className="icon desktopToggle"
-              aria-label="사이드바 전환"
-              aria-expanded={!compact}
-              onClick={() => collapse(!compact)}
-            >
-              <PanelLeft />
-            </button>
-            <i className="divider" />
-            <button className="workspaceName" title="오피스 설정" onClick={() => go('settings')}>
-              <Building2 />
-              <span>{title}</span>
-              <ChevronDown />
-            </button>
-            <ChevronRight />
-            <b>{inOffice ? '픽셀 오피스' : inProfile ? profile.name : '팀 홈'}</b>
-          </div>
-          <div className="toolsTop">
-            <button className="mobile icon" aria-label="통합 검색" onClick={() => go('search')}>
-              <Search />
-            </button>
-            <button className="tourBtn" lang="en" onClick={() => go('tour')} aria-label="English tour">
-              <Globe2 />
-              EN Tour
-            </button>
-            <i className="divider" />
-            <button className={'modeSwitch ' + (d.live ? 'isLive' : '')} onClick={() => go('network')}>
-              <i />
-              {d.live ? '실시간 모드' : '체험 모드'}
-              <ChevronDown />
-            </button>
-          </div>
-        </header>
+        <TopBar
+          collapsed={compact}
+          drawer={side}
+          toggle={(mobile) => (mobile ? showSide(true) : collapse(!compact))}
+          workspace={title}
+          name={inOffice ? '픽셀 오피스' : inProfile ? profile.name : '팀 홈'}
+          configure={() => go('settings')}
+          mode={d.live ? '실시간 모드' : '체험 모드'}
+          onMode={() => go('network')}
+          live={d.live}
+          onLang={() => go('tour')}
+          search={() => go('search')}
+        />
         {inOffice ? (
           <div className="pageScroll" key="office">
             <div className="homeContent taoFloor">
@@ -419,6 +304,7 @@ export default function Page() {
                 onProfile={() => nav.profile(focus)}
                 onChat={() => chat(focus)}
                 renderFace={(p, size) => <Portrait p={people.find((x) => x.id === p.id)!} size={size} />}
+                context={focus?.skill}
                 light={light}
                 onLight={setLighting}
                 quiet={quiet}
@@ -447,6 +333,19 @@ export default function Page() {
               >
                 {brief}
               </PixelOffice>
+              {pending.length > 0 && (
+                <section className="floorNext">
+                  <header>
+                    <h2>
+                      검토 대기 <small>{pending.length}</small>
+                    </h2>
+                    <button className="ink-link" onClick={() => go('approval')}>
+                      결재함 열기 <ChevronRight />
+                    </button>
+                  </header>
+                  <JobList jobs={pending.slice(0, 3)} d={d} nav={nav} />
+                </section>
+              )}
             </div>
           </div>
         ) : inProfile ? (

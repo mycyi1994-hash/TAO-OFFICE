@@ -2,7 +2,7 @@ import { build } from 'esbuild'
 import { writeFileSync, readFileSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 const logo = 'data:image/svg+xml;base64,' + readFileSync('public/favicon.svg').toString('base64')
-const style = ['globals', 'workspace', 'floor/office', 'floor/workspace']
+const style = ['globals', 'workspace', 'floor/office', 'floor/workspace', 'floor/frame', 'studio']
   .map((name) => readFileSync('app/' + name + '.css', 'utf8'))
   .join('\n')
   .replace(

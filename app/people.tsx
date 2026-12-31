@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Check, Settings2, Send, UsersRound, FileCheck, ListChecks, ClipboardCheck } from 'lucide-react'
 import type { Source } from '../lib/providers'
 import { Staff, colors, Msg, Job, uid, date, chatKey } from './studio'
-import { Sheet, DD, Field, Busy, Notice, ModeTag, Desk, CopyAction, err } from './common'
+import { Sheet, DD, Field, Busy, Notice, Desk, CopyAction, err } from './common'
 import { Portrait } from './room'
 import { PixelMeeting } from './floor/meeting'
 export function Composer({
@@ -57,7 +57,19 @@ export function Dialogs({ msgs, roster, busy }: { msgs: Msg[]; roster: Staff[]; 
   const end = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const viewport = end.current?.closest('.threadBody')
-    if (viewport) viewport.scrollTop = viewport.scrollHeight
+    if (!viewport) return
+    viewport.scrollTop = viewport.scrollHeight
+    const check = () => {
+      viewport.toggleAttribute('data-scrolled', viewport.scrollTop > 5)
+    }
+    check()
+    viewport.addEventListener('scroll', check)
+    const observer = new ResizeObserver(check)
+    observer.observe(viewport)
+    return () => {
+      observer.disconnect()
+      viewport.removeEventListener('scroll', check)
+    }
   }, [msgs.length, busy])
   return (
     <div className="thread" aria-live="polite">
@@ -71,7 +83,15 @@ export function Dialogs({ msgs, roster, busy }: { msgs: Msg[]; roster: Staff[]; 
                 {m.who}
                 <small>{m.mode}</small>
               </div>
-              <div className="bubble">{m.text}</div>
+              <div className="bubble">
+                {m.text.includes('• ')
+                  ? m.text.split('\n').map((line, i) => (
+                      <div key={i} className={line.startsWith('• ') ? 'bulletLine' : ''}>
+                        {line.replace(/^• /, '') || '\u00a0'}
+                      </div>
+                    ))
+                  : m.text}
+              </div>
               {!!m.proof?.length && (
                 <details className="chatTrace">
                   <summary>응답 근거 · {m.proof.length}건</summary>
@@ -198,7 +218,12 @@ export function Chat({
   return (
     <Sheet
       title={p.name}
-      subtitle={p.role + ' · ' + p.voice}
+      subtitle={p.role + ' · ' + (d.live ? '실시간 모드' : '체험 모드')}
+      actions={
+        <button className="icon" aria-label="직원 설정" title="직원 설정" disabled={busy} onClick={edit}>
+          <Settings2 />
+        </button>
+      }
       side
       icon={<Portrait p={p} size={44} />}
       onClose={() => {
@@ -206,14 +231,6 @@ export function Chat({
         else setError('답변을 받은 뒤 닫을 수 있어요.')
       }}
     >
-      <div className="toolbar">
-        <ModeTag live={d.live} />
-        <span className="grow" />
-        <button className="textBtn" disabled={busy} onClick={edit}>
-          <Settings2 />
-          직원 설정
-        </button>
-      </div>
       {blocked && (
         <Notice message="실시간 대화에는 Chutes 설정과 직원의 SN64 사용 권한이 모두 필요합니다." />
       )}
@@ -337,6 +354,9 @@ export function Meeting({
     onDraft(text)
   }
   const [showRoom, toggleRoom] = useState(false)
+  const [notes, takeNotes] = useState('')
+  const [notebook, openNotes] = useState(false)
+  const noteBody = notes.trim() ? '회의 메모\n' + notes.trim() + '\n\n' : ''
   const unavailable = d.live && roster.some((p) => !p.tools.includes(64) || !d.configs[64])
   const [lead, setLead] = useState('')
   const pid = useRef(parent?.id || uid()),
@@ -444,6 +464,14 @@ export function Meeting({
       setBusy('')
     }
   }
+  function closeMeeting() {
+    if (started && !task && notes.trim()) {
+      const j = draft(hist)
+      j.body = (noteBody + j.body).slice(0, 32000)
+      record(j)
+    }
+    onClose()
+  }
   async function finish() {
     if (error || !active || !hist.some((m) => m.who !== '나') || busy) return
     setBusy('결과 정리 중')
@@ -483,7 +511,7 @@ export function Meeting({
             active.name +
             ' 담당자가 위 의견을 취합해 대표에게 검토를 요청합니다.'
       const j = draft(hist, '검토 대기')
-      j.body = (summary + (task ? '' : '\n\n─ 회의 기록 ─\n' + j.body)).slice(0, 31000)
+      j.body = (noteBody + summary + (task ? '' : '\n\n─ 회의 기록 ─\n' + j.body)).slice(0, 31000)
       record(j)
       report(j)
     } catch (e) {
@@ -506,7 +534,7 @@ export function Meeting({
       }
       icon={<span className="symbol">{task ? <ListChecks /> : <UsersRound />}</span>}
       onClose={() => {
-        if (!busy) onClose()
+        if (!busy) closeMeeting()
         else warn('발언이 끝나면 업무 보드에 저장하고 닫을 수 있어요.')
       }}
     >
@@ -595,74 +623,133 @@ export function Meeting({
         </div>
       ) : (
         <>
-          <div className="meetingStrip">
-            {showRoom ? (
-              <span className="meetingLead">
-                {task ? '담당' : '진행'} · {active?.name}
-              </span>
-            ) : (
-              <div className="speakerList">
-                {roster.map((p) => (
+          <div className={task ? 'sessionTask' : 'sessionRoom'} data-notes={notebook}>
+            <div className="sessionThread">
+              <div className="meetingStrip">
+                {showRoom ? (
+                  <span className="meetingLead">
+                    {task ? '담당' : '진행'} · {active?.name}
+                  </span>
+                ) : (
+                  <div className="speakerList">
+                    {roster.map((p) => (
+                      <button
+                        key={p.id}
+                        disabled={!!busy || task}
+                        aria-label={p.name + ' 진행자 지정'}
+                        aria-pressed={p.id === active?.id}
+                        className={d.working.includes(p.id) ? 'speaking' : ''}
+                        onClick={() => setLead(p.id)}
+                      >
+                        <Portrait p={p} size={26} />
+                        {p.name}
+                        {d.working.includes(p.id) ? (
+                          <small>작성 중</small>
+                        ) : !task && p.id === active?.id ? (
+                          <small>진행</small>
+                        ) : null}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {!task && (
                   <button
-                    key={p.id}
-                    disabled={!!busy || task}
-                    aria-label={p.name + ' 진행자 지정'}
-                    aria-pressed={p.id === active?.id}
-                    className={d.working.includes(p.id) ? 'speaking' : ''}
-                    onClick={() => setLead(p.id)}
+                    className="textBtn showNotes"
+                    aria-pressed={notebook}
+                    onClick={() => openNotes(!notebook)}
                   >
-                    <Portrait p={p} size={26} />
-                    {p.name}
-                    {d.working.includes(p.id) ? (
-                      <small>작성 중</small>
-                    ) : !task && p.id === active?.id ? (
-                      <small>진행</small>
-                    ) : null}
+                    메모
                   </button>
-                ))}
+                )}
+                <button
+                  className="textBtn"
+                  aria-pressed={showRoom}
+                  onClick={() => toggleRoom(!showRoom)}
+                >
+                  <UsersRound />
+                  {showRoom ? '접기' : '픽셀 보기'}
+                </button>
+              </div>
+              {showRoom && (
+                <PixelMeeting
+                  team={roster.map((p) => ({
+                    id: p.id,
+                    name: p.name,
+                    role: p.role,
+                    seat: p.seat,
+                    face: p.portrait ?? p.color,
+                    hair: p.hair,
+                    color: colors[p.color],
+                    busy: d.working.includes(p.id),
+                  }))}
+                  light={light}
+                  selected={active ? [active.id] : []}
+                  disabled={!!busy || task}
+                  onPick={setLead}
+                />
+              )}
+              <div className="sheetBody threadBody">
+                <Dialogs key={String(showRoom)} msgs={hist} roster={roster} busy={busy} />
+                <Notice message={pending ? '다음 발언에 반영 · ' + pending : ''} />
+              </div>
+              {!task && (
+                <div className="messageFoot">
+                  <Composer
+                    placeholder={busy ? '발언 중 추가 지시' : '추가로 논의할 내용'}
+                    send={(q) => {
+                      if (busy) {
+                        next.current = q
+                        setPending(q)
+                      } else discuss(q)
+                    }}
+                    disabled={!!pending || busy === '결과 정리 중' || hist.length > 45}
+                  />
+                </div>
+              )}
+            </div>
+            {!task && (
+              <div className="meetingNotebook">
+                <header>
+                  <h3>회의 메모</h3>
+                  <button className="textBtn showNotes" onClick={() => openNotes(false)}>
+                    대화로 돌아가기
+                  </button>
+                </header>
+                <label>
+                  결정 사항과 다음 할 일
+                  <textarea
+                    aria-label="결정 사항과 다음 할 일"
+                    placeholder="결정 내용과 담당자, 기한을 적어 주세요."
+                    rows={4}
+                    maxLength={1400}
+                    value={notes}
+                    disabled={busy === '결과 정리 중'}
+                    onChange={(ev) => takeNotes(ev.target.value)}
+                  />
+                </label>
+                <p>작성한 메모는 회의록에 함께 저장됩니다.</p>
+                <h4>참석자별 최근 발언</h4>
+                {roster.map((person) => {
+                  const row = hist.findLast((m) =>
+                    m.speakerId ? m.speakerId === person.id : m.who === person.name,
+                  )
+                  const excerpt =
+                    row?.text.split('\n').find((line) => line.length > 12 && !line.startsWith('「')) ||
+                    row?.text
+                  return (
+                    <div key={person.id} className="voiceNote">
+                      <b>
+                        <Portrait p={person} size={22} />
+                        {person.name}
+                        <small>{person.role}</small>
+                      </b>
+                      <p>{excerpt || '발언 대기 중'}</p>
+                    </div>
+                  )
+                })}
               </div>
             )}
-            <button className="textBtn" aria-pressed={showRoom} onClick={() => toggleRoom(!showRoom)}>
-              <UsersRound />
-              {showRoom ? '접기' : '픽셀 보기'}
-            </button>
           </div>
-          {showRoom && (
-            <PixelMeeting
-              team={roster.map((p) => ({
-                id: p.id,
-                name: p.name,
-                role: p.role,
-                seat: p.seat,
-                face: p.portrait ?? p.color,
-                hair: p.hair,
-                color: colors[p.color],
-                busy: d.working.includes(p.id),
-              }))}
-              light={light}
-              selected={active ? [active.id] : []}
-              disabled={!!busy || task}
-              onPick={setLead}
-            />
-          )}
-          <div className="sheetBody threadBody">
-            <Dialogs key={String(showRoom)} msgs={hist} roster={roster} busy={busy} />
-            <Notice message={pending ? '다음 발언에 반영 · ' + pending : ''} />
-          </div>
-          {!task && (
-            <div className="messageFoot">
-              <Composer
-                placeholder={busy ? '발언 중 추가 지시' : '추가로 논의할 내용'}
-                send={(q) => {
-                  if (busy) {
-                    next.current = q
-                    setPending(q)
-                  } else discuss(q)
-                }}
-                disabled={!!pending || busy === '결과 정리 중' || hist.length > 45}
-              />
-            </div>
-          )}
         </>
       )}
       <Notice message={error} />
@@ -682,7 +769,7 @@ export function Meeting({
       )}
       <div className="foot">
         <span className="grow muted">{busy || ''}</span>
-        <button className="soft" disabled={!!busy} onClick={onClose}>
+        <button className="soft" disabled={!!busy} onClick={closeMeeting}>
           {started ? '기록 후 닫기' : '취소'}
         </button>
         {!started ? (
