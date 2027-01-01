@@ -49,4 +49,4 @@ This is a proposed experiment. No customer count, revenue, signed partnership, l
 
 To record again, see `scripts/demo-video/live-scenes.mjs`.
 
-Before recording a live five-provider submission, run the full protocol in [EVIDENCE.md](EVIDENCE.md). Replace the status statement only with evidence from that run. The earlier [75-second captioned demo](TAO-Office.mp4) shows the previous interface. It distinguishes a live SN19 read from the synthetic campaign and four simulated providers. It has no audio.
+The earlier [75-second captioned demo](TAO-Office.mp4) shows the previous interface, from the time when only SN19 ran for real and the other four providers were simulated. It has no audio. The steps for a full run on a campaign you are allowed to inspect are in [EVIDENCE.md](EVIDENCE.md).
