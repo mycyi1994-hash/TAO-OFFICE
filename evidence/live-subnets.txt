@@ -53,6 +53,13 @@ SN13 Macrocosmos: the gateway accepts HTTP/2 only, which the cloud workspace can
     two words, any, no dates         HTTP 200 · 10 rows · 8.6 s
   No answer in 45 or 90 s: bittensor over 7 days (twice), bittensor 100 posts over 3 days, airdrop 50 posts.
   The adapter now asks for ten posts of the last day and adds an older range only when it answers within 20 s.
-  The adapter and the screen have been run with SN13-shaped test data, not yet with SN13 itself.
+  Through the product's own screen and adapter, recorded on that computer with node scripts/sn13-demo.mjs
+  (1 Jan 2027, 16:59 UTC): two requests, HTTP 200 in 9020 and 9075 ms, 10 posts shown and sorted into questions.
+  Screen: docs/screens/live-sn13.jpg
 
-Proven through the product with real responses: SN19, SN22, SN64 and SN75. SN13 has answered for real on its own. SN19 and SN64 are the two subnets proven with real responses.
+docs/TAO-Office-EN.mp4 shows all five. SN19, SN22, SN64 and SN75 were recorded in one live session in the cloud
+workspace. The SN13 scene was recorded on the owner's computer and placed between them, and the narration says so.
+Waiting for providers is shown shorter than it was. The ten-winner case is sample data and is named as such. The
+posts themselves are left out of the film because they belong to other people.
+
+Proven through the product with real responses: SN13, SN19, SN22, SN64 and SN75.

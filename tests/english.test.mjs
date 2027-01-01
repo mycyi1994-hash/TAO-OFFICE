@@ -172,3 +172,9 @@ test('english / every message the server can return has an English form', () => 
   assert.equal(serverText('거래 2 · 확정 대기'), 'Transaction 2 · not finalized yet')
   assert.equal(serverText('Something already English'), 'Something already English')
 })
+
+test('english / marks for hidden details are shown in English', async () => {
+  const { maskText } = await import('../app/english.ts')
+  const shown = maskText('what [계정] said, [주소] [이메일] [연락처]')
+  assert.equal(shown, 'what [account] said, [address] [email] [phone]')
+})

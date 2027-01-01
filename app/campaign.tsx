@@ -40,7 +40,7 @@ import {
 } from './audit'
 import { Memos, Ledger, RunPanel } from './reviewData'
 import { tr, english, modeLabel } from './lang'
-import { serverText } from './english'
+import { maskText, serverText } from './english'
 import { findPayout, readTransfers, type Issue } from './ledger'
 const cases = ['중복 지급', '정상 지급', '영수증 중복', '확정 대기', '명단 외 지급']
 const casesEn = [
@@ -482,7 +482,7 @@ export function Campaign({
             ...(n === 22 ? { domain: domain.trim().toLowerCase() } : { days }),
           })
           const found = r.result as Source[]
-          const data = english() ? found.map((v) => ({ ...v, title: serverText(v.title) })) : found
+          const data = english() ? found.map((v) => ({ ...v, title: maskText(serverText(v.title)), excerpt: maskText(v.excerpt) })) : found
           put((x) => ({ ...x, [n]: data }))
           const meta = r.info || {}
           mark(

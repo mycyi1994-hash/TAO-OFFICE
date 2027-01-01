@@ -12,7 +12,8 @@ import json, os, re, subprocess, sys
 here = os.path.dirname(os.path.abspath(__file__))
 out = os.environ.get('VIDEO_DIR', 'outputs/video')
 os.makedirs(out, exist_ok=True)
-segments = json.load(open(os.path.join(here, 'narration.json'), encoding='utf8'))
+kind = os.environ.get('VIDEO_SET', '')
+segments = json.load(open(os.path.join(here, (kind + '-' if kind else '') + 'narration.json'), encoding='utf8'))
 
 
 def seconds(path):

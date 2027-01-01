@@ -4,7 +4,8 @@ import { err, type Desk } from './common'
 import { date, uid, type Job, type Staff } from './studio'
 import type { Source } from '../lib/providers'
 import { advance, flowJob, newFlow, type Flow, type Ports } from './flow'
-import { showDate, tr } from './lang'
+import { english, showDate, tr } from './lang'
+import { maskText } from './english'
 import { describe, type Seen } from './ledger'
 import { units } from './audit'
 
@@ -78,7 +79,9 @@ export function useFlows(d: Desk) {
     async lookup(net, query) {
       if (net === 19) return chainLines(await describe(query.split(/\s+/).filter(Boolean)))
       const r = await now.request('tools', { net, query })
-      const docs = (r.result as Source[]).slice(0, 5)
+      const docs = (r.result as Source[])
+        .slice(0, 5)
+        .map((s) => (english() ? { ...s, title: maskText(s.title), excerpt: maskText(s.excerpt) } : s))
       return {
         lines: docs.map((s, i) => '[' + (i + 1) + '] ' + s.title + ' ' + s.excerpt),
         proof: [

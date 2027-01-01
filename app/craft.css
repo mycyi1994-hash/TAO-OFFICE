@@ -483,3 +483,17 @@
   background: transparent;
   padding-inline: 0;
 }
+/* The choice under a source: the circle and its words sit together on the left. */
+.ink .auditBody .source .toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: auto;
+}
+.ink .auditBody .source .toggle input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
