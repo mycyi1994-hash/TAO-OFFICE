@@ -143,8 +143,8 @@ test('SN13 / deduplicates posts and masks handles', async () => {
     assert.equal(new URL(url).hostname, 'constellation.api.cloud.macrocosmos.ai')
     const q = JSON.parse(init.body)
     assert.equal(q.source, 'X')
-    assert.equal(q.limit, 100)
-    assert(q.startDate)
+    assert.equal(q.limit, 10)
+    assert.deepEqual(q.keywords, ['Orbit'])
     return Response.json({
       data: [
         { content: '@chris when?', uri: 'https://x.com/user/status/9' },
@@ -380,7 +380,8 @@ test('Workers redirect handling / all adapters stop at a redirect and never rese
   await assert.rejects(receipts(credentials,[tx],from,1,2), /307/)
   await assert.rejects(generate(credentials,'test',[]), /307/)
   await assert.rejects(vault(credentials,'owner','sample','body'),/Storage request failed/)
-  assert.equal(count,5)
+  // SN13 sends two requests for a week. Each of them stops at its own redirect.
+  assert.equal(count, 6)
 })
 
 test('chutes / Markdown, LaTeX marks and fences become plain text and JSON is left alone', async () => {
@@ -418,4 +419,29 @@ test('sn13 / a real row carries the post in text with a uri and a user object', 
   assert.equal(posts.length, 1)
   assert.equal(posts[0].excerpt, 'When do we get the reward?')
   assert.equal(posts[0].url, 'https://x.com/i/status/77')
+})
+
+test('sn13 / one unanswered request does not lose the other, and a longer name is matched in full', async () => {
+  const at = new Date(Date.now() - 3600000).toISOString()
+  const asked = []
+  globalThis.fetch = async (url, init) => {
+    const q = JSON.parse(init.body)
+    asked.push(q)
+    if (q.startDate) throw new DOMException('timed out', 'TimeoutError')
+    return Response.json({
+      data: [
+        { text: 'Orbit Days reward, when?', datetime: at, uri: 'https://x.com/a/status/1' },
+        { text: 'Orbit is a planet word', datetime: at, uri: 'https://x.com/a/status/2' },
+      ],
+    })
+  }
+  const posts = await community(credentials, 'Orbit Days', 7)
+  assert.deepEqual(posts.map((p) => p.url), ['https://x.com/i/status/1'])
+  assert.deepEqual(asked.map((q) => [q.keywords, q.limit, q.keywordMode, !!q.startDate]), [
+    [['Orbit'], 10, 'any', false],
+    [['Orbit'], 10, 'any', true],
+  ])
+  asked.length = 0
+  await community(credentials, 'Orbit', 1)
+  assert.equal(asked.length, 1, 'one day needs one request')
 })

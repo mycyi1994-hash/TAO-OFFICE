@@ -51,7 +51,7 @@ writeFileSync(
 const plainFetch = globalThis.fetch
 globalThis.fetch = async (url, init = {}) => {
   if (new URL(url).hostname !== 'constellation.api.cloud.macrocosmos.ai') return plainFetch(url, init)
-  const r = await http2Post(String(url), init.headers, init.body)
+  const r = await http2Post(String(url), init.headers, init.body, { signal: init.signal })
   return new Response(r.body, { status: r.status, headers: { 'content-type': String(r.headers['content-type'] || '') } })
 }
 const tests = {

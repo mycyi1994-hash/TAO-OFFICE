@@ -169,35 +169,47 @@ export async function community(s: Secrets, topic: string, days = 7, info?: Call
   if (!s.MACROCOSMOS_API_KEY) throw new Failure('SN13 키가 없습니다.')
   const until = Date.now()
   const since = until - 86400000 * days
-  const res = (await call(
-    'https://constellation.api.cloud.macrocosmos.ai/sn13.v1.Sn13Service/OnDemandData',
-    { Authorization: 'Bearer ' + s.MACROCOSMOS_API_KEY },
-    {
-      source: 'X',
-      keywords: [topic],
-      limit: 100,
-      startDate: new Date(since).toISOString().slice(0, 10),
-    },
-    30000,
-    info,
-  )) as {
-    status?: string
-    data?: Array<{
-      uri?: string
-      url?: string
-      content?: string
-      text?: string
-      datetime?: string
-      tweet?: { text?: string; id?: string; is_retweet?: boolean; isRetweet?: boolean }
-      id?: string
-      retweet?: boolean
-    }>
+  // Measured on real requests: ten posts for one word arrive in 8 to 14 seconds. A larger count, or a less
+  // common word over a week, can go unanswered. So the last day is asked for on its own, and a second
+  // request for the chosen days adds older posts when it answers in time.
+  const words = topic.split(/[\s,·]+/).filter((w) => w.length > 1)
+  const lead = [...words].sort((a, b) => b.length - a.length)[0] || topic
+  type Row = {
+    uri?: string
+    url?: string
+    content?: string
+    text?: string
+    datetime?: string
+    tweet?: { text?: string; id?: string; is_retweet?: boolean; isRetweet?: boolean }
+    id?: string
+    retweet?: boolean
   }
-  if (typeof res.status === 'string' && /error|fail/i.test(res.status))
-    throw new Failure('SN13에서 게시물을 조회하지 못했어요.')
-  if (!Array.isArray(res.data)) throw new Failure('소셜 데이터 응답을 해석할 수 없습니다.')
+  const ask = async (more: { startDate?: string }, timeout: number) => {
+    const res = (await call(
+      'https://constellation.api.cloud.macrocosmos.ai/sn13.v1.Sn13Service/OnDemandData',
+      { Authorization: 'Bearer ' + s.MACROCOSMOS_API_KEY },
+      { source: 'X', keywords: [lead], keywordMode: 'any', limit: 10, ...more },
+      timeout,
+      info,
+    )) as { status?: string; data?: Row[] }
+    if (typeof res.status === 'string' && /error|fail/i.test(res.status))
+      throw new Failure('SN13에서 게시물을 조회하지 못했어요.')
+    if (!Array.isArray(res.data)) throw new Failure('소셜 데이터 응답을 해석할 수 없습니다.')
+    return res.data
+  }
+  const answers = await Promise.allSettled([
+    ask({}, 30000),
+    ...(days > 1 ? [ask({ startDate: new Date(since).toISOString().slice(0, 10) }, 20000)] : []),
+  ])
+  const found = answers.flatMap((a) => (a.status === 'fulfilled' ? [a.value] : []))
+  if (!found.length) throw (answers[0] as PromiseRejectedResult).reason
+  const rows = found.flat().filter((row) => {
+    const text = String(row.text || row.content || row.tweet?.text || '').toLowerCase()
+    // The search used one word, so a name of several words is checked here.
+    return words.length < 2 || words.every((w) => text.includes(w.toLowerCase()))
+  })
   const unique = new Map<string, Source>()
-  for (const row of res.data) {
+  for (const row of rows) {
     if (
       row.retweet ||
       row.tweet?.is_retweet ||

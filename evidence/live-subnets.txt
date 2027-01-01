@@ -45,8 +45,14 @@ SN75 Hippius on its own: a 70-byte record was saved to a private bucket and read
 Research task for the team, Korean, live mode: SN22 search, then SN64 for the plan, three steps and the review.
   Finished in 29 and 50 s. The result carries the source numbers of the SN22 pages.
 
-SN13 Macrocosmos: one request over HTTP/1.1 got HTTP 464 from the load balancer, which accepts HTTP/2 only. The local live
-server now uses HTTP/2 for it. That was tested against a local HTTP/2 server only, because this network cannot carry HTTP/2
-to outside hosts, so no real SN13 reply has been seen.
+SN13 Macrocosmos: the gateway accepts HTTP/2 only, which the cloud workspace cannot carry, so it was called from the
+  owner's Windows computer with node scripts/check-sn13.mjs (1 Jan 2027, about 16:36 UTC). Real answers:
+    bitcoin, 10 posts, no dates      HTTP 200 · 10 rows · 13.7 s
+    bittensor, 10 posts, no dates    HTTP 200 · 10 rows · 12.8 s
+    bitcoin, 10 posts, 3 days        HTTP 200 · 10 rows · 8.3 and 12.2 s
+    two words, any, no dates         HTTP 200 · 10 rows · 8.6 s
+  No answer in 45 or 90 s: bittensor over 7 days (twice), bittensor 100 posts over 3 days, airdrop 50 posts.
+  The adapter now asks for ten posts of the last day and adds an older range only when it answers within 20 s.
+  The adapter and the screen have been run with SN13-shaped test data, not yet with SN13 itself.
 
-Proven with real responses: SN19, SN22, SN64 and SN75. Not proven yet: SN13. SN19 and SN64 are the two subnets proven with real responses.
+Proven through the product with real responses: SN19, SN22, SN64 and SN75. SN13 has answered for real on its own. SN19 and SN64 are the two subnets proven with real responses.

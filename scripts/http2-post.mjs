@@ -1,6 +1,6 @@
 // The SN13 gateway answers HTTP/2 only. Node's fetch speaks HTTP/1.1 and gets a 464 from its load balancer.
 import { connect } from 'node:http2'
-export function http2Post(url, headers, body, { timeout = 30000, ca } = {}) {
+export function http2Post(url, headers, body, { timeout = 30000, ca, signal } = {}) {
   const target = new URL(url)
   // node:http2 ignores proxy settings. On a network that requires a proxy this must not go around it.
   const local = ['127.0.0.1', 'localhost'].includes(target.hostname)
@@ -13,6 +13,7 @@ export function http2Post(url, headers, body, { timeout = 30000, ca } = {}) {
       fail(error)
     }
     session.on('error', stop)
+    signal?.addEventListener('abort', () => stop(signal.reason ?? new Error('SN13 timed out')), { once: true })
     const hop = ['host', 'connection', 'content-length', 'transfer-encoding', 'keep-alive', 'upgrade']
     const clean = Object.fromEntries(
       Object.entries(headers)
