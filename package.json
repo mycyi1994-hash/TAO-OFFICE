@@ -21,6 +21,7 @@
     "db:local": "node scripts/local-database.mjs",
     "check:base": "node scripts/check-base.mjs",
     "preview": "node --use-env-proxy scripts/preview.mjs",
+    "check:subnets": "node scripts/check-subnets.mjs",
     "live:local": "node --use-env-proxy scripts/live-local.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:live": "node tests/live.mjs",

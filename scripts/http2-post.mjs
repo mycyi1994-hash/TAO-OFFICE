@@ -2,6 +2,10 @@
 import { connect } from 'node:http2'
 export function http2Post(url, headers, body, { timeout = 30000, ca } = {}) {
   const target = new URL(url)
+  // node:http2 ignores proxy settings. On a network that requires a proxy this must not go around it.
+  const local = ['127.0.0.1', 'localhost'].includes(target.hostname)
+  if (!local && (process.env.HTTPS_PROXY || process.env.https_proxy))
+    return Promise.reject(new Error('SN13 needs HTTP/2, which this network proxy does not carry. Run it on a network without a proxy.'))
   return new Promise((done, fail) => {
     const session = connect(target.origin, ca ? { ca } : {})
     const stop = (error) => {

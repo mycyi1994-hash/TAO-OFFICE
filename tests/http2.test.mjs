@@ -34,3 +34,14 @@ test('sn13 transport / posts JSON over HTTP/2 and returns status, headers and bo
   }
   await assert.rejects(http2Post('http://127.0.0.1:1/x', {}, '{}'))
 })
+
+test('sn13 transport / never goes around a required proxy', async () => {
+  const before = process.env.HTTPS_PROXY
+  process.env.HTTPS_PROXY = 'http://127.0.0.1:9'
+  try {
+    await assert.rejects(http2Post('https://example.org/x', {}, '{}'), /network proxy/)
+  } finally {
+    if (before === undefined) delete process.env.HTTPS_PROXY
+    else process.env.HTTPS_PROXY = before
+  }
+})
