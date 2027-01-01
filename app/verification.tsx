@@ -5,6 +5,7 @@ import proof from './base-proof.json'
 import { Desk, err, Busy, Notice } from './common'
 import { units } from './audit'
 import type { publicProof } from '../lib/providers'
+import { publicCheck } from './ledger'
 
 type Snapshot = Awaited<ReturnType<typeof publicProof>> & { observedAt: string; elapsedMs: number }
 export function Verification({ d, english = false }: { d: Desk; english?: boolean }) {
@@ -15,8 +16,14 @@ export function Verification({ d, english = false }: { d: Desk; english?: boolea
     wait(true)
     warn('')
     try {
-      const r = d.probe? await d.request('probe',{publicCheck:true}) : await d.request('tools', { net: 19, publicCheck: true })
-      update({ ...(r.result as Snapshot), elapsedMs: r.time, observedAt: r.at })
+      // The standalone demo has no server, so the browser asks the public RPC itself.
+      if (d.offline) update(await publicCheck())
+      else {
+        const r = d.probe
+          ? await d.request('probe', { publicCheck: true })
+          : await d.request('tools', { net: 19, publicCheck: true })
+        update({ ...(r.result as Snapshot), elapsedMs: r.time, observedAt: r.at })
+      }
     } catch (e) {
       warn(
         english
@@ -73,7 +80,7 @@ export function Verification({ d, english = false }: { d: Desk; english?: boolea
         <SquareArrowOutUpRight size={14} />
       </a>
       <p>{proof.methods.join(' · ')}</p>
-      {(d.probe || (d.configs[19] && (d.live || english))) && !d.offline && (
+      {(d.offline || d.probe || (d.configs[19] && (d.live || english))) && (
         <>
           {english && (
             <p>Run one live check against the public RPC. No wallet or campaign data is sent.</p>
@@ -95,7 +102,7 @@ export function Verification({ d, english = false }: { d: Desk; english?: boolea
           Sign in for a live RPC check
         </a>
       )}
-      {d.probe && !english && <p>이 버튼만 실제 공개 RPC를 호출합니다. 개인 자료나 지갑 정보는 보내지 않습니다.</p>}
+      {(d.probe || d.offline) && !english && <p>이 버튼만 실제 공개 RPC를 호출합니다. 개인 자료나 지갑 정보는 보내지 않습니다.</p>}
       <Notice message={error} />
     </details>
   )

@@ -41,6 +41,7 @@ import {
 import { Memos, Ledger, RunPanel } from './reviewData'
 import { tr, english, modeLabel } from './lang'
 import { serverText } from './english'
+import { findPayout, readTransfers, type Issue } from './ledger'
 const cases = ['중복 지급', '정상 지급', '영수증 중복', '확정 대기', '명단 외 지급']
 const casesEn = [
   'Double payment',
@@ -133,9 +134,25 @@ function Agents({
     </div>
   )
 }
-export function Campaign({ d, close, show }: { d: Desk; close: () => void; show: (j: Job) => void }) {
-  const [mode, toggle] = useState(d.live ? 'live' : 'demo'),
+export function Campaign({
+  d,
+  close,
+  show,
+  open,
+}: {
+  d: Desk
+  close: () => void
+  show: (j: Job) => void
+  open?: 'demo' | 'real'
+}) {
+  const [mode, toggle] = useState(open === 'real' || (!open && d.live) ? 'live' : 'demo'),
     demo = mode === 'demo'
+  // Outside live mode the real tab still reads transfers. The public SN19 RPC needs no key and
+  // answers the browser directly, so this also works in the standalone demo.
+  const chain = !demo && !d.live,
+    full = !demo && !chain
+  const [example, setExample] = useState<{ hash: string; block: number }>(),
+    [form, showForm] = useState(true)
   const [idx, choose] = useState(0),
     [on, enable] = useState<number[]>([...nets])
   const [query, querySet] = useState(''),
@@ -177,11 +194,20 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
     due = rows.map((r) => r.amount),
     logs = demo ? sample(idx) : receipts
   const can = (n: number) =>
-    demo ? on.includes(n) : !!(d.live && d.configs[n] && d.data.people.some((p) => p.tools.includes(n)))
+    demo
+      ? on.includes(n)
+      : chain
+        ? n === 19
+        : !!(d.live && d.configs[n] && d.data.people.some((p) => p.tools.includes(n)))
   const plan = actionSet(on)
   const math = reconcile(addr, due, logs)
   const officialDoc = source[22]?.find((o) => o.url === ref && o.full)
-  const official = demo ? plan.conditions : terms && !!(manual ? notes.trim() : officialDoc)
+  // In a chain-only check the roster the operator typed is the promise being checked.
+  const official = demo
+    ? plan.conditions
+    : chain
+      ? rows.length > 0
+      : terms && !!(manual ? notes.trim() : officialDoc)
   const known = demo ? plan.conditions && plan.pay : checked
   const conflicts = demo ? [] : overlap(d.data.jobs, logs)
   const pass = gate({
@@ -224,10 +250,12 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
       ]
         .filter(Boolean)
         .join(' · ') ||
-      tr(
-        '지정한 기간과 제출된 거래만 확인했어요.',
-        'Only the given period and the submitted transactions were checked.',
-      )
+      (chain
+        ? tr('제출된 거래만 확인했어요.', 'Only the submitted transactions were checked.')
+        : tr(
+            '지정한 기간과 제출된 거래만 확인했어요.',
+            'Only the given period and the submitted transactions were checked.',
+          ))
   const status = pass
     ? tr('전원 지급 근거 확인', 'Payout evidence confirmed for all')
     : known
@@ -252,8 +280,14 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
         'Orbit Days · 10 USDC × 10개 주소 · 예시 공고',
         'Orbit Days · 10 USDC × 10 addresses · sample announcement',
       )
-    : manual
-      ? tr('운영자 수동 입력 · ', 'Entered by the operator · ') + clean(notes)
+    : chain
+      ? tr('운영자가 입력한 명단 · ', 'Roster entered by the operator · ') +
+        addr.length +
+        tr('개 주소 · 약속 합계 ', (addr.length === 1 ? ' address' : ' addresses') + ' · promised total ') +
+        units(due.reduce((a, b) => a + b, 0)) +
+        ' USDC'
+      : manual
+        ? tr('운영자 수동 입력 · ', 'Entered by the operator · ') + clean(notes)
       : officialDoc
         ? officialDoc.url +
           '\n' +
@@ -273,8 +307,10 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
       units(Math.min(v, due[i])) +
       ' USDC',
   )
-  const rule = apply && (demo ? can(75) : true) ? remote || rulesFor(d.data, !demo)[0] || '' : ''
-  const style = demo ? (can(64) ? (english() ? sampleCopyEn : sampleCopy) : undefined) : copy
+  const rule = apply && (demo ? can(75) : true) ? remote || rulesFor(d.data, full)[0] || '' : ''
+  const template = english() ? sampleCopyEn : sampleCopy
+  // A chain-only check has no model to write the copy, so the notice uses the fixed wording.
+  const style = demo ? (can(64) ? template : undefined) : chain ? template : copy
   const stampText = publicTime(at, rule)
   const notice = style
     ? (english() ? [style.leadEn, en, stampText] : [style.leadKo, ko, '', style.leadEn, en, stampText])
@@ -298,8 +334,12 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
       (style ? '\n\n' + style.advice : '')
     : tr('검증 보류', 'Verification on hold')
   const output = [
-    (demo ? tr('[합성 시연] ', '[Synthetic demo] ') : tr('[제출 자료 검토] ', '[Submitted material review] ')) +
-      (demo ? 'Orbit Days' : query),
+    (demo
+      ? tr('[합성 시연] ', '[Synthetic demo] ')
+      : chain
+        ? tr('[온체인 대조] ', '[On-chain check] ')
+        : tr('[제출 자료 검토] ', '[Submitted material review] ')) +
+      (demo ? 'Orbit Days' : query.trim() || tr('지급 대조', 'Payout check')),
     status,
     notice,
     faq ? 'FAQ\n' + faq : '',
@@ -323,7 +363,7 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
     ? []
     : [
         ...(clusters.length && copy ? [13] : []),
-        ...(official && !manual ? [22] : []),
+        ...(official && !manual && !chain ? [22] : []),
         ...(checked && math.count ? [19] : []),
         ...(copy ? [64] : []),
         ...(remote && apply ? [75] : []),
@@ -537,6 +577,130 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
       alert((o) => o + ' SN19 · ' + err(e))
     }
   }
+  const issueText = (v: Issue) =>
+    tr('거래 ', 'Transaction ') +
+    v.at +
+    ' · ' +
+    {
+      pending: tr('확정 대기', 'waiting for finality'),
+      block: tr('블록 정보 불일치', 'block details do not match'),
+      period: tr('지급 기간 밖이거나 시각 확인 불가', 'outside the payout period, or its time could not be read'),
+      empty: tr('이 지급자가 보낸 USDC 전송 없음', 'no USDC transfer from this payer'),
+      failed: tr('실패한 거래이거나 조회 불가', 'failed, or could not be read'),
+    }[v.code]
+  // Chain-only check. The browser asks the public SN19 RPC itself, so no server or key is needed.
+  async function readChain(given?: { tx: string; sender: string; listed: number }) {
+    const hashes = (given?.tx ?? tx).split(/[\s,]+/).filter(Boolean)
+    const payer = (given?.sender ?? sender).trim()
+    if (
+      !(given?.listed ?? addr.length) ||
+      !/^0x[a-f0-9]{40}$/i.test(payer) ||
+      /^0x0+$/i.test(payer) ||
+      (!given && addr.includes(payer.toLowerCase())) ||
+      !hashes.length ||
+      hashes.length > 12 ||
+      !hashes.every((t) => /^0x[a-f0-9]{64}$/i.test(t))
+    ) {
+      alert(
+        tr(
+          '중복 없는 명단과 금액, 별도 지급자, 거래 해시 1~12개를 확인하세요.',
+          'Check the roster and amounts for duplicates, a separate payer, and 1 to 12 transaction hashes.',
+        ),
+      )
+      return
+    }
+    pending(tr('SN19 공개 RPC에서 전송 기록을 읽는 중', 'Reading the transfers through the public SN19 RPC'))
+    alert('')
+    mark(19, tr('대조 중', 'Reconciling'))
+    try {
+      const a = await readTransfers(hashes, payer)
+      issues(a.issues.map(issueText))
+      setLogs(a.logs)
+      stamp(true)
+      // The result is what matters now, so the long form folds away.
+      showForm(false)
+      mark(19, a.issues.length ? tr('점검', 'Needs review') : tr('대조', 'Reconciled'))
+      record(
+        19,
+        'Blockmachine · Base 8453 · ' +
+          tr('키 없는 공개 RPC · 브라우저 직접 조회', 'public RPC without a key · read by the browser') +
+          ' · eth_chainId / eth_getBlockByNumber / eth_getTransactionReceipt' +
+          tr(' · 확정 ', ' · finalized ') +
+          a.finalized +
+          tr(' · 블록 ', ' · blocks ') +
+          a.blocks.join(', ') +
+          (a.times.length
+            ? tr(' · 블록 시각 ', ' · block time ') +
+              [...new Set(a.times)].map((t) => new Date(t * 1000).toISOString().slice(0, 19) + 'Z').join(' ~ ')
+            : '') +
+          (a.untimed
+            ? tr(
+                ' · 키 없이 볼 수 있는 범위보다 오래된 거래 ' + a.untimed + '건은 블록 시각 미확인',
+                ' · block time not read for ' + a.untimed + ' older than the keyless range',
+              )
+            : '') +
+          tr(' · 중복 입력 제외 ', ' · duplicate inputs excluded ') +
+          a.duplicates +
+          tr('건 · ', ' · ') +
+          new Date().toISOString() +
+          ' · ' +
+          a.ms +
+          'ms',
+      )
+    } catch {
+      const text = tr(
+        '공개 RPC에 연결하지 못했어요. 잠시 후 다시 시도하세요.',
+        'Could not reach the public RPC. Please try again shortly.',
+      )
+      mark(19, tr('실패', 'Failed'))
+      record(19, text)
+      alert('SN19 · ' + text)
+    } finally {
+      pending('')
+    }
+  }
+  // Fills the form with a real batch transfer that just happened on Base, then reconciles it.
+  async function loadExample() {
+    pending(tr('Base에서 방금 일어난 묶음 지급을 찾는 중', 'Looking for a recent batch payout on Base'))
+    alert('')
+    try {
+      const found = await findPayout()
+      if (!found) {
+        alert(
+          tr(
+            '최근 블록에서 예시로 쓸 묶음 지급을 찾지 못했어요. 잠시 후 다시 시도하세요.',
+            'No batch payout to use as an example was found in recent blocks. Please try again shortly.',
+          ),
+        )
+        return
+      }
+      edits()
+      senderSet(found.sender)
+      setTx(found.hash)
+      setAdd(found.recipients.map((r) => r.to + ',' + units(r.amount)).join('\n'))
+      setExample({ hash: found.hash, block: found.block })
+      await readChain({ tx: found.hash, sender: found.sender, listed: found.recipients.length })
+    } catch {
+      alert(
+        'SN19 · ' +
+          tr(
+            '공개 RPC에 연결하지 못했어요. 잠시 후 다시 시도하세요.',
+            'Could not reach the public RPC. Please try again shortly.',
+          ),
+      )
+    } finally {
+      pending('')
+    }
+  }
+  // Adds a winner the payer never paid, so the check has something to catch on real data.
+  function addUnpaid() {
+    const spare = Array.from({ length: 9 }, (_, i) => '0x' + '0'.repeat(38) + 'a' + (i + 1)).find(
+      (a) => !addr.includes(a),
+    )
+    if (!spare || !rows.length) return
+    setAdd(add.trim() + '\n' + spare + ',' + units(due[0]))
+    invalidate()
+  }
   async function collect(tasks: number[]) {
     if (!consent || !d.live) return
     if (tasks.includes(19)) edits()
@@ -606,11 +770,19 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
       pending('')
     }
   }
+  const blocked =
+    !known ||
+    (chain ? !official : !can(64) || (!demo && (!copy || !official || !consent || !query.trim())))
   function save() {
-    if (!known || !can(64) || (!demo && (!copy || !official || !consent || !query.trim()))) return
+    if (blocked) return
     const j: Job = {
       id: uid(),
-      title: (demo ? 'Orbit Days' : clean(query.trim()) || tr('캠페인', 'Campaign')) + ' · ' + status,
+      title:
+        (demo
+          ? 'Orbit Days'
+          : clean(query.trim()) || (chain ? tr('온체인 지급 대조', 'On-chain payout check') : tr('캠페인', 'Campaign'))) +
+        ' · ' +
+        status,
       date: date(),
       by: tr('캠페인 운영팀', 'Campaign operations team'),
       stage: '검토 대기',
@@ -625,7 +797,7 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
               .map((v) => v.title + ' ' + v.url)
           : []),
       ],
-      mode: demo ? '합성 시연' : '실시간',
+      mode: demo ? '합성 시연' : chain ? '온체인 대조' : '실시간',
       locked: !pass,
       run,
       participants: d.data.people
@@ -635,8 +807,7 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
     d.push(j)
     show(j)
   }
-  const disabled =
-    !!busy || !known || !can(64) || (!demo && (!copy || !official || !consent || !query.trim()))
+  const disabled = !!busy || blocked
   const all = [13, 22, 19].filter((n) => can(n) && !(manual && n === 22))
   const prev = !!previous && can(75)
   return (
@@ -656,7 +827,7 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
         if (!busy) close()
       }}
     >
-      <div className={'sheetBody auditBody' + (demo ? ' sampleAudit' : '')}>
+      <div className={'sheetBody auditBody' + (demo || chain ? ' sampleAudit' : '')}>
         <div className="seg">
           <button
             disabled={!!busy}
@@ -667,15 +838,7 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
             {tr('예시 체험', 'Try a sample')}
           </button>
           <button
-            disabled={!!busy || d.offline || d.probe}
-            title={
-              d.offline || d.probe
-                ? tr(
-                    '실제 자료는 서버 버전에서 대조할 수 있어요.',
-                    'Real records can be checked in the server version.',
-                  )
-                : undefined
-            }
+            disabled={!!busy}
             className={!demo ? 'selected' : ''}
             onClick={() => switchMode('live')}
           >
@@ -708,6 +871,65 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
                   </select>
                 </div>
               </>
+            ) : chain ? (
+              <>
+                <p className="hint">
+                  {tr(
+                    'Base 메인넷 · 네이티브 USDC 전용 · 키 없이 SN19 공개 RPC를 브라우저가 직접 읽습니다. 거래 해시만 보내고 서명과 송금은 하지 않아요.',
+                    'Base mainnet · native USDC only · the browser reads the public SN19 RPC directly, with no key. Only transaction hashes are sent. Nothing is signed or transferred.',
+                  )}
+                </p>
+                <div className="chainStart">
+                  <button className="primary slim" disabled={!!busy} onClick={loadExample}>
+                    <Radio />
+                    {tr('방금 일어난 실제 지급 불러오기', 'Load a live payout from Base')}
+                  </button>
+                  <small>
+                    {tr(
+                      '또는 아래에 지급자, 명단, 거래 해시를 직접 입력하세요.',
+                      'Or enter your own payer, roster and transaction hashes below.',
+                    )}
+                  </small>
+                </div>
+                {example && (
+                  <div className="note chainExample">
+                    <span>
+                      {tr('실제 체인 예시 · 블록 ', 'Live chain example · block ')}
+                      {example.block.toLocaleString('en-US')} ·{' '}
+                      <a
+                        href={'https://basescan.org/tx/' + example.hash + '#eventlog'}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {example.hash.slice(0, 10) + '…' + example.hash.slice(-6)} BaseScan ↗
+                      </a>
+                      <br />
+                      {tr(
+                        '공개된 체인 기록이며 이 오피스의 캠페인이 아닙니다. 명단은 이 거래에서 만들었어요.',
+                        'Public chain data, not a campaign of this office. The roster was built from this transaction.',
+                      )}
+                    </span>
+                    <button className="soft slim" disabled={!!busy || !checked} onClick={addUnpaid}>
+                      {tr('못 받은 당첨자 추가해 보기', 'Add a winner who was not paid')}
+                    </button>
+                  </div>
+                )}
+                {!d.offline &&
+                  !d.probe &&
+                  (d.configs[19] ? (
+                    <button className="textBtn" onClick={() => d.setLive(true)}>
+                      {tr(
+                        '실시간 모드로 전환 · 문의, 공고, AI 문안까지 검토 ',
+                        'Switch to live mode for questions, terms and AI-written copy ',
+                      )}
+                      <ArrowRight />
+                    </button>
+                  ) : (
+                    <a href="/signin-with-chatgpt?return_to=%2F" className="textBtn signIn">
+                      {tr('로그인하고 서버 연결', 'Sign in and connect the server')}
+                    </a>
+                  ))}
+              </>
             ) : (
               <>
                 <p className="hint">
@@ -716,30 +938,9 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
                     'Base mainnet · native USDC only · only transaction hashes go to the public RPC. Nothing is signed or sent.',
                   )}
                 </p>
-                {!d.live && (
-                  <div className="warning">
-                    <Info />
-                    <div>
-                      {tr(
-                        '지금은 체험 모드예요. 실시간 모드에서는 검색과 AI 호출 비용이 발생할 수 있어요.',
-                        'You are in demo mode. Live mode can incur search and AI call costs.',
-                      )}
-                      {d.configs[19] ? (
-                        <button className="textBtn" onClick={() => d.setLive(true)}>
-                          {tr('실시간 모드로 전환 ', 'Switch to live mode ')}
-                          <ArrowRight />
-                        </button>
-                      ) : (
-                        <a href="/signin-with-chatgpt?return_to=%2F" className="textBtn signIn">
-                          {tr('로그인하고 서버 연결', 'Sign in and connect the server')}
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                )}
               </>
             )}
-            {!demo && (
+            {full && (
               <Agents
                 demo={demo}
                 people={d.data.people}
@@ -754,14 +955,14 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
             )}
             {!demo && (
               <fieldset disabled={!!busy}>
-                <label className="toggle">
+                <label className="toggle" hidden={chain}>
                   <input type="checkbox" checked={consent} onChange={(e) => agree(e.target.checked)} />
                   {tr(
                     '검토 권한이 있는 자료입니다. 선택한 서비스에 검색어·공개 근거를 전달합니다.',
                     'I am allowed to review this material. Search terms and public evidence go to the selected services.',
                   )}
                 </label>
-                {prev && (
+                {prev && full && (
                   <div className="note">
                     {tr('이전 승인본 · ', 'Previous approved copy · ')}
                     {previous!.title}
@@ -771,7 +972,7 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
                     </button>
                   </div>
                 )}
-                <details open>
+                <details open hidden={chain}>
                   <summary>
                     {tr('1　행사 조건과 커뮤니티 조사', '1. Event terms and community research')}
                   </summary>
@@ -927,14 +1128,37 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
                     </Field>
                   )}
                 </details>
-                <details open>
+                <details open={!chain || form} onToggle={(e) => chain && showForm(e.currentTarget.open)}>
                   <summary>
-                    {tr(
-                      '2　지급 자료 · 명단은 브라우저 안에서 대조',
-                      '2. Payout records · the roster is reconciled in the browser',
-                    )}
+                    {chain
+                      ? tr(
+                          '지급 자료 · 명단은 브라우저 안에서 대조',
+                          'Payout records · the roster is reconciled in the browser',
+                        ) +
+                        (addr.length
+                          ? ' · ' +
+                            addr.length +
+                            tr('개 주소', addr.length === 1 ? ' address' : ' addresses')
+                          : '')
+                      : tr(
+                          '2　지급 자료 · 명단은 브라우저 안에서 대조',
+                          '2. Payout records · the roster is reconciled in the browser',
+                        )}
                   </summary>
-                  <div className="pair">
+                  {chain && (
+                    <Field title={tr('캠페인 이름 · 선택', 'Campaign name · optional')}>
+                      <input
+                        value={query}
+                        maxLength={100}
+                        onChange={(e) => {
+                          querySet(e.target.value)
+                          invalidate()
+                        }}
+                        placeholder="Orbit Days"
+                      />
+                    </Field>
+                  )}
+                  <div className="pair" hidden={chain}>
                     <Field title={tr('시작 시각 · KST', 'Start time · KST')}>
                       <input
                         type="datetime-local"
@@ -962,6 +1186,7 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
                       maxLength={44}
                       onChange={(e) => {
                         senderSet(e.target.value)
+                        setExample(undefined)
                         edits()
                       }}
                       placeholder="0x…"
@@ -1021,11 +1246,28 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
                       value={tx}
                       onChange={(e) => {
                         setTx(e.target.value)
+                        setExample(undefined)
                         edits()
                       }}
                     />
                   </Field>
-                  <div className="flex flexWrap">
+                  {chain && (
+                    <>
+                      <div className="flex flexWrap">
+                        <button className="primary slim" onClick={() => readChain()}>
+                          {tr('온체인 대조 ', 'Reconcile on-chain ')}
+                          <ArrowRight />
+                        </button>
+                      </div>
+                      <p className="hint">
+                        {tr(
+                          '문의 분석(SN13), 공식 공고 확인(SN22), AI 문안(SN64)은 실시간 모드에서 더해집니다. 여기서는 정해진 문안 틀로 공지를 만듭니다.',
+                          'Question analysis (SN13), official terms (SN22) and AI-written copy (SN64) are added in live mode. Here the notice uses a fixed wording.',
+                        )}
+                      </p>
+                    </>
+                  )}
+                  <div className="flex flexWrap" hidden={chain}>
                     <button
                       className="soft slim"
                       onClick={() => collect([19])}
@@ -1051,7 +1293,7 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
                     </p>
                   )}
                 </details>
-                {checked && (
+                {checked && full && (
                   <label className="toggle">
                     <input
                       type="checkbox"
@@ -1103,7 +1345,7 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
                     </div>
                   ))}
                 </div>
-                {demo && known && (
+                {(demo || chain) && known && (
                   <section
                     className="reconBars"
                     aria-label={tr('주소별 지급 상태', 'Payout status by address')}
@@ -1177,7 +1419,7 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
                     )}
                   </>
                 )}
-                {(remote || rulesFor(d.data, !demo)[0]) && (!demo || can(75)) && (
+                {(remote || rulesFor(d.data, full)[0]) && (!demo || can(75)) && (
                   <label className="toggle">
                     <input
                       type="checkbox"
@@ -1189,10 +1431,10 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
                       }}
                     />
                     {tr('인계 규칙 적용 · ', 'Apply the handoff rule · ')}
-                    {remote || rulesFor(d.data, !demo)[0]}
+                    {remote || rulesFor(d.data, full)[0]}
                   </label>
                 )}
-                {!demo && official && (
+                {full && official && (
                   <button
                     className="soft"
                     onClick={writeReport}
@@ -1205,11 +1447,11 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
               </>
             )}
           </div>
-          {(demo || known) && known && (demo ? can(64) : !!copy) && <Memos r={run} />}
+          {(demo || known) && known && (demo ? can(64) : chain || !!copy) && <Memos r={run} />}
         </div>
         <Notice message={error} />
         {busy && <Busy text={busy} />}
-        {!demo && !can(64) && (
+        {full && !can(64) && (
           <p className="hint">
             {tr(
               '결재용 초안을 만들려면 서브넷 설정에서 Chutes를 연결하세요.',
@@ -1217,7 +1459,7 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
             )}
           </p>
         )}
-        {!demo && (!query.trim() || !can(19)) && (
+        {full && (!query.trim() || !can(19)) && (
           <p className="hint">
             {tr(
               '행사명과 지급 대조 담당자가 필요해요.',
@@ -1225,7 +1467,7 @@ export function Campaign({ d, close, show }: { d: Desk; close: () => void; show:
             )}
           </p>
         )}
-        <RunPanel r={run} mode={demo ? '합성 시연' : '실시간'} />
+        <RunPanel r={run} mode={demo ? '합성 시연' : chain ? '온체인 대조' : '실시간'} />
       </div>
       <div className="foot">
         <button className="soft" disabled={!!busy} onClick={close}>

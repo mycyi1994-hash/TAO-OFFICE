@@ -1883,6 +1883,32 @@ details p,
   }
 }
 
+.auditBody [hidden] {
+  display: none !important;
+}
+.chainStart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 12px 0 4px;
+}
+.chainStart small {
+  color: var(--muted, #9aa4a8);
+}
+.chainExample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  line-height: 1.55;
+}
+.chainExample a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .auditBody .seg {
   margin-top: 0;
 }

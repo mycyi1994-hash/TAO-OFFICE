@@ -1,6 +1,6 @@
 'use client'
 import { useState, type ReactNode } from 'react'
-import { Inbox, Video, BookOpen, Network, ScanLine, History } from 'lucide-react'
+import { Inbox, Video, BookOpen, Network, ScanLine, History, Radio, Workflow } from 'lucide-react'
 import { WorkspaceShell } from './workspaceShell'
 import { RequestBox, type RequestMode } from './requestBox'
 import { WorkOverview } from './workPreview'
@@ -66,6 +66,31 @@ export function TeamHome({
     })
     .sort((a, b) => b.at - a.at)
   const [recipient, setRecipient] = useState('')
+  // Counts how often the team starter was used, so the request box reopens in team mode each time.
+  const [teamStart, startTeam] = useState(0)
+  const starters: [typeof ScanLine, string, string, () => void][] = [
+    [
+      ScanLine,
+      tr('캠페인 지급 점검', 'Check a campaign payout'),
+      tr('예시 · 총액은 맞는데 한 명이 두 번 받은 경우', 'Sample · the total matches, but one winner was paid twice'),
+      () => nav.open('campaign'),
+    ],
+    [
+      Radio,
+      tr('실제 거래 대조', 'Check real transfers on Base'),
+      tr('SN19로 지금 체인을 읽어요 · 키 불필요', 'Reads the chain now through SN19 · no key needed'),
+      () => nav.open('chain'),
+    ],
+    [
+      Workflow,
+      tr('팀에 일 맡기기', 'Hand a brief to the team'),
+      tr('총괄이 나누고 팀이 처리한 뒤 결재해요', 'The lead splits it, the team works, you approve'),
+      () => {
+        write(tr('다음 주 베타 출시 공지를 준비해 줘', "Prepare next week's beta launch announcement"))
+        startTeam((n) => n + 1)
+      },
+    ],
+  ]
   const atHome = !office && !active
   return (
     <>
@@ -146,7 +171,8 @@ export function TeamHome({
             <div className="oh-scroll">
               <div className="entryDesk">
                 <RequestBox
-                  key={'request-' + d.live}
+                  key={'request-' + d.live + '-' + teamStart}
+                  initial={teamStart ? 'team' : undefined}
                   recipient={recipient}
                   onSelect={setRecipient}
                   group={start}
@@ -161,6 +187,19 @@ export function TeamHome({
                     if (p) request(text, p, mode)
                   }}
                 />
+                {!!people.length && (
+                  <section className="starters" aria-label={tr('여기서 시작', 'Start here')}>
+                    {starters.map(([Icon, name, about, run]) => (
+                      <button key={name} onClick={run} disabled={disabled}>
+                        <Icon />
+                        <span>
+                          <strong>{name}</strong>
+                          <small>{about}</small>
+                        </span>
+                      </button>
+                    ))}
+                  </section>
+                )}
                 <WorkOverview
                   key={'work-' + d.live}
                   jobs={work}

@@ -181,7 +181,9 @@ export function TeamRun({
   const tool = (s: FlowStep) =>
     !s.tool
       ? undefined
-      : !live
+      : s.tool === 19
+        ? 'SN19' + tr(' · 공개 RPC로 Base를 실제 조회', ' · reads Base for real through the public RPC')
+        : !live
         ? 'SN' + s.tool + tr(' · 체험 모드에서는 조회하지 않아요', ' · not read in demo mode')
         : !d.configs[s.tool]
           ? 'SN' +
@@ -288,7 +290,7 @@ export function TeamRun({
         </ol>
         {result && (
           <section className="runResult">
-            <h4>{tr('결과물', 'Result')}</h4>
+            <h3>{tr('결과물', 'Result')}</h3>
             <div className="paper">{result}</div>
           </section>
         )}

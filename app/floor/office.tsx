@@ -262,7 +262,7 @@ export function PixelOffice({
         <ArrowLeft />
         <span>{t('팀 홈', 'Team home')}</span>
       </button>
-      <span className="oh-location">{t('픽셀 오피스', 'Pixel office')}</span>
+      <h1 className="oh-location">{t('픽셀 오피스', 'Pixel office')}</h1>
       <i className="pf-line" />
       <span className="pf-count">
         <Armchair />

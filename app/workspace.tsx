@@ -48,6 +48,7 @@ export type Navigation = {
       | 'hire'
       | 'templates'
       | 'campaign'
+      | 'chain'
       | 'activity'
       | 'network'
       | 'meeting'
@@ -294,7 +295,9 @@ export function JobList({ jobs, d, nav }: { jobs: Job[]; d: Desk; nav: Navigatio
                     ? tr('실시간', 'Live')
                     : j.mode === '합성 시연'
                       ? tr('합성', 'Synthetic')
-                      : tr('체험', 'Demo')}
+                      : j.mode === '온체인 대조'
+                        ? tr('온체인', 'On-chain')
+                        : tr('체험', 'Demo')}
                 </small>
               )}
             </span>
@@ -563,7 +566,7 @@ export function EmployeeHome({ d, p, nav, draft, onFollowUp }: PersonalView) {
                 <span>
                   {isExample(current)
                     ? tr('예시 업무', 'Sample task')
-                    : current.mode === '합성 시연'
+                    : current.mode === '합성 시연' || current.mode === '온체인 대조'
                       ? modeLabel(current.mode)
                       : d.live
                         ? tr('실시간 업무', 'Live task')

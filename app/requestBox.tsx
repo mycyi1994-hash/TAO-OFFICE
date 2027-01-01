@@ -1,5 +1,5 @@
 'use client'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowUp, ChevronDown, UsersRound, Workflow } from 'lucide-react'
 import { DotFace } from './dotFaces'
 import { tr } from './lang'
@@ -17,6 +17,8 @@ type Props = {
   add: () => void
   disabled?: boolean
   confirmTask?: boolean
+  // Opens in team mode with the cursor in the box, for a starter on the home screen.
+  initial?: 'team'
 }
 
 export function RequestBox({
@@ -30,10 +32,14 @@ export function RequestBox({
   onSelect: select,
   group,
   confirmTask,
+  initial,
 }: Props) {
-  const [mode, choose] = useState<'chat' | 'task' | 'team'>('chat')
+  const [mode, choose] = useState<'chat' | 'task' | 'team'>(initial ?? 'chat')
   const employee = people.find((p) => p.id === who) ?? people[0]
   const input = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    if (initial) input.current?.focus()
+  }, [initial])
   const max = 1400
   const disabledSubmit = disabled || !draft.trim()
   const action =
@@ -155,6 +161,7 @@ export function RequestBox({
               >
                 <Workflow />
                 <span>{tr('팀 업무', 'Team task')}</span>
+                <small aria-hidden="true">{tr('팀', 'Team')}</small>
               </button>
               {mode === 'task' && group && (
                 <button

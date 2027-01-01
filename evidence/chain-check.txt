@@ -1,0 +1,37 @@
+Real transfers without a key · 31 Dec 2026 · Node v22.24.0 · Chromium · production preview and standalone file
+
+1. Real run, not a stand-in. The standalone file outputs/TAO_Office_Demo.html, opened from disk, read the public
+   SN19 (Blockmachine) RPC at https://rpc-base.blockmachine.io from the browser. No key, no server.
+   Campaign check → Check real records → Load a live payout from Base → Add a winner who was not paid.
+   status 1: Payout evidence confirmed for all
+   metrics: Total observed | 5006.112647 USDC | Credited | 5006.112647 USDC | Exact match | 5 / 5
+   status 2: Hold the all-paid announcement · 1 amount mismatch
+   bars: Received the promised amount or more | 5 / 6 |  | A06 | No receipt record | −2 USDC
+   notice: A note for everyone who took part. / We verified at least the promised amount for 5 of 6 addresses. The review is still in progress.
+   review title: On-chain payout check · Hold the all-paid announcement
+   rpc calls: 7 eth_chainId, eth_getBlockByNumber, eth_getLogs, eth_getTransactionReceipt
+
+2. Real run of a team task in demo mode. The request named transaction 0xf558f9380cca22c28ef0a8557feebae00514edbd852684469b373e49e2f0e99d
+   and the on-chain teammate read it on Base:
+   [1] 0xf558f938…f0e99d · block 77,760,838, finalized · 5 USDC transfers to 5 addresses · total 5006.112647 USDC · payer 0xbf2f1213…7d59b4
+   Review note: All 3 planned steps are finished. The transaction records were read for real through the public SN19 RPC.
+
+   The transactions above are public chain data found at recording time. They are not campaigns of this project.
+
+3. What the keyless RPC serves, observed on this date:
+   eth_getTransactionReceipt for a transaction about 300,000 blocks old: served.
+   eth_getBlockByNumber for the same block: refused, "keyless requests are served for the most recent 10000 blocks only".
+   eth_getLogs: at most 10,000 blocks per call and only inside that recent range.
+   Browser access: the RPC answers with access-control-allow-origin: *.
+
+4. Repeatable checks. npm run test:chain replaces the RPC with tests/fake-base.mjs and fails if the page contacts any other host.
+   PASS preview · a live payout is loaded, a missed winner is caught and the held notice goes to approval
+   PASS preview · in a team task the on-chain teammate reads the named transaction on Base
+   PASS preview · own records: a double payment is caught in an older transaction
+   PASS preview · the same check in Korean
+   PASS preview · an unreachable RPC is reported and nothing is saved
+   PASS standalone file · a live payout is loaded, a missed winner is caught and the held notice goes to approval
+   PASS standalone file · in a team task the on-chain teammate reads the named transaction on Base
+   PASS standalone file · own records: a double payment is caught in an older transaction
+   PASS standalone file · the SN19 connection check runs without a server
+   node --test tests/ledger.test.mjs: 14 pass. npm test in total: 163 pass.

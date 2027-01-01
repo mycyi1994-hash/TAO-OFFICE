@@ -30,9 +30,9 @@
     "caption": "But one address was paid twice and one received nothing. A check of the total would approve this. TAO Office checks every address and holds the notice that everyone was paid."
   },
   {
-    "id": "sn19",
-    "spoken": "The transfer evidence comes from Blockmachine, subnet nineteen. This read of a finalized block on Base is live and needs no key.",
-    "caption": "The transfer evidence comes from Blockmachine (SN19). This read of a finalized block on Base is live and needs no key."
+    "id": "real",
+    "spoken": "Now the same check on real chain data. One click loads a batch payout that just happened on Base, read through Blockmachine, subnet nineteen, with no key. Add a winner who was never paid, and the notice is held.",
+    "caption": "Now the same check on real chain data. One click loads a batch payout that just happened on Base, read through Blockmachine (SN19), with no key. Add a winner who was never paid, and the notice is held."
   },
   {
     "id": "office",
@@ -41,7 +41,7 @@
   },
   {
     "id": "close",
-    "spoken": "Today one subnet is verified live, and four more are integrated and tested with simulated responses. The next step is a pilot with five campaign operators. TAO Office, built for the Bittensor Global Hackathon, track three.",
-    "caption": "Today one subnet is verified live, and four more are integrated and tested with simulated responses. The next step is a pilot with five campaign operators. TAO Office, built for the Bittensor Global Hackathon, Track 3."
+    "spoken": "Today one subnet runs for real, even in the public demo, and four more are integrated and tested with simulated responses. The next step is a pilot with five campaign operators. TAO Office, built for the Bittensor Global Hackathon, track three.",
+    "caption": "Today one subnet runs for real, even in the public demo, and four more are integrated and tested with simulated responses. The next step is a pilot with five campaign operators. TAO Office, built for the Bittensor Global Hackathon, Track 3."
   }
 ]
