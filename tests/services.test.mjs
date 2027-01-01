@@ -403,3 +403,19 @@ test('desearch / the price of a search is read from the response body', async ()
   assert.equal(list.length, 1)
   assert.equal(info.cost, 0.003)
 })
+
+test('sn13 / a real row carries the post in text with a uri and a user object', async () => {
+  const at = new Date(Date.now() - 3600000).toISOString()
+  globalThis.fetch = async () =>
+    Response.json({
+      status: 'success',
+      data: [
+        { datetime: at, media: [], source: 'X', text: 'When do we get the reward?', tweet: { id: '77' }, uri: 'https://x.com/a/status/77', user: {} },
+        { datetime: at, source: 'X', text: 'RT @someone again', uri: 'https://x.com/a/status/78' },
+      ],
+    })
+  const posts = await community({ MACROCOSMOS_API_KEY: 'k' }, 'bittensor', 3)
+  assert.equal(posts.length, 1)
+  assert.equal(posts[0].excerpt, 'When do we get the reward?')
+  assert.equal(posts[0].url, 'https://x.com/i/status/77')
+})

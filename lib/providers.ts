@@ -186,6 +186,7 @@ export async function community(s: Secrets, topic: string, days = 7, info?: Call
       uri?: string
       url?: string
       content?: string
+      text?: string
       datetime?: string
       tweet?: { text?: string; id?: string; is_retweet?: boolean; isRetweet?: boolean }
       id?: string
@@ -201,14 +202,14 @@ export async function community(s: Secrets, topic: string, days = 7, info?: Call
       row.retweet ||
       row.tweet?.is_retweet ||
       row.tweet?.isRetweet ||
-      /^RT @/i.test(row.content || row.tweet?.text || '')
+      /^RT @/i.test(row.text || row.content || row.tweet?.text || '')
     )
       continue
     if (row.datetime) {
       const timestamp = Date.parse(row.datetime)
       if (!Number.isFinite(timestamp) || timestamp < since || timestamp > until + 60000) continue
     }
-    const excerpt = redact(String(row.content || row.tweet?.text || ''))
+    const excerpt = redact(String(row.text || row.content || row.tweet?.text || ''))
       .trim()
       .slice(0, 350)
     const url = safeURL(
