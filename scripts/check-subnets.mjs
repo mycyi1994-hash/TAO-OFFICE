@@ -1,7 +1,7 @@
 // Checks all five subnets with real requests, from your own computer. Needs Node 24 and nothing else:
 //   node scripts/check-subnets.mjs
-// It asks for the keys that are missing, without showing them, and keeps them in .dev.vars on this
-// computer. Git ignores that file. The report holds counts, times and costs. It never holds a key,
+// It asks for the SN13 key only, because the cloud workspace cannot reach SN13. Add --all to be asked
+// for every missing key. Keys are not shown, and stay in .dev.vars on this computer, which Git ignores. The report holds counts, times and costs. It never holds a key,
 // the text of a post or a bucket name, so it can be shared.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline'
@@ -36,7 +36,8 @@ function ask(label) {
   })
 }
 if (process.stdin.isTTY)
-  for (const [name, label] of wanted) if (!keys[name]) keys[name] = await ask(label)
+  for (const [name, label] of process.argv.includes('--all') ? wanted : wanted.slice(0, 1))
+    if (!keys[name]) keys[name] = await ask(label)
 writeFileSync(
   file,
   Object.entries(keys)
