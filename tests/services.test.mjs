@@ -382,3 +382,15 @@ test('Workers redirect handling / all adapters stop at a redirect and never rese
   await assert.rejects(vault(credentials,'owner','sample','body'),/Storage request failed/)
   assert.equal(count,5)
 })
+
+test('chutes / Markdown, LaTeX marks and fences become plain text and JSON is left alone', async () => {
+  const { plain } = await import('../lib/providers.ts')
+  assert.equal(
+    plain('### 공지\n\n**베타** 출시 $\\rightarrow$ 수요일\n* **보상:** 10 USDC\n- `0xabc` *확인*\n\n---\n\n> 문의'),
+    '공지\n\n베타 출시 → 수요일\n• 보상: 10 USDC\n• 0xabc 확인\n\n문의',
+  )
+  assert.equal(plain('2 * 3 = 6 and a_b_c stay, -5 too'), '2 * 3 = 6 and a_b_c stay, -5 too')
+  assert.equal(plain('[확인 필요: 날짜] **공지**'), '[확인 필요: 날짜] 공지')
+  for (const json of ['{"steps":[{"task":"**a**"}]}', '```json\n{"verdict":"ok"}\n```'])
+    assert.equal(plain(json), json)
+})

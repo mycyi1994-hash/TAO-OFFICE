@@ -221,6 +221,25 @@ export async function community(s: Secrets, topic: string, days = 7, info?: Call
   if (info) info.items = Math.min(100, unique.size)
   return [...unique.values()].slice(0, 100)
 }
+// Documents here are plain text, so Markdown and LaTeX marks would be read as typed characters.
+// A JSON reply is left alone because its caller parses it.
+export function plain(text: string) {
+  if (/^\s*(?:```(?:json)?\s*)?(?:\{|\[\s*[{"\]])/.test(text)) return text
+  return text
+    .replace(/^[ \t]*```[^\n]*$/gm, '')
+    .replace(/\$\s*\\(?:long)?rightarrow\s*\$/g, '→')
+    .replace(/^[ \t]*(?:-{3,}|\*{3,}|_{3,})[ \t]*$/gm, '')
+    .replace(/^[ \t]{0,3}#{1,6}[ \t]+/gm, '')
+    .replace(/^[ \t]{0,3}>[ \t]?/gm, '')
+    .replace(/^([ \t]*)[*+-][ \t]+/gm, '$1• ')
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+    .replace(/__([^_\n]+)__/g, '$1')
+    .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:]|$)/gm, '$1$2')
+    .replace(/`([^`\n]+)`/g, '$1')
+    .replace(/[ \t]+$/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
 export function permittedModels(s: Secrets) {
   return [s.CHUTES_MODEL, ...(s.CHUTES_ALT_MODELS || '').split(',')]
     .map((m) => m?.trim())
@@ -255,7 +274,7 @@ export async function generate(
   const choice = result.choices?.[0]
   // A cut-off answer is reported to the reviewer. It is never passed off as complete.
   const truncated = choice?.finish_reason === 'length'
-  const txt = choice?.message?.content?.trim()
+  const txt = plain(choice?.message?.content ?? '').trim()
   if (!txt)
     throw new Failure(
       truncated

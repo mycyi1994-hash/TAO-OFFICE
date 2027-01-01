@@ -1,0 +1,25 @@
+Real provider runs · 1 Jan 2027 · production build served by npm run live:local · no stand-in
+
+SN64 Chutes, with the owner's key: 55 requests, all HTTP 200. Median 4108 ms, slowest 26187 ms.
+SN19 Blockmachine, public RPC from the server: 6 requests, all HTTP 200. The browser made further reads itself.
+
+One team task in the browser, live mode, model google/gemma-4-31B-turbo-TEE, 7.9 seconds:
+  Request: Check that this payout went out and draft a short note for the community 0x326f4152...789f30
+  1. Luna split the work into 2 steps · SN64 · 1284 ms · 564 tokens
+  2. Noah read the transaction on Base · SN19 · block 78,131,696 · 11 USDC transfers · 10,000 USDC
+  3. Luna drafted the community note from that result · SN64
+  4. Luna reviewed it and passed it · SN64
+  The transaction is public chain data picked by the script, not a campaign of this project.
+  Screen: docs/screens/live-sn19-sn64.png
+
+Plan and review JSON, 2 requests (Korean and English) per model:
+  First round · gemma-4-31B-turbo-TEE 2 of 2 finished · Qwen3-30B-A3B-Instruct-2507-TEE 2 of 2 · DeepSeek-V4.1-Flash 1 of 2,
+  the other stopped with the length-limit message because the model spent its tokens on reasoning.
+  Every plan that returned was accepted as JSON. None fell back to the role rules.
+  After the change below · gemma 2 of 2 in 16 and 21 s · Qwen 2 of 2 in 12 and 27 s, one of them with a rework round.
+
+Found only with real replies, and fixed:
+  - Markdown, LaTeX arrows and code marks appeared as typed characters. Replies are now plain text.
+  - Models invented selection criteria and a wrong day. The instructions now ask for [to confirm] marks instead.
+
+Not run yet: SN13, SN22 and SN75 have no key here. SN19 and SN64 are the two subnets proven with real responses.
