@@ -101,12 +101,16 @@ const tests = {
 }
 const secret = wanted.map(([n]) => keys[n]).filter((v) => v && v.length > 5)
 const hide = (text) => secret.reduce((t, v) => t.replaceAll(v, '[hidden]'), text)
+// A provider that never answers must not leave the window waiting without a word.
+const within = (work, ms) =>
+  Promise.race([work, new Promise((_, no) => setTimeout(() => no(Error('no answer within ' + ms / 1000 + ' s')), ms))])
+console.log('\nChecking. This usually takes about 10 seconds and never more than 60.')
 const lines = await Promise.all(
   Object.entries(tests).map(async ([name, [needs, run]]) => {
     if (needs.some((n) => !keys[n])) return ['SKIP', name, 'no key']
     const started = Date.now()
     try {
-      return ['PASS', name, (await run()) + ' · ' + (Date.now() - started) + ' ms']
+      return ['PASS', name, (await within(run(), 60000)) + ' · ' + (Date.now() - started) + ' ms']
     } catch (e) {
       return ['FAIL', name, hide(String(e?.message || e)).slice(0, 200)]
     }
