@@ -28,7 +28,7 @@ Start with one-to-five-person Web3 teams and small agencies that run recurring c
 
 This is a proposed experiment. No customer count, revenue, signed partnership, live cost savings or conversion rate has been measured.
 
-## Narrated walkthrough · 109 seconds
+## Narrated walkthrough · 108 seconds
 
 [TAO-Office-EN.mp4](TAO-Office-EN.mp4) with [captions](TAO-Office-EN.srt). Recorded from the production preview in demo mode. The real-transfer scene reads Base through the public SN19 RPC while recording, so its transaction differs on every take. The narration is synthesized on the recording machine.
 

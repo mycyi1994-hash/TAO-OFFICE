@@ -1,0 +1,466 @@
+/* Shape system for TAO Office. Everything before it sits in @layer legacy (see legacy.css),
+   so the rules here decide corners, outlines, surfaces and buttons for the whole product.
+
+   The pixel office is the one vivid thing. The desk around it stays quiet.
+   1. Corners are square. A filled control loses its corner pixel, the way the sprites are drawn.
+   2. A container has no outline. Three neutral tones say what sits on what.
+   3. Only a place you type in has a border.
+   4. Buttons carry no hue: paper for the one main action, a tone for the rest, plain text below that.
+      Colour is kept for state: mint is done or live, amber needs attention, red is destructive. */
+.ink {
+  --c-rail: #101314;
+  --c-0: #171a1c;
+  --c-1: #1e2225;
+  --c-2: #272c30;
+  --c-3: #33393e;
+  --c-rule: #2a2f33;
+  --c-field: #4a5359;
+  --c-text: #f1f5f6;
+  --c-dim: #a6b0b5;
+  --c-paper: #e8ecec;
+  --c-paper-ink: #14181a;
+  --ok: #62dfc3;
+  --warn: #f0c07c;
+  --bad: #ff9d8e;
+  /* One corner pixel, and the two-step corner for panels. */
+  --cut: polygon(
+    0 2px,
+    2px 2px,
+    2px 0,
+    calc(100% - 2px) 0,
+    calc(100% - 2px) 2px,
+    100% 2px,
+    100% calc(100% - 2px),
+    calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 2px) 100%,
+    2px 100%,
+    2px calc(100% - 2px),
+    0 calc(100% - 2px)
+  );
+  --cut-panel: polygon(
+    0 4px,
+    2px 4px,
+    2px 2px,
+    4px 2px,
+    4px 0,
+    calc(100% - 4px) 0,
+    calc(100% - 4px) 2px,
+    calc(100% - 2px) 2px,
+    calc(100% - 2px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 2px) calc(100% - 4px),
+    calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 4px) calc(100% - 2px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px calc(100% - 2px),
+    2px calc(100% - 2px),
+    2px calc(100% - 4px),
+    0 calc(100% - 4px)
+  );
+}
+
+/* 1. Corners */
+.ink *,
+.ink *::before,
+.ink *::after {
+  border-radius: 0;
+}
+
+/* 2. Surfaces and containers */
+.ink dialog.sheet {
+  border: 0;
+  background: var(--c-1);
+  clip-path: var(--cut-panel);
+  box-shadow: none;
+}
+.ink dialog.sheet .sheetHead {
+  background: var(--c-1);
+  border-bottom: 1px solid var(--c-rule);
+}
+.ink dialog.sheet .sheetHead .symbol {
+  display: none;
+}
+.ink dialog.sheet .foot {
+  background: var(--c-2);
+  border-top: 0;
+}
+.ink .entryDesk .requestBox,
+.ink .composer.messageInput {
+  border: 0;
+  background: var(--c-1);
+  clip-path: var(--cut-panel);
+  box-shadow: inset 0 0 0 1px var(--c-field);
+}
+.ink .entryDesk .requestBox:focus-within,
+.ink .composer.messageInput:focus-within {
+  box-shadow: inset 0 0 0 1px var(--c-paper);
+}
+.ink .oh-extra .oh-options {
+  border: 0;
+  background: var(--c-3);
+  clip-path: var(--cut);
+}
+.ink kbd {
+  border: 0;
+  background: var(--c-2);
+  clip-path: var(--cut);
+}
+/* Boxes inside the team run and the campaign check: the list keeps its rows, the box goes. */
+.ink .sheet .teamRun .runList,
+.ink .sheet .teamRun .runRequest,
+.ink .sheet .teamRun .runOut,
+.ink .auditBody fieldset > details,
+.ink .auditBody .results,
+.ink .auditColumns .results {
+  border: 0;
+  background: transparent;
+}
+.ink .sheet .teamRun .runList .runRow {
+  background: transparent;
+  border-color: var(--c-rule);
+}
+.ink .sheet .teamRun .runRow[data-state='진행 중'] {
+  background: var(--c-2);
+}
+/* An opened result reads as a quotation of the step, so it hangs from a bar, not inside a box. */
+.ink .sheet .teamRun .runOut,
+.ink .sheet .teamRun .runRequest {
+  padding: 0;
+}
+.ink .sheet .teamRun :is(.runOut, .runRequest) > summary {
+  background: transparent;
+  padding: 4px 0;
+  color: var(--c-dim);
+}
+.ink .sheet .teamRun :is(.runOut, .runRequest)[open] > summary {
+  color: var(--c-text);
+}
+.ink .sheet .teamRun :is(.runOut, .runRequest) > .paper {
+  background: transparent;
+  margin: 6px 0 4px;
+  padding: 2px 0 2px 14px;
+  box-shadow: inset 2px 0 0 var(--c-field);
+}
+.ink .sheet .teamRun .runResult > .paper,
+.ink .auditColumns .results {
+  background: var(--c-0);
+  clip-path: var(--cut-panel);
+}
+.ink .auditColumns .results {
+  padding: 20px 22px;
+}
+.ink .toast {
+  background: var(--c-paper);
+  color: var(--c-paper-ink);
+  clip-path: var(--cut);
+  box-shadow: none;
+}
+.ink .bubble {
+  clip-path: var(--cut);
+}
+.ink .chatRow.mine .bubble {
+  background: var(--c-3);
+  color: var(--c-text);
+}
+.ink .sessionRoom .meetingNotebook {
+  background: var(--c-2);
+  border-color: transparent;
+}
+.ink .oh-face,
+.ink .portrait {
+  clip-path: var(--cut);
+}
+/* A notice says its state with a bar on the left. The outline around it is gone. */
+.ink .warning,
+.ink .success,
+.ink .note {
+  border: 0;
+  background: var(--c-2);
+  padding: 14px 16px;
+  clip-path: var(--cut);
+}
+.ink .warning {
+  box-shadow: inset 3px 0 0 var(--warn);
+  color: var(--c-text);
+}
+.ink .success {
+  box-shadow: inset 3px 0 0 var(--ok);
+  color: var(--c-text);
+}
+.ink .warning b,
+.ink .warning > svg {
+  color: var(--warn);
+}
+.ink .success b,
+.ink .success > svg {
+  color: var(--ok);
+}
+.ink .warning p,
+.ink .success p {
+  color: var(--c-dim);
+}
+
+/* A disclosure is a line of text with its marker. It gets no bar and no link colour. */
+.ink details > summary {
+  background: transparent;
+  color: var(--c-dim);
+}
+.ink details[open] > summary,
+.ink details > summary:hover {
+  color: var(--c-text);
+}
+.ink details > summary svg {
+  color: inherit;
+}
+
+/* 3. Places you type in */
+.ink :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), textarea, select) {
+  border: 1px solid var(--c-field);
+  background: var(--c-0);
+  color: var(--c-text);
+  box-shadow: none;
+}
+.ink :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']), textarea, select):focus-visible {
+  border-color: var(--c-paper);
+  outline: 1px solid var(--c-paper);
+  outline-offset: 0;
+}
+/* The request box and the chat box draw their own outline, so the text area inside has none. */
+.ink .requestBox textarea,
+.ink .composer.messageInput textarea,
+.ink .requestBox .sendTo select {
+  border: 0;
+  background: transparent;
+  outline: 0;
+}
+
+/* 4. Buttons */
+.ink button,
+.ink summary {
+  font-weight: 500;
+}
+/* The main action: paper, with the lower edge of a key. */
+.ink
+  :is(
+    .primary,
+    .handoffNext,
+    .studioMain,
+    .pf-primary,
+    .ink-cta,
+    .requestSend:not(:disabled),
+    .messageInput .send:not(:disabled)
+  ) {
+  border: 0;
+  background: var(--c-paper);
+  color: var(--c-paper-ink);
+  font-weight: 600;
+  clip-path: var(--cut);
+  box-shadow: inset 0 -2px 0 rgb(20 24 26 / 0.22);
+  transition: none;
+}
+.ink :is(.primary, .handoffNext, .studioMain, .pf-primary, .ink-cta, .requestSend, .messageInput .send) svg {
+  color: inherit;
+  stroke: currentColor;
+}
+.ink
+  :is(.primary, .handoffNext, .studioMain, .pf-primary, .ink-cta, .requestSend, .messageInput .send):not(:disabled):hover {
+  background: #fff;
+}
+.ink
+  :is(.primary, .handoffNext, .studioMain, .pf-primary, .ink-cta, .requestSend, .messageInput .send):not(:disabled):active {
+  box-shadow: none;
+  transform: translateY(1px);
+}
+.ink :is(.primary, .handoffNext, .studioMain, .pf-primary, .ink-cta, .requestSend, .messageInput .send):disabled {
+  border: 0;
+  background: var(--c-3);
+  color: #8b959b;
+  clip-path: var(--cut);
+  box-shadow: none;
+}
+/* Every other labelled button: a tone, no outline. */
+.ink :is(.soft, .studioSoft, .pf-chat, .oh-btn, .docFooter button, .toolBadges button, .danger) {
+  border: 0;
+  background: var(--c-3);
+  color: var(--c-text);
+  clip-path: var(--cut);
+  box-shadow: none;
+}
+.ink :is(.soft, .studioSoft, .pf-chat, .oh-btn, .docFooter button, .toolBadges button):not(:disabled):hover {
+  background: #3e454b;
+}
+.ink :is(.soft, .studioSoft, .pf-chat, .oh-btn):disabled {
+  color: #7f898f;
+  background: var(--c-2);
+}
+.ink .danger {
+  background: #4a2524;
+  color: #ffc9c0;
+}
+/* On the page itself the tone sits one step lower than inside a sheet. */
+.ink .oh-top .oh-btn,
+.ink .personActions .studioSoft,
+.ink .pf-contact .pf-chat {
+  background: var(--c-2);
+}
+/* Text actions are underlined. Mint is not a link colour here. */
+.ink :is(.textBtn, .ink-link, a.textBtn) {
+  color: var(--c-text);
+  text-decoration: underline;
+  text-decoration-color: var(--c-field);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.ink :is(.textBtn, .ink-link):hover {
+  text-decoration-color: currentColor;
+}
+.ink .textBtn.dangerText {
+  color: var(--bad);
+}
+.ink .workChat button.recentTitle span {
+  color: var(--c-dim);
+  text-decoration: underline;
+  text-decoration-color: var(--c-field);
+  text-underline-offset: 4px;
+}
+/* The preview under a task row: a paper bar marks what is open, and its actions are plain text. */
+.ink .workOverview .jobLine[data-peek='true'] {
+  box-shadow: inset 2px 0 0 var(--c-paper);
+}
+.ink .workOverview .peekActions :is(button, .readEntire) {
+  color: var(--c-dim);
+}
+.ink .workOverview .peekActions .readEntire {
+  color: var(--c-text);
+  text-decoration: underline;
+  text-decoration-color: var(--c-field);
+  text-underline-offset: 4px;
+}
+.ink .workOverview .peekActions svg {
+  color: inherit;
+}
+/* Small actions under a reply or beside a heading are text, whatever class they carry. */
+.ink .responseTools :is(button, .soft),
+.ink .sessionRoom button.newAction {
+  background: transparent;
+  clip-path: none;
+  color: var(--c-dim);
+}
+.ink .responseTools :is(button, .soft):hover,
+.ink .sessionRoom button.newAction:hover {
+  background: transparent;
+  color: var(--c-text);
+}
+.ink .sessionRoom button.newAction svg {
+  color: inherit;
+}
+/* Arrows after a label add nothing the label does not say. */
+.ink :is(button, a):not(.requestSend, .send) svg.lucide-arrow-right {
+  display: none;
+}
+/* Tabs: the chosen one is brighter and underlined in paper. */
+.ink :is(.seg, .segments, .findScopes, .indexBar) button {
+  border-color: transparent;
+  color: var(--c-dim);
+}
+.ink :is(.seg, .segments, .findScopes) button:is(.selected, [aria-pressed='true'], [aria-selected='true']),
+.ink .indexBar button[aria-pressed='true'] {
+  color: var(--c-text);
+  border-bottom-color: var(--c-paper);
+}
+.ink .indexBar button[aria-pressed='true']::after {
+  background: var(--c-paper);
+}
+.ink :is(.seg, .segments) button svg {
+  color: inherit;
+}
+/* Choices that sit side by side: the chosen one is a filled tone. */
+.ink .requestModes button[aria-pressed='true'],
+.ink .pf-filter button[aria-pressed='true'],
+.ink .oh-nav[aria-current='page'],
+.ink .oh-nav.selected {
+  background: var(--c-3);
+  clip-path: var(--cut);
+}
+/* The chosen row of a list: a tone and a paper bar. */
+.ink dialog .commandItems .ds-result[data-current='true'],
+.ink .workIndex button.deskJob[aria-pressed='true'] {
+  background: var(--c-3);
+  border-color: transparent;
+  box-shadow: inset 3px 0 0 var(--c-paper);
+  color: var(--c-text);
+}
+.ink dialog .commandItems .ds-result :is(b, strong, span) {
+  color: inherit;
+}
+.ink .pf-filter button[aria-pressed='true'],
+.ink .pf-filter button[aria-pressed='true'] span {
+  color: var(--c-text);
+}
+/* In a sheet's footer the label is the whole button. */
+.ink dialog.sheet .foot :is(.primary, .soft) > svg {
+  display: none;
+}
+/* Cards you pick from. Chosen: a paper edge all round. */
+.ink :is(.scenes button, .assignments button, .participants button) {
+  border: 0;
+  background: var(--c-2);
+  clip-path: var(--cut);
+}
+.ink .scenes button[aria-pressed='true'],
+.ink .scenes button.selected {
+  background: var(--c-3);
+  box-shadow: inset 0 0 0 2px var(--c-paper);
+}
+/* Where several can be chosen at once, the tick says it and the tone backs it up. */
+.ink .assignments button.netOn,
+.ink .participants button.picked {
+  background: var(--c-3);
+}
+.ink .assignments button:not(.netOn) {
+  opacity: 0.62;
+}
+.ink .participants .pickBox {
+  border-color: var(--c-paper);
+  background: var(--c-paper);
+  color: var(--c-paper-ink);
+}
+/* Starters on the home screen: three plain rows of text, no cards. */
+.ink .entryDesk .starters {
+  gap: 4px 18px;
+  margin-top: 18px;
+}
+.ink .entryDesk .starters button {
+  border: 0;
+  background: transparent;
+  padding: 8px 10px;
+  min-height: 0;
+}
+.ink .entryDesk .starters button:hover:not(:disabled) {
+  background: var(--c-2);
+  clip-path: var(--cut);
+}
+.ink .entryDesk .starters svg {
+  color: var(--c-dim);
+}
+
+/* State marks are square, like everything else on the floor. */
+.ink .tag {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-weight: 500;
+}
+
+/* Keyboard focus: a paper line inside the shape, because a cut corner clips anything outside it. */
+.ink :is(button, summary, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--c-paper);
+  outline-offset: -2px;
+}
+.ink
+  :is(.primary, .handoffNext, .studioMain, .pf-primary, .ink-cta, .requestSend, .messageInput .send):focus-visible {
+  outline-color: var(--c-paper-ink);
+  outline-offset: -4px;
+}

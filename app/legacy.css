@@ -1,0 +1,15 @@
+/* Styles written before the shape system. They sit in one layer, so craft.css settles every
+   border, frame and button without a specificity contest. */
+@import './globals.css' layer(legacy);
+@import './workspace.css' layer(legacy);
+@import './floor/office.css' layer(legacy);
+@import './floor/workspace.css' layer(legacy);
+@import './floor/frame.css' layer(legacy);
+@import './studio.css' layer(legacy);
+@import './floor/press.css' layer(legacy);
+@import './auxiliary.css' layer(legacy);
+@import './teamHome.css' layer(legacy);
+@import './deskFinish.css' layer(legacy);
+@import './employee.css' layer(legacy);
+@import './collaboration.css' layer(legacy);
+@import './entry.css' layer(legacy);

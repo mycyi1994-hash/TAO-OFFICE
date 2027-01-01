@@ -2,6 +2,7 @@ import { build } from 'esbuild'
 import { writeFileSync, readFileSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 const logo = 'data:image/svg+xml;base64,' + readFileSync('public/favicon.svg').toString('base64')
+// The order and the layer match app/legacy.css. craft.css follows, outside the layer.
 const style = [
   'globals',
   'workspace',
@@ -66,7 +67,10 @@ const html =
   '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data:; font-src data:; connect-src https://rpc-base.blockmachine.io; base-uri \'none\'; form-action \'none\'"><link rel="icon" href="' +
   logo +
   '"><title>TAO Office · Offline Studio</title><style>' +
+  '@layer legacy{' +
   style +
+  '}' +
+  readFileSync('app/craft.css', 'utf8') +
   '</style><!-- ' +
   readFileSync('public/Pretendard-LICENSE.txt', 'utf8') +
   ' --></head><body><div id="office"></div><noscript>Open this file in a browser with JavaScript enabled.</noscript><script>' +

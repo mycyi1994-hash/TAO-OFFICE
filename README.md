@@ -8,7 +8,7 @@ TAO Office turns a brief into tasks for a small virtual team. For campaign close
 
 ![TAO Office team workspace](docs/screens/home.png)
 
-[Narrated demo · 109 s](docs/TAO-Office-EN.mp4) ([captions](docs/TAO-Office-EN.srt)) · [75-second demo · prior interface](docs/TAO-Office.mp4) · [Pixel office](docs/screens/pixel-office.png) · [Phone](docs/screens/phone.png) · [Profile](docs/screens/profile.png) · [Meeting](docs/screens/meeting.png) · [Ten seats](docs/screens/ten-seats.png) · [Review](docs/screens/campaign.png) · [Track 3 assessment](docs/JUDGING.md)
+[Narrated demo · 108 s](docs/TAO-Office-EN.mp4) ([captions](docs/TAO-Office-EN.srt)) · [75-second demo · prior interface](docs/TAO-Office.mp4) · [Pixel office](docs/screens/pixel-office.png) · [Phone](docs/screens/phone.png) · [Profile](docs/screens/profile.png) · [Meeting](docs/screens/meeting.png) · [Ten seats](docs/screens/ten-seats.png) · [Review](docs/screens/campaign.png) · [Track 3 assessment](docs/JUDGING.md)
 
 [Screen review in Korean](docs/UX-REVIEW.ko.md) · [Assignment from chat](docs/screens/mobile-chat.png) · [Meeting notes](docs/screens/pixel-meeting.png)
 
@@ -29,6 +29,17 @@ Focus a task and press Space to preview it. Use the arrow keys to read the next 
 **Prototype validation.** Blockmachine (SN19) is the one subnet that runs for real: the campaign check reconciles real Base USDC transfers through its public RPC, in the server version and in the standalone demo, with no key. The other four integrations have production request code and local tests using simulated provider responses. They require service accounts and live validation. The example event, Orbit Days, is synthetic. No public launch, hackathon submission, traction or prize is claimed.
 
 [Technical evidence and live test plan](docs/EVIDENCE.md) · [Pitch and pilot plan](docs/PITCH.md) · [Submission checklist](docs/RELEASE.md) · [한국어 가이드](docs/KOREAN.md)
+
+## Shape system
+
+Every border, frame and button follows one set of rules in `app/craft.css`. The older stylesheets sit in a CSS layer (`app/legacy.css`), so these rules apply everywhere without a specificity contest.
+
+- Corners are square. A filled control loses its corner pixel, the way the office sprites are drawn.
+- A container has no outline. Three neutral tones say what sits on what.
+- Only a place you type in has a border.
+- Buttons carry no hue: paper for the one main action, a tone for the rest, underlined text below that. Colour is kept for state: mint is done or live, amber needs attention, red is destructive.
+
+[Before and after](docs/screens/design-before-after.png)
 
 ## English interface
 
