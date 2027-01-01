@@ -394,3 +394,12 @@ test('chutes / Markdown, LaTeX marks and fences become plain text and JSON is le
   for (const json of ['{"steps":[{"task":"**a**"}]}', '```json\n{"verdict":"ok"}\n```'])
     assert.equal(plain(json), json)
 })
+
+test('desearch / the price of a search is read from the response body', async () => {
+  globalThis.fetch = async () =>
+    Response.json({ results: [{ url: 'https://example.org/a', title: 'A', highlights: ['text'] }], cost_usd: 0.003 })
+  const info = {}
+  const list = await research({ DESEARCH_API_KEY: 'k' }, 'topic', undefined, info)
+  assert.equal(list.length, 1)
+  assert.equal(info.cost, 0.003)
+})

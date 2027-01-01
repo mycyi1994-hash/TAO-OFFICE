@@ -114,8 +114,13 @@ export async function research(
       highlights?: string[]
       published_date?: string
     }>
+    cost_usd?: number | string
   }
   if (!Array.isArray(res.results)) throw new Failure('검색 응답을 해석할 수 없습니다.')
+  // Search reports its price in the body, page extraction in a header that tally() reads.
+  const price = Number(res.cost_usd)
+  if (info && res.cost_usd != null && Number.isFinite(price) && price >= 0)
+    info.cost = (info.cost || 0) + price
   const hits = res.results
     .filter((x) => {
       const u = safeURL(x.url)

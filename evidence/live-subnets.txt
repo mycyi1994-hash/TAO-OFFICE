@@ -22,9 +22,22 @@ Found only with real replies, and fixed:
   - Markdown, LaTeX arrows and code marks appeared as typed characters. Replies are now plain text.
   - Models invented selection criteria and a wrong day. The instructions now ask for [to confirm] marks instead.
 
-SN22 Desearch, with the owner's key: one request on 1 Jan 2027 was authenticated and refused with HTTP 402 insufficient_balance.
+SN22 Desearch, with the owner's key: web search and page extraction answered for real after the account was funded.
+  Through the product: 5 results for an official domain with 2 full texts, 2.3 s, $0.004. A plain search 1.9 to 2.2 s, $0.003.
+
+Campaign check in the browser, live mode, three subnets in one run (1 Jan 2027, 16:01 UTC):
+  SN22 found 5 pages on bittensor.com, 2 with full text · 3733 ms · $0.00400
+  SN19 reconciled one Base transaction against a 5-address roster, 5 of 5 exact, 242.82613 USDC · 791 ms
+  SN64 wrote the notice · google/gemma-4-31B-turbo-TEE · 3041 ms · 562 tokens
+  The saved record lists SN22, SN19 and SN64 as contributing. Screen: docs/screens/live-campaign-sn22-sn19-sn64.png
+  This was an integration test. The payout is a stranger's public transaction, its roster was built from the
+  transaction itself, and the page chosen as terms is unrelated to it. It proves the calls, not a campaign.
+
+Research task for the team, Korean, live mode: SN22 search, then SN64 for the plan, three steps and the review.
+  Finished in 29 and 50 s. The result carries the source numbers of the SN22 pages.
+
 SN13 Macrocosmos: one request over HTTP/1.1 got HTTP 464 from the load balancer, which accepts HTTP/2 only. The local live
 server now uses HTTP/2 for it. That was tested against a local HTTP/2 server only, because this network cannot carry HTTP/2
 to outside hosts, so no real SN13 reply has been seen.
 
-Not proven yet: SN13, SN22 and SN75. SN19 and SN64 are the two subnets proven with real responses.
+Proven with real responses: SN19, SN22 and SN64. Not proven yet: SN13 and SN75. SN19 and SN64 are the two subnets proven with real responses.
