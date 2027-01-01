@@ -33,6 +33,15 @@ Campaign check in the browser, live mode, three subnets in one run (1 Jan 2027, 
   This was an integration test. The payout is a stranger's public transaction, its roster was built from the
   transaction itself, and the page chosen as terms is unrelated to it. It proves the calls, not a campaign.
 
+Two campaign checks in a row, four subnets (1 Jan 2027, 16:22 to 16:23 UTC), same kind of integration test:
+  1. SN22 terms 3854 ms, SN19 transfers 5 of 5, SN64 notice 2503 ms. The owner approved it with the rule
+     "Always show times in UTC and KST", and SN75 stored the approved record and read it back in 779 ms.
+  2. The next check fetched that rule from SN75 in 1132 ms. The new notice then ended with
+     "2027-01-01 16:23 UTC / 2027-01-02 01:23 KST", and the check noticed that the same transfers were already
+     used by an approved record, so it held the all-paid notice. SN22, SN19, SN64 and SN75 all contributed.
+  Screen: docs/screens/live-four-subnets.png
+SN75 Hippius on its own: a 70-byte record was saved to a private bucket and read back identical in 1477 ms.
+
 Research task for the team, Korean, live mode: SN22 search, then SN64 for the plan, three steps and the review.
   Finished in 29 and 50 s. The result carries the source numbers of the SN22 pages.
 
@@ -40,4 +49,4 @@ SN13 Macrocosmos: one request over HTTP/1.1 got HTTP 464 from the load balancer,
 server now uses HTTP/2 for it. That was tested against a local HTTP/2 server only, because this network cannot carry HTTP/2
 to outside hosts, so no real SN13 reply has been seen.
 
-Proven with real responses: SN19, SN22 and SN64. Not proven yet: SN13 and SN75. SN19 and SN64 are the two subnets proven with real responses.
+Proven with real responses: SN19, SN22, SN64 and SN75. Not proven yet: SN13. SN19 and SN64 are the two subnets proven with real responses.

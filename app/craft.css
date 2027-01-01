@@ -112,6 +112,7 @@
 .ink .sheet .teamRun .runRequest,
 .ink .sheet .teamRun .runOut,
 .ink .auditBody fieldset > details,
+.ink .auditBody > details[open],
 .ink .auditBody .results,
 .ink .auditColumns .results {
   border: 0;
