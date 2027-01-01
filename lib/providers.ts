@@ -114,8 +114,13 @@ export async function research(
       highlights?: string[]
       published_date?: string
     }>
+    cost_usd?: number | string
   }
   if (!Array.isArray(res.results)) throw new Failure('검색 응답을 해석할 수 없습니다.')
+  // Search reports its price in the body, page extraction in a header that tally() reads.
+  const price = Number(res.cost_usd)
+  if (info && res.cost_usd != null && Number.isFinite(price) && price >= 0)
+    info.cost = (info.cost || 0) + price
   const hits = res.results
     .filter((x) => {
       const u = safeURL(x.url)
@@ -164,46 +169,59 @@ export async function community(s: Secrets, topic: string, days = 7, info?: Call
   if (!s.MACROCOSMOS_API_KEY) throw new Failure('SN13 키가 없습니다.')
   const until = Date.now()
   const since = until - 86400000 * days
-  const res = (await call(
-    'https://constellation.api.cloud.macrocosmos.ai/sn13.v1.Sn13Service/OnDemandData',
-    { Authorization: 'Bearer ' + s.MACROCOSMOS_API_KEY },
-    {
-      source: 'X',
-      keywords: [topic],
-      limit: 100,
-      startDate: new Date(since).toISOString().slice(0, 10),
-    },
-    30000,
-    info,
-  )) as {
-    status?: string
-    data?: Array<{
-      uri?: string
-      url?: string
-      content?: string
-      datetime?: string
-      tweet?: { text?: string; id?: string; is_retweet?: boolean; isRetweet?: boolean }
-      id?: string
-      retweet?: boolean
-    }>
+  // Measured on real requests: ten posts for one word arrive in 8 to 14 seconds. A larger count, or a less
+  // common word over a week, can go unanswered. So the last day is asked for on its own, and a second
+  // request for the chosen days adds older posts when it answers in time.
+  const words = topic.split(/[\s,·]+/).filter((w) => w.length > 1)
+  const lead = [...words].sort((a, b) => b.length - a.length)[0] || topic
+  type Row = {
+    uri?: string
+    url?: string
+    content?: string
+    text?: string
+    datetime?: string
+    tweet?: { text?: string; id?: string; is_retweet?: boolean; isRetweet?: boolean }
+    id?: string
+    retweet?: boolean
   }
-  if (typeof res.status === 'string' && /error|fail/i.test(res.status))
-    throw new Failure('SN13에서 게시물을 조회하지 못했어요.')
-  if (!Array.isArray(res.data)) throw new Failure('소셜 데이터 응답을 해석할 수 없습니다.')
+  const ask = async (more: { startDate?: string }, timeout: number) => {
+    const res = (await call(
+      'https://constellation.api.cloud.macrocosmos.ai/sn13.v1.Sn13Service/OnDemandData',
+      { Authorization: 'Bearer ' + s.MACROCOSMOS_API_KEY },
+      { source: 'X', keywords: [lead], keywordMode: 'any', limit: 10, ...more },
+      timeout,
+      info,
+    )) as { status?: string; data?: Row[] }
+    if (typeof res.status === 'string' && /error|fail/i.test(res.status))
+      throw new Failure('SN13에서 게시물을 조회하지 못했어요.')
+    if (!Array.isArray(res.data)) throw new Failure('소셜 데이터 응답을 해석할 수 없습니다.')
+    return res.data
+  }
+  const answers = await Promise.allSettled([
+    ask({}, 30000),
+    ...(days > 1 ? [ask({ startDate: new Date(since).toISOString().slice(0, 10) }, 20000)] : []),
+  ])
+  const found = answers.flatMap((a) => (a.status === 'fulfilled' ? [a.value] : []))
+  if (!found.length) throw (answers[0] as PromiseRejectedResult).reason
+  const rows = found.flat().filter((row) => {
+    const text = String(row.text || row.content || row.tweet?.text || '').toLowerCase()
+    // The search used one word, so a name of several words is checked here.
+    return words.length < 2 || words.every((w) => text.includes(w.toLowerCase()))
+  })
   const unique = new Map<string, Source>()
-  for (const row of res.data) {
+  for (const row of rows) {
     if (
       row.retweet ||
       row.tweet?.is_retweet ||
       row.tweet?.isRetweet ||
-      /^RT @/i.test(row.content || row.tweet?.text || '')
+      /^RT @/i.test(row.text || row.content || row.tweet?.text || '')
     )
       continue
     if (row.datetime) {
       const timestamp = Date.parse(row.datetime)
       if (!Number.isFinite(timestamp) || timestamp < since || timestamp > until + 60000) continue
     }
-    const excerpt = redact(String(row.content || row.tweet?.text || ''))
+    const excerpt = redact(String(row.text || row.content || row.tweet?.text || ''))
       .trim()
       .slice(0, 350)
     const url = safeURL(
@@ -220,6 +238,25 @@ export async function community(s: Secrets, topic: string, days = 7, info?: Call
   }
   if (info) info.items = Math.min(100, unique.size)
   return [...unique.values()].slice(0, 100)
+}
+// Documents here are plain text, so Markdown and LaTeX marks would be read as typed characters.
+// A JSON reply is left alone because its caller parses it.
+export function plain(text: string) {
+  if (/^\s*(?:```(?:json)?\s*)?(?:\{|\[\s*[{"\]])/.test(text)) return text
+  return text
+    .replace(/^[ \t]*```[^\n]*$/gm, '')
+    .replace(/\$\s*\\(?:long)?rightarrow\s*\$/g, '→')
+    .replace(/^[ \t]*(?:-{3,}|\*{3,}|_{3,})[ \t]*$/gm, '')
+    .replace(/^[ \t]{0,3}#{1,6}[ \t]+/gm, '')
+    .replace(/^[ \t]{0,3}>[ \t]?/gm, '')
+    .replace(/^([ \t]*)[*+-][ \t]+/gm, '$1• ')
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1')
+    .replace(/__([^_\n]+)__/g, '$1')
+    .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:]|$)/gm, '$1$2')
+    .replace(/`([^`\n]+)`/g, '$1')
+    .replace(/[ \t]+$/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
 }
 export function permittedModels(s: Secrets) {
   return [s.CHUTES_MODEL, ...(s.CHUTES_ALT_MODELS || '').split(',')]
@@ -255,7 +292,7 @@ export async function generate(
   const choice = result.choices?.[0]
   // A cut-off answer is reported to the reviewer. It is never passed off as complete.
   const truncated = choice?.finish_reason === 'length'
-  const txt = choice?.message?.content?.trim()
+  const txt = plain(choice?.message?.content ?? '').trim()
   if (!txt)
     throw new Failure(
       truncated

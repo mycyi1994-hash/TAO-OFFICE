@@ -143,8 +143,8 @@ test('SN13 / deduplicates posts and masks handles', async () => {
     assert.equal(new URL(url).hostname, 'constellation.api.cloud.macrocosmos.ai')
     const q = JSON.parse(init.body)
     assert.equal(q.source, 'X')
-    assert.equal(q.limit, 100)
-    assert(q.startDate)
+    assert.equal(q.limit, 10)
+    assert.deepEqual(q.keywords, ['Orbit'])
     return Response.json({
       data: [
         { content: '@chris when?', uri: 'https://x.com/user/status/9' },
@@ -380,5 +380,68 @@ test('Workers redirect handling / all adapters stop at a redirect and never rese
   await assert.rejects(receipts(credentials,[tx],from,1,2), /307/)
   await assert.rejects(generate(credentials,'test',[]), /307/)
   await assert.rejects(vault(credentials,'owner','sample','body'),/Storage request failed/)
-  assert.equal(count,5)
+  // SN13 sends two requests for a week. Each of them stops at its own redirect.
+  assert.equal(count, 6)
+})
+
+test('chutes / Markdown, LaTeX marks and fences become plain text and JSON is left alone', async () => {
+  const { plain } = await import('../lib/providers.ts')
+  assert.equal(
+    plain('### 공지\n\n**베타** 출시 $\\rightarrow$ 수요일\n* **보상:** 10 USDC\n- `0xabc` *확인*\n\n---\n\n> 문의'),
+    '공지\n\n베타 출시 → 수요일\n• 보상: 10 USDC\n• 0xabc 확인\n\n문의',
+  )
+  assert.equal(plain('2 * 3 = 6 and a_b_c stay, -5 too'), '2 * 3 = 6 and a_b_c stay, -5 too')
+  assert.equal(plain('[확인 필요: 날짜] **공지**'), '[확인 필요: 날짜] 공지')
+  for (const json of ['{"steps":[{"task":"**a**"}]}', '```json\n{"verdict":"ok"}\n```'])
+    assert.equal(plain(json), json)
+})
+
+test('desearch / the price of a search is read from the response body', async () => {
+  globalThis.fetch = async () =>
+    Response.json({ results: [{ url: 'https://example.org/a', title: 'A', highlights: ['text'] }], cost_usd: 0.003 })
+  const info = {}
+  const list = await research({ DESEARCH_API_KEY: 'k' }, 'topic', undefined, info)
+  assert.equal(list.length, 1)
+  assert.equal(info.cost, 0.003)
+})
+
+test('sn13 / a real row carries the post in text with a uri and a user object', async () => {
+  const at = new Date(Date.now() - 3600000).toISOString()
+  globalThis.fetch = async () =>
+    Response.json({
+      status: 'success',
+      data: [
+        { datetime: at, media: [], source: 'X', text: 'When do we get the reward?', tweet: { id: '77' }, uri: 'https://x.com/a/status/77', user: {} },
+        { datetime: at, source: 'X', text: 'RT @someone again', uri: 'https://x.com/a/status/78' },
+      ],
+    })
+  const posts = await community({ MACROCOSMOS_API_KEY: 'k' }, 'bittensor', 3)
+  assert.equal(posts.length, 1)
+  assert.equal(posts[0].excerpt, 'When do we get the reward?')
+  assert.equal(posts[0].url, 'https://x.com/i/status/77')
+})
+
+test('sn13 / one unanswered request does not lose the other, and a longer name is matched in full', async () => {
+  const at = new Date(Date.now() - 3600000).toISOString()
+  const asked = []
+  globalThis.fetch = async (url, init) => {
+    const q = JSON.parse(init.body)
+    asked.push(q)
+    if (q.startDate) throw new DOMException('timed out', 'TimeoutError')
+    return Response.json({
+      data: [
+        { text: 'Orbit Days reward, when?', datetime: at, uri: 'https://x.com/a/status/1' },
+        { text: 'Orbit is a planet word', datetime: at, uri: 'https://x.com/a/status/2' },
+      ],
+    })
+  }
+  const posts = await community(credentials, 'Orbit Days', 7)
+  assert.deepEqual(posts.map((p) => p.url), ['https://x.com/i/status/1'])
+  assert.deepEqual(asked.map((q) => [q.keywords, q.limit, q.keywordMode, !!q.startDate]), [
+    [['Orbit'], 10, 'any', false],
+    [['Orbit'], 10, 'any', true],
+  ])
+  asked.length = 0
+  await community(credentials, 'Orbit', 1)
+  assert.equal(asked.length, 1, 'one day needs one request')
 })

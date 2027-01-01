@@ -1,0 +1,62 @@
+[
+ {
+  "id": "intro",
+  "spoken": "TAO Office is an A.I. operations team for Web3 campaigns. You give the team a brief, they do the work on Bittensor subnets, and you approve the result.",
+  "caption": "TAO Office is an AI operations team for Web3 campaigns. You give the team a brief, they do the work on Bittensor subnets, and you approve the result."
+ },
+ {
+  "id": "team",
+  "spoken": "This run is live. Only the waiting is shortened. I ask why airdrop payouts get missed. The lead plans the work on Chutes, subnet sixty-four. The researcher searches the web through Desearch, subnet twenty-two. Every finding keeps its source, and the lead reviews the result.",
+  "caption": "This run is live. Only the waiting is shortened. I ask why airdrop payouts get missed. The lead plans the work on Chutes (SN64). The researcher searches the web through Desearch (SN22). Every finding keeps its source, and the lead reviews the result."
+ },
+ {
+  "id": "approve",
+  "spoken": "Nothing leaves the office without approval. You can edit the result, send it back, or approve it.",
+  "caption": "Nothing leaves the office without approval. You can edit the result, send it back, or approve it."
+ },
+ {
+  "id": "case",
+  "spoken": "Now the case this office was built for, shown with sample data. A campaign promised ten people ten U.S.D.C. each, and the sender spent exactly one hundred.",
+  "caption": "Now the case this office was built for, shown with sample data. A campaign promised ten people 10 USDC each, and the sender spent exactly 100."
+ },
+ {
+  "id": "double",
+  "spoken": "But one address was paid twice and one received nothing. A check of the total would approve this. TAO Office checks every address and holds the notice that everyone was paid.",
+  "caption": "But one address was paid twice and one received nothing. A check of the total would approve this. TAO Office checks every address and holds the notice that everyone was paid."
+ },
+ {
+  "id": "voices",
+  "spoken": "Back to live data, starting with what people say. Data Universe, subnet thirteen, collects recent posts from X. This part was recorded on a second computer.",
+  "caption": "Back to live data, starting with what people say. Data Universe (SN13) collects recent posts from X. This part was recorded on a second computer."
+ },
+ {
+  "id": "check",
+  "spoken": "Next, the terms and the money. Desearch reads the official site, and Blockmachine, subnet nineteen, matches every transfer on Base with the roster. The payout is a public transaction, used here as a test.",
+  "caption": "Next, the terms and the money. Desearch (SN22) reads the official site, and Blockmachine (SN19) matches every transfer on Base with the roster. The payout is a public transaction, used here as a test."
+ },
+ {
+  "id": "notice",
+  "spoken": "Chutes writes the notice from the checked facts only. The owner approves it, and adds a rule for next time.",
+  "caption": "Chutes (SN64) writes the notice from the checked facts only. The owner approves it, and adds a rule for next time."
+ },
+ {
+  "id": "memory",
+  "spoken": "Hippius, subnet seventy-five, keeps the approved record and the rule. In the next campaign, the team fetches that rule.",
+  "caption": "Hippius (SN75) keeps the approved record and the rule. In the next campaign, the team fetches that rule."
+ },
+ {
+  "id": "recall",
+  "spoken": "The new notice follows it. And because these transfers were already used once, the office holds the all paid notice.",
+  "caption": "The new notice follows it. And because these transfers were already used once, the office holds the all-paid notice."
+ },
+ {
+  "id": "office",
+  "spoken": "The team sits in a pixel office, where you can see who is working and hand out the next task.",
+  "caption": "The team sits in a pixel office, where you can see who is working and hand out the next task."
+ },
+ {
+  "id": "close",
+  "spoken": "Five subnets, each with its own job, and every one of them answered for real. The next step is a pilot with five campaign operators. TAO Office, built for the Bittensor Global Hackathon, track three.",
+  "caption": "Five subnets, each with its own job, and every one of them answered for real. The next step is a pilot with five campaign operators. TAO Office, built for the Bittensor Global Hackathon, Track 3."
+ }
+]

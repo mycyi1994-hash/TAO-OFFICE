@@ -308,6 +308,14 @@ const serverPatterns: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^거래 (\d+) · (.+)$/, (m) => 'Transaction ' + m[1] + ' · ' + serverText(m[2])],
   [/^X · 날짜 미상$/, () => 'X · date unknown'],
 ]
+// The server hides personal details in a source with Korean marks. English shows them in English.
+const masks: [string, string][] = [
+  ['[주소]', '[address]'],
+  ['[이메일]', '[email]'],
+  ['[계정]', '[account]'],
+  ['[연락처]', '[phone]'],
+]
+export const maskText = (text: string) => masks.reduce((t, [ko, en]) => t.replaceAll(ko, en), text)
 export function serverText(text: string): string {
   const exact = serverExact[text]
   if (exact) return exact

@@ -545,10 +545,11 @@
     transition-duration: 70ms;
     transform: scale(0.98);
   }
-  .ink:not(.quiet) dialog[open]:not(:has(.commandItems, :focus-visible)) {
+  /* Once, on opening. A condition on focus would play it again whenever a field loses focus. */
+  .ink:not(.quiet) dialog[open]:not(:has(.commandItems)) {
     animation: desk-appear 200ms var(--desk-ease);
   }
-  .ink:not(.quiet) dialog[open].side:not(:has(:focus-visible)) {
+  .ink:not(.quiet) dialog[open].side {
     animation-name: desk-detail;
     animation-timing-function: var(--desk-drawer);
   }

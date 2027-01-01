@@ -8,7 +8,7 @@ TAO Office turns a brief into tasks for a small virtual team. For campaign close
 
 ![TAO Office team workspace](docs/screens/home.png)
 
-[Narrated demo · 108 s](docs/TAO-Office-EN.mp4) ([captions](docs/TAO-Office-EN.srt)) · [75-second demo · prior interface](docs/TAO-Office.mp4) · [Pixel office](docs/screens/pixel-office.png) · [Phone](docs/screens/phone.png) · [Profile](docs/screens/profile.png) · [Meeting](docs/screens/meeting.png) · [Ten seats](docs/screens/ten-seats.png) · [Review](docs/screens/campaign.png) · [Track 3 assessment](docs/JUDGING.md)
+[Narrated demo · 147 s](docs/TAO-Office-EN.mp4) ([captions](docs/TAO-Office-EN.srt)) · [75-second demo · prior interface](docs/TAO-Office.mp4) · [Pixel office](docs/screens/pixel-office.png) · [Phone](docs/screens/phone.png) · [Profile](docs/screens/profile.png) · [Meeting](docs/screens/meeting.png) · [Ten seats](docs/screens/ten-seats.png) · [Review](docs/screens/campaign.png) · [Track 3 assessment](docs/JUDGING.md)
 
 [Screen review in Korean](docs/UX-REVIEW.ko.md) · [Assignment from chat](docs/screens/mobile-chat.png) · [Meeting notes](docs/screens/pixel-meeting.png)
 
@@ -26,7 +26,7 @@ Choose **팀 업무** to hand a request to a lead. The lead splits it into two t
 
 Focus a task and press Space to preview it. Use the arrow keys to read the next item or Esc to close it. Open a team member to read a document beside their queue and prepare a follow-up. In the pixel office, select a desk to filter pending reviews or resume an unsent brief. Drafts last until reload. In chat, you can delegate selected checklist items to a teammate. Approval covers the entire reply. In meetings, save a quote and record an owner and a due date in the minutes. Assigning the task is a separate action.
 
-**Prototype validation.** Blockmachine (SN19) is the one subnet that runs for real: the campaign check reconciles real Base USDC transfers through its public RPC, in the server version and in the standalone demo, with no key. The other four integrations have production request code and local tests using simulated provider responses. They require service accounts and live validation. The example event, Orbit Days, is synthetic. No public launch, hackathon submission, traction or prize is claimed.
+**Prototype validation.** All five subnets have answered for real through the product ([real runs](evidence/live-subnets.txt), [film](docs/TAO-Office-EN.mp4)). In live mode Data Universe (SN13) collects posts from X, Desearch (SN22) finds official terms and sources, Blockmachine (SN19) reconciles real Base USDC transfers, Chutes (SN64) plans, writes and reviews, and Hippius (SN75) keeps the approved record and returns its rule to the next campaign. SN19 needs no key and also works in the standalone demo. To repeat the others, put your keys in `.dev.vars` and run `npm run build && npm run live:local`, which listens on this machine only. SN13 accepts HTTP/2 only, so it needs a network that carries it. These were integration runs on public transactions. The example event, Orbit Days, is synthetic. No hackathon submission, traction or prize is claimed.
 
 [Technical evidence and live test plan](docs/EVIDENCE.md) · [Pitch and pilot plan](docs/PITCH.md) · [Submission checklist](docs/RELEASE.md) · [한국어 가이드](docs/KOREAN.md)
 

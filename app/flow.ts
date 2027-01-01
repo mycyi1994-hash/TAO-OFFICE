@@ -400,7 +400,7 @@ async function work(flow: Flow, lead: Staff, ports: Ports): Promise<Flow> {
             ? '검수 의견을 반영해 다시 작성하세요. 검수 의견은 「' + step.note + '」입니다. '
             : '') +
           (last
-            ? '앞 단계 결과를 모아 요청에 직접 답하는 최종 결과물을 작성하세요. 새 사실을 더하지 말고 확인되지 않은 항목은 따로 표시하세요. '
+            ? '앞 단계 결과를 모아 요청에 직접 답하는 최종 결과물을 작성하세요. 새 사실을 더하지 말고 확인되지 않은 항목은 따로 표시하세요. 앞 단계의 근거 번호 [번호]는 그대로 옮겨 적으세요. '
             : '앞 단계 내용을 반복하지 말고 맡은 일의 결과만 작성하세요. ') +
           (sources.lines.length
             ? '조회한 공개 자료에서 확인한 사실에는 [번호]로 근거를 표시하세요.'
@@ -412,7 +412,7 @@ async function work(flow: Flow, lead: Staff, ports: Ports): Promise<Flow> {
           '". ' +
           (step.note ? 'Rewrite it to address the review comment: "' + step.note + '". ' : '') +
           (last
-            ? 'Combine the earlier results into the final deliverable that answers the request directly. Add no new facts and list unverified items separately. '
+            ? 'Combine the earlier results into the final deliverable that answers the request directly. Add no new facts and list unverified items separately. Carry over the source numbers [number] of the earlier steps. '
             : 'Do not repeat the earlier steps. Write only the result of your step. ') +
           (sources.lines.length
             ? 'Mark each fact confirmed in the public sources with its [number].'

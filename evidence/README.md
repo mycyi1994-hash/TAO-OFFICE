@@ -1,6 +1,8 @@
 # Test record
 
-Original review build, 31 December 2026 KST. The full application uses a server. The downloadable demo is a separate build with network calls disabled.
+Original review build, 31 December 2026 KST. The full application uses a server. The downloadable demo was then a separate build with network calls disabled.
+
+Added on 1 January 2027: [real responses from all five subnets](live-subnets.txt), called through the product. The standalone demo now reads the public SN19 RPC when a visitor starts a transfer check, and makes no other network call. The sections below describe the earlier local tests, which use simulated provider responses unless they say otherwise.
 
 ## Original portable copy
 
@@ -29,7 +31,7 @@ Use a shorter duration to check the setup. The tests ran concurrently. Do not su
 
 A preliminary workload stopped after 360 successful rounds when a concentrated pattern reached the archive quota. The next call returned HTTP 429 as designed. The sustained run distributes operations across simulated offices. The targeted quota test verifies the 120-request cutoff separately. The limit was kept in the product.
 
-Only the saved public Blockmachine observation is an external service result. The other four paths, including storage, use simulated responses in this package. See [technical evidence](../docs/EVIDENCE.md) for limits, provider documentation and the procedure for collecting the remaining evidence.
+In the tests above, only the saved public Blockmachine observation is an external service result. The other four paths, including storage, use simulated responses there. Their real responses are in [live-subnets.txt](live-subnets.txt). See [technical evidence](../docs/EVIDENCE.md) for limits, provider documentation and the procedure for collecting the remaining evidence.
 
 ## Workspace revision · 31 Dec 2026 KST
 

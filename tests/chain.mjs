@@ -80,6 +80,18 @@ async function english(target, label, storage) {
   assert.equal(await dialog.getAttribute('aria-label'), 'Campaign check')
   assert(await dialog.locator('.foot .primary').isDisabled(), 'nothing can be sent before a check')
   assert.deepEqual(base.calls, [], 'opening the tab reads nothing')
+  // Leaving a field must not play the opening animation of the sheet again.
+  await page.waitForTimeout(400)
+  await dialog.evaluate((el) => {
+    window.replayed = 0
+    el.addEventListener('animationstart', (e) => e.target === el && window.replayed++)
+  })
+  await dialog.getByLabel('Payer address · Transfer sender').focus()
+  await page.keyboard.press('a')
+  await page.keyboard.press('Backspace')
+  await dialog.locator('h2').first().click()
+  await page.waitForTimeout(150)
+  assert.equal(await page.evaluate(() => window.replayed), 0)
 
   await dialog.getByRole('button', { name: 'Load a live payout from Base' }).click()
   await dialog.getByText('Payout evidence confirmed for all').waitFor()

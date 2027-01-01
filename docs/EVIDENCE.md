@@ -1,6 +1,6 @@
 # Verification guide
 
-Snapshot dated 31 December 2026 in Seoul. Every value from Orbit Days is an example. The public transaction below belongs to a separate read-only integration test.
+Snapshot dated 31 December 2026 in Seoul, with the real runs of 1 January 2027 added. Every value from Orbit Days is an example. The public transaction below belongs to a separate read-only integration test.
 
 ## SN19 public reads
 
@@ -30,7 +30,7 @@ This explicitly makes new read-only RPC requests. It looks up the latest finaliz
 | [SN64](https://chutes.ai/docs/getting-started/first-api-request/) | `/api/ai` to Chutes chat completions | Model, request ID when available, duration, generated language, usage when returned | Ledger survives. Campaign approval waits for a valid structured draft |
 | [SN75](https://docs.hippius.com/storage/s3/advanced) | `/api/archive` to a private Hippius bucket | PUT, content readback, a second GET across sessions, approved rule and subsequent usage | Current office remains usable. Remote recovery and partner URL are unavailable |
 
-Service responses for 13, 22, 64 and 75 were tested using doubles. No provider credentials, bills, live accuracy, five-service production run or bonus points are asserted. The app counts observed contributions to an output separately from configuration. Example toggles demonstrate causal dependencies only. Multiple Chutes models and multiple Desearch operations each count as one provider.
+The automated tests use doubles for 13, 22, 64 and 75. On 1 January 2027 all five services answered for real through the product, and those runs are in [live-subnets.txt](../evidence/live-subnets.txt). They were integration runs on public data with the owner's accounts. No live accuracy, single run with all five together, production deployment or bonus points are asserted. The app counts observed contributions to an output separately from configuration. Example toggles demonstrate causal dependencies only. Multiple Chutes models and multiple Desearch operations each count as one provider.
 
 ## Full real-run protocol
 

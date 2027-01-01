@@ -1,0 +1,65 @@
+Real provider runs · 1 Jan 2027 · production build served by npm run live:local · no stand-in
+
+SN64 Chutes, with the owner's key: 55 requests, all HTTP 200. Median 4108 ms, slowest 26187 ms.
+SN19 Blockmachine, public RPC from the server: 6 requests, all HTTP 200. The browser made further reads itself.
+
+One team task in the browser, live mode, model google/gemma-4-31B-turbo-TEE, 7.9 seconds:
+  Request: Check that this payout went out and draft a short note for the community 0x326f4152...789f30
+  1. Luna split the work into 2 steps · SN64 · 1284 ms · 564 tokens
+  2. Noah read the transaction on Base · SN19 · block 78,131,696 · 11 USDC transfers · 10,000 USDC
+  3. Luna drafted the community note from that result · SN64
+  4. Luna reviewed it and passed it · SN64
+  The transaction is public chain data picked by the script, not a campaign of this project.
+  Screen: docs/screens/live-sn19-sn64.png
+
+Plan and review JSON, 2 requests (Korean and English) per model:
+  First round · gemma-4-31B-turbo-TEE 2 of 2 finished · Qwen3-30B-A3B-Instruct-2507-TEE 2 of 2 · DeepSeek-V4.1-Flash 1 of 2,
+  the other stopped with the length-limit message because the model spent its tokens on reasoning.
+  Every plan that returned was accepted as JSON. None fell back to the role rules.
+  After the change below · gemma 2 of 2 in 16 and 21 s · Qwen 2 of 2 in 12 and 27 s, one of them with a rework round.
+
+Found only with real replies, and fixed:
+  - Markdown, LaTeX arrows and code marks appeared as typed characters. Replies are now plain text.
+  - Models invented selection criteria and a wrong day. The instructions now ask for [to confirm] marks instead.
+
+SN22 Desearch, with the owner's key: web search and page extraction answered for real after the account was funded.
+  Through the product: 5 results for an official domain with 2 full texts, 2.3 s, $0.004. A plain search 1.9 to 2.2 s, $0.003.
+
+Campaign check in the browser, live mode, three subnets in one run (1 Jan 2027, 16:01 UTC):
+  SN22 found 5 pages on bittensor.com, 2 with full text · 3733 ms · $0.00400
+  SN19 reconciled one Base transaction against a 5-address roster, 5 of 5 exact, 242.82613 USDC · 791 ms
+  SN64 wrote the notice · google/gemma-4-31B-turbo-TEE · 3041 ms · 562 tokens
+  The saved record lists SN22, SN19 and SN64 as contributing. Screen: docs/screens/live-campaign-sn22-sn19-sn64.png
+  This was an integration test. The payout is a stranger's public transaction, its roster was built from the
+  transaction itself, and the page chosen as terms is unrelated to it. It proves the calls, not a campaign.
+
+Two campaign checks in a row, four subnets (1 Jan 2027, 16:22 to 16:23 UTC), same kind of integration test:
+  1. SN22 terms 3854 ms, SN19 transfers 5 of 5, SN64 notice 2503 ms. The owner approved it with the rule
+     "Always show times in UTC and KST", and SN75 stored the approved record and read it back in 779 ms.
+  2. The next check fetched that rule from SN75 in 1132 ms. The new notice then ended with
+     "2027-01-01 16:23 UTC / 2027-01-02 01:23 KST", and the check noticed that the same transfers were already
+     used by an approved record, so it held the all-paid notice. SN22, SN19, SN64 and SN75 all contributed.
+  Screen: docs/screens/live-four-subnets.png
+SN75 Hippius on its own: a 70-byte record was saved to a private bucket and read back identical in 1477 ms.
+
+Research task for the team, Korean, live mode: SN22 search, then SN64 for the plan, three steps and the review.
+  Finished in 29 and 50 s. The result carries the source numbers of the SN22 pages.
+
+SN13 Macrocosmos: the gateway accepts HTTP/2 only, which the cloud workspace cannot carry, so it was called from the
+  owner's Windows computer with node scripts/check-sn13.mjs (1 Jan 2027, about 16:36 UTC). Real answers:
+    bitcoin, 10 posts, no dates      HTTP 200 · 10 rows · 13.7 s
+    bittensor, 10 posts, no dates    HTTP 200 · 10 rows · 12.8 s
+    bitcoin, 10 posts, 3 days        HTTP 200 · 10 rows · 8.3 and 12.2 s
+    two words, any, no dates         HTTP 200 · 10 rows · 8.6 s
+  No answer in 45 or 90 s: bittensor over 7 days (twice), bittensor 100 posts over 3 days, airdrop 50 posts.
+  The adapter now asks for ten posts of the last day and adds an older range only when it answers within 20 s.
+  Through the product's own screen and adapter, recorded on that computer with node scripts/sn13-demo.mjs
+  (1 Jan 2027, 16:59 UTC): two requests, HTTP 200 in 9020 and 9075 ms, 10 posts shown and sorted into questions.
+  Screen: docs/screens/live-sn13.jpg
+
+docs/TAO-Office-EN.mp4 shows all five. SN19, SN22, SN64 and SN75 were recorded in one live session in the cloud
+workspace. The SN13 scene was recorded on the owner's computer and placed between them, and the narration says so.
+Waiting for providers is shown shorter than it was. The ten-winner case is sample data and is named as such. The
+posts themselves are left out of the film because they belong to other people.
+
+Proven through the product with real responses: SN13, SN19, SN22, SN64 and SN75.

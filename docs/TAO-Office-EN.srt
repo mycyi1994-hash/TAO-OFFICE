@@ -1,104 +1,128 @@
 1
-00:00:00,571 --> 00:00:04,436
+00:00:00,572 --> 00:00:04,445
 TAO Office is an AI operations team for Web3 campaigns.
 
 2
-00:00:04,436 --> 00:00:09,004
+00:00:04,445 --> 00:00:09,021
 You give the team a brief, they do the work on Bittensor subnets,
 
 3
-00:00:09,004 --> 00:00:10,901
+00:00:09,021 --> 00:00:10,922
 and you approve the result.
 
 4
-00:00:11,455 --> 00:00:15,239
-Hand a request to the team. The lead splits it into steps.
+00:00:11,725 --> 00:00:15,380
+This run is live. Only the waiting is shortened.
 
 5
-00:00:15,239 --> 00:00:19,153
-The researcher and the community manager each do their part,
+00:00:15,380 --> 00:00:18,197
+I ask why airdrop payouts get missed.
 
 6
-00:00:19,153 --> 00:00:22,675
-and the lead reviews the result before it reaches you.
+00:00:18,197 --> 00:00:21,318
+The lead plans the work on Chutes (SN64).
 
 7
-00:00:23,226 --> 00:00:28,323
-This recording runs in demo mode with scripted replies. In live mode,
+00:00:21,318 --> 00:00:25,582
+The researcher searches the web through Desearch (SN22).
 
 8
-00:00:28,323 --> 00:00:31,352
-planning and review run on Chutes (SN64),
+00:00:25,582 --> 00:00:30,455
+Every finding keeps its source, and the lead reviews the result.
 
 9
-00:00:31,352 --> 00:00:35,636
-and research steps search the web through Desearch (SN22).
-
-10
-00:00:36,188 --> 00:00:40,529
+00:00:33,773 --> 00:00:38,115
 Nothing leaves the office without approval. You can edit the result,
 
+10
+00:00:38,115 --> 00:00:39,903
+send it back, or approve it.
+
 11
-00:00:40,529 --> 00:00:45,188
-request changes, or approve it and add a rule the team follows next time.
+00:00:40,312 --> 00:00:45,013
+Now the case this office was built for, shown with sample data.
 
 12
-00:00:45,739 --> 00:00:48,649
-Now the case this office was built for.
-
-13
-00:00:48,649 --> 00:00:54,469
+00:00:45,013 --> 00:00:50,832
 A campaign promised ten people 10 USDC each, and the sender spent exactly 100.
 
-14
-00:00:55,021 --> 00:00:58,798
+13
+00:00:51,282 --> 00:00:54,984
 But one address was paid twice and one received nothing.
 
-15
-00:00:58,798 --> 00:01:01,496
+14
+00:00:54,984 --> 00:00:57,628
 A check of the total would approve this.
 
-16
-00:01:01,496 --> 00:01:06,621
+15
+00:00:57,628 --> 00:01:02,652
 TAO Office checks every address and holds the notice that everyone was paid.
 
+16
+00:01:03,334 --> 00:01:07,415
+Back to live data, starting with what people say.
+
 17
-00:01:08,214 --> 00:01:10,987
-Now the same check on real chain data.
+00:01:07,415 --> 00:01:11,579
+Data Universe (SN13) collects recent posts from X.
 
 18
-00:01:10,987 --> 00:01:15,220
-One click loads a batch payout that just happened on Base,
+00:01:11,579 --> 00:01:15,244
+This part was recorded on a second computer.
 
 19
-00:01:15,220 --> 00:01:18,577
-read through Blockmachine (SN19), with no key.
+00:01:15,244 --> 00:01:20,383
+Next, the terms and the money. Desearch (SN22) reads the official site,
 
 20
-00:01:18,577 --> 00:01:22,664
-Add a winner who was never paid, and the notice is held.
+00:01:20,383 --> 00:01:25,521
+and Blockmachine (SN19) matches every transfer on Base with the roster.
 
 21
-00:01:23,216 --> 00:01:25,126
-The team sits in a pixel office,
+00:01:25,521 --> 00:01:29,574
+The payout is a public transaction, used here as a test.
 
 22
-00:01:25,126 --> 00:01:28,706
-where you can see who is working and hand out the next task.
+00:01:30,465 --> 00:01:33,970
+Chutes (SN64) writes the notice from the checked facts only.
 
 23
-00:01:29,257 --> 00:01:33,326
-Today one subnet runs for real, even in the public demo,
+00:01:33,970 --> 00:01:37,065
+The owner approves it, and adds a rule for next time.
 
 24
-00:01:33,326 --> 00:01:38,049
-and four more are integrated and tested with simulated responses.
+00:01:46,614 --> 00:01:52,687
+Hippius (SN75) keeps the approved record and the rule. In the next campaign,
 
 25
-00:01:38,049 --> 00:01:42,844
-The next step is a pilot with five campaign operators. TAO Office,
+00:01:52,687 --> 00:01:54,844
+the team fetches that rule.
 
 26
-00:01:42,844 --> 00:01:46,477
+00:01:55,602 --> 00:02:00,689
+The new notice follows it. And because these transfers were already used once,
+
+27
+00:02:00,689 --> 00:02:03,102
+the office holds the all-paid notice.
+
+28
+00:02:05,347 --> 00:02:07,271
+The team sits in a pixel office,
+
+29
+00:02:07,271 --> 00:02:10,877
+where you can see who is working and hand out the next task.
+
+30
+00:02:11,408 --> 00:02:16,890
+Five subnets, each with its own job, and every one of them answered for real.
+
+31
+00:02:16,890 --> 00:02:21,588
+The next step is a pilot with five campaign operators. TAO Office,
+
+32
+00:02:21,588 --> 00:02:25,148
 built for the Bittensor Global Hackathon, Track 3.
 

@@ -112,6 +112,7 @@
 .ink .sheet .teamRun .runRequest,
 .ink .sheet .teamRun .runOut,
 .ink .auditBody fieldset > details,
+.ink .auditBody > details[open],
 .ink .auditBody .results,
 .ink .auditColumns .results {
   border: 0;
@@ -463,4 +464,36 @@
   :is(.primary, .handoffNext, .studioMain, .pf-primary, .ink-cta, .requestSend, .messageInput .send):focus-visible {
   outline-color: var(--c-paper-ink);
   outline-offset: -4px;
+}
+
+/* Live campaign form: owner cards read from the left, and the lookup row keeps its distance from the fields. */
+.ink .auditBody .assignments button {
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+}
+.ink .auditBody fieldset .split.flexWrap {
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.ink .auditBody fieldset details details {
+  border: 0;
+  background: transparent;
+  padding-inline: 0;
+}
+/* The choice under a source: the circle and its words sit together on the left. */
+.ink .auditBody .source .toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: auto;
+}
+.ink .auditBody .source .toggle input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
 }
