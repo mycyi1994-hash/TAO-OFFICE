@@ -9,6 +9,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from
 import { resolve } from 'node:path'
 import { parseEnv } from 'node:util'
 import { Miniflare, Response as WorkerResponse } from 'miniflare'
+import { http2Post } from './http2-post.mjs'
 
 const port = Number(process.env.PORT || 3100)
 const vars = existsSync('.dev.vars') ? parseEnv(readFileSync('.dev.vars', 'utf8')) : {}
@@ -47,8 +48,11 @@ const worker = new Miniflare({
       headers.delete(name)
     const body = request.method === 'GET' ? undefined : await request.arrayBuffer()
     try {
-      const r = await fetch(url, { method: request.method, headers, body, redirect: 'manual' })
-      const data = await r.arrayBuffer()
+      const h2 = net === 13 ? await http2Post(url, Object.fromEntries(headers), Buffer.from(body)) : null
+      const r = h2
+        ? { status: h2.status, headers: Object.entries(h2.headers).map(([k, v]) => [k, String(v)]) }
+        : await fetch(url, { method: request.method, headers, body, redirect: 'manual' })
+      const data = h2 ? h2.body : await r.arrayBuffer()
       note({ net, host: url.hostname, method: request.method, status: r.status, ms: Date.now() - started, at: new Date().toISOString() })
       const out = new Headers(r.headers)
       for (const name of ['content-encoding', 'content-length', 'transfer-encoding']) out.delete(name)

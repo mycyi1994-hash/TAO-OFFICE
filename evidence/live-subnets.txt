@@ -22,4 +22,9 @@ Found only with real replies, and fixed:
   - Markdown, LaTeX arrows and code marks appeared as typed characters. Replies are now plain text.
   - Models invented selection criteria and a wrong day. The instructions now ask for [to confirm] marks instead.
 
-Not run yet: SN13, SN22 and SN75 have no key here. SN19 and SN64 are the two subnets proven with real responses.
+SN22 Desearch, with the owner's key: one request on 1 Jan 2027 was authenticated and refused with HTTP 402 insufficient_balance.
+SN13 Macrocosmos: one request over HTTP/1.1 got HTTP 464 from the load balancer, which accepts HTTP/2 only. The local live
+server now uses HTTP/2 for it. That was tested against a local HTTP/2 server only, because this network cannot carry HTTP/2
+to outside hosts, so no real SN13 reply has been seen.
+
+Not proven yet: SN13, SN22 and SN75. SN19 and SN64 are the two subnets proven with real responses.
