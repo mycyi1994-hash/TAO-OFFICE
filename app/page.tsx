@@ -540,7 +540,7 @@ export default function Page() {
                 <option value="en">English</option>
               </select>
             </Field>
-            <h4>{tr('창밖 풍경', 'Window view')}</h4>
+            <h4 aria-level={3}>{tr('창밖 풍경', 'Window view')}</h4>
             <div className="scenes">
               {[tr('노을', 'Dusk'), tr('아침', 'Morning'), tr('심야', 'Night')].map((s, i) => (
                 <button key={s} onClick={() => setLighting(i)} aria-pressed={light === i}>

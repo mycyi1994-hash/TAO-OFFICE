@@ -62,7 +62,7 @@ export function Review({
   )
   const duplicate = !!(
     j.run?.terminal &&
-    j.mode === '실시간' &&
+    (j.mode === '실시간' || j.mode === '온체인 대조') &&
     d.data.jobs.some(
       (x) =>
         x.id !== j.id &&
@@ -700,7 +700,7 @@ export function Rules({ d, close }: { d: Desk; close: () => void }) {
             {tr('취소', 'Cancel')}
           </button>
         )}
-        <h4>
+        <h4 aria-level={3}>
           {tr('기억한 규칙 · ', 'Saved rules · ')}
           {rules.length}
         </h4>

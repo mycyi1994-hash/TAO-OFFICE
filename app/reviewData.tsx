@@ -20,7 +20,7 @@ export function Memos({ r }: { r: Run }) {
   return (
     <section className="results">
       <div className="split">
-        <h4>{tr('검토할 문서', 'Documents to review')}</h4>
+        <h4 aria-level={3}>{tr('검토할 문서', 'Documents to review')}</h4>
         <CopyAction text={active[1]} />
       </div>
       <div className="flex segments">

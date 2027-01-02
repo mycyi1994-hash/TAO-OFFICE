@@ -256,7 +256,7 @@ export function Hire({ d, initial, onClose }: { d: Desk; initial?: Staff; onClos
           </>
         ) : tab === 1 ? (
           <>
-            <h4>{tr('프로필 사진', 'Profile photo')}</h4>
+            <h4 aria-level={3}>{tr('프로필 사진', 'Profile photo')}</h4>
             <div className="facegrid headshots">
               {Array.from({ length: 10 }, (_, i) => (
                 <button
@@ -271,7 +271,7 @@ export function Hire({ d, initial, onClose }: { d: Desk; initial?: Staff; onClos
                 </button>
               ))}
             </div>
-            <h4>{tr('픽셀 오피스 · 헤어스타일', 'Pixel office · Hairstyle')}</h4>
+            <h4 aria-level={3}>{tr('픽셀 오피스 · 헤어스타일', 'Pixel office · Hairstyle')}</h4>
             <div className="facegrid">
               {Array.from({ length: 6 }, (_, i) => (
                 <button
@@ -285,7 +285,7 @@ export function Hire({ d, initial, onClose }: { d: Desk; initial?: Staff; onClos
                 </button>
               ))}
             </div>
-            <h4>{tr('픽셀 오피스 · 테마 컬러', 'Pixel office · Theme color')}</h4>
+            <h4 aria-level={3}>{tr('픽셀 오피스 · 테마 컬러', 'Pixel office · Theme color')}</h4>
             <div className="colors">
               {colors.map((c, i) => (
                 <button
@@ -355,7 +355,7 @@ export function Hire({ d, initial, onClose }: { d: Desk; initial?: Staff; onClos
                 />
               </Field>
             </div>
-            <h4>{tr('사용할 서브넷', 'Subnets to use')}</h4>
+            <h4 aria-level={3}>{tr('사용할 서브넷', 'Subnets to use')}</h4>
             <div className="toolcheck">
               {nets.map((n, i) => (
                 <label key={n}>

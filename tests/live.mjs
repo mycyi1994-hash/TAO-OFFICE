@@ -103,7 +103,7 @@ try {
 
   calls.length = 0
   plan.push({}, {}, { fail: true })
-  await page.getByRole('button', { name: '회의 소집' }).click()
+  await page.getByRole('button', { name: '팀 회의' }).click()
   await dialog.getByLabel('회의 안건').fill('베타 출시를 어떻게 알릴까요?')
   await press('회의 시작')
   await approval('민트부터 이어서 진행').waitFor()
@@ -138,7 +138,7 @@ try {
 
   calls.length = 0
   plan.push({}, { fail: true })
-  await page.getByRole('button', { name: '회의 소집' }).click()
+  await page.getByRole('button', { name: '팀 회의' }).click()
   await dialog.getByLabel('회의 안건').fill('한도에 걸린 회의')
   await press('회의 시작')
   await approval('지금까지 내용으로 정리').waitFor()

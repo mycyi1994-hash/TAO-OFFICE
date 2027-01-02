@@ -223,7 +223,6 @@ export function WorkspaceShell({
           <button
             className="oh-search"
             aria-keyshortcuts="Control+k Meta+k"
-            aria-label={t('검색', 'Search')}
             onClick={search}
           >
             <Search />
@@ -274,8 +273,9 @@ export function WorkspaceShell({
                   className="oh-bio"
                   onClick={office ? m.open : m.chat}
                   aria-current={m.selected ? 'true' : undefined}
+                  // The name a screen reader or a voice command hears starts with what is written on the button.
                   aria-label={
-                    m.name + (office ? t(' 좌석으로 이동', ' locate') : t('와 바로 대화', ' chat'))
+                    m.name + ' ' + m.role + (office ? t(' · 좌석으로 이동', ' · locate') : t(' · 바로 대화', ' · chat'))
                   }
                   title={m.name + ' · ' + m.role + (office ? '' : t(' · 대화', ' · Chat'))}
                 >
@@ -283,8 +283,7 @@ export function WorkspaceShell({
                     <DotFace face={m.face} />
                   </span>
                   <span className="oh-meta">
-                    <strong>{m.name}</strong>
-                    <small>{m.role}</small>
+                    <strong>{m.name}</strong> <small>{m.role}</small>
                   </span>
                 </button>
                 <button

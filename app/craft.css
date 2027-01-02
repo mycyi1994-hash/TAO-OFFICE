@@ -532,3 +532,69 @@
   font-size: 13px;
 }
 
+/* A teammate row reads name over role, so a long role is not cut off in the sidebar. */
+.ink .oh-area .oh-panel .oh-meta {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+/* The place name stays for screen readers when the bar is too narrow to show it. */
+@container (max-width: 740px) {
+  .ink .oh-location {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* The status word of a ledger row is never split. */
+.ink .ledgerD :is(td, th):last-child {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .ink .ledgerD table {
+    font-size: 13px;
+    table-layout: auto;
+  }
+}
+/* On a touch screen every line you tap is at least 36px tall. */
+@media (pointer: coarse) {
+  .ink details > summary {
+    min-height: 36px;
+    padding-block: 7px;
+  }
+  .ink :is(.textBtn, .oh-logotype, .segments button) {
+    min-height: 36px;
+  }
+}
+/* The chosen teammate under the floor is a filled tone, like every other choice that sits in a row. */
+.ink .pf-office .pf-roster button[aria-pressed='true'] {
+  background: var(--c-3);
+  color: var(--c-text);
+  clip-path: var(--cut);
+}
+@media (pointer: coarse) {
+  .ink .segments button {
+    min-width: 40px;
+  }
+}
+@media (max-width: 520px) {
+  .ink .assignments .faceName b {
+    font-size: 13px;
+  }
+}
+/* A suggestion you can apply is a text action like the others: underlined, with no link colour. */
+.ink .suggestSkill {
+  color: var(--c-text);
+  text-decoration: underline;
+  text-decoration-color: var(--c-field);
+  text-underline-offset: 4px;
+}
+.ink .suggestSkill svg {
+  color: var(--c-dim);
+}
+

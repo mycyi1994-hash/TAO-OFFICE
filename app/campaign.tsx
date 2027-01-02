@@ -171,7 +171,8 @@ export function Campaign({
   // The payout period starts as the last 30 days, so a recent campaign needs no typing here.
   const kst = (t: number) => new Date(t + 9 * 3600000).toISOString().slice(0, 16)
   const [start, from] = useState(() => kst(Date.now() - 30 * 86400000)),
-    [end, until] = useState(() => kst(Date.now()))
+    // The end is the last minute of today in KST, so a payout sent after this opened is still inside.
+    [end, until] = useState(() => kst(Date.now()).slice(0, 11) + '23:59')
   const [busy, pending] = useState(''),
     [error, alert] = useState(''),
     [marks, flag] = useState<Record<number, string>>({})
@@ -194,6 +195,7 @@ export function Campaign({
   // Terms that SN64 read from the chosen announcement, and the marks that link a post to a roster row.
   const [read, setRead] = useState<Terms>(),
     [readTrace, traceRead] = useState(''),
+    [waived, waive] = useState(false),
     [rowMarks, setRowMarks] = useState<string[]>([])
   const previous = d.data.jobs.find(
     (j) => j.archive && j.stage === '승인 완료' && j.rule && j.mode === '실시간',
@@ -230,14 +232,20 @@ export function Campaign({
   useEffect(() => {
     if (!full) return
     let current = true
-    Promise.all(rows.map((r) => rowMark(r.address))).then((m) => current && setRowMarks(m))
+    Promise.all(rows.map((r) => rowMark(r.address)))
+      .then((m) => current && setRowMarks(m))
+      .catch(() => current && setRowMarks([]))
     return () => {
       current = false
     }
   }, [rows, full])
   const announced = read && !manual && officialDoc ? compareTerms(read, due) : { rows: [], gaps: [] }
-  // A difference between the announcement and the roster holds the notice until the reviewer writes why.
-  const openGaps = notes.trim() ? [] : announced.gaps
+  // A difference between the announcement and the roster holds the notice until the reviewer writes why
+  // and says so. The note alone is not enough, because it is also where a choice of version is explained.
+  const gapKey = announced.gaps.join('|')
+  useEffect(() => waive(false), [gapKey])
+  const explained = waived && !!notes.trim()
+  const openGaps = explained ? [] : announced.gaps
   // In a chain-only check the roster the operator typed is the promise being checked.
   const official = demo
     ? plan.conditions
@@ -328,7 +336,11 @@ export function Campaign({
       (heard.missing
         ? tr('\n지급을 못 받았다는 글 · ', '\nPosts saying a payout has not arrived · ') +
           heard.missing +
-          heard.named.map((i) => '\n' + idFor(i) + tr(' · 글에서 지목됨 · ', ' · named in a post · ') + chainSays(i)).join('')
+          heard.named
+            .slice(0, 12)
+            .map((i) => '\n' + idFor(i) + tr(' · 글에서 지목됨 · ', ' · named in a post · ') + chainSays(i))
+            .join('') +
+          (heard.named.length > 12 ? tr('\n그 밖에 ', '\nand ') + (heard.named.length - 12) + tr('행', ' more') : '')
         : '')
     : demo
       ? tr('문의 수집 꺼짐', 'Question collection is off')
@@ -459,7 +471,7 @@ export function Campaign({
         ? tr('공고 미확인', 'Announcement not confirmed')
         : conditions.slice(0, 1800),
     domain: demo ? '' : site?.host || '',
-    notes: notes13,
+    notes: notes13.slice(0, 2400),
     rule,
     steps: [notice, faq, partner],
     report: partner,
@@ -1176,7 +1188,7 @@ export function Campaign({
                   )}
                   {source[22] && (
                     <>
-                      <h4>
+                      <h4 aria-level={3}>
                         {tr('SN22 · 출처 ', 'SN22 · sources · ')}
                         {source[22].length}
                         {tr('건', '')}
@@ -1296,7 +1308,7 @@ export function Campaign({
                         </b>
                       </p>
                       {announced.rows.map((r, i) => (
-                        <span key={i} data-delta={r.ok ? 0 : notes.trim() ? 1 : -1}>
+                        <span key={i} data-delta={r.ok ? 0 : explained ? 1 : -1}>
                           <b>{r.label || tr('지급', 'Payout')}</b>
                           <span>{r.announced}</span>
                           <strong>
@@ -1306,17 +1318,34 @@ export function Campaign({
                         </span>
                       ))}
                       {!!announced.gaps.length && (
-                        <small>
-                          {notes.trim()
-                            ? tr(
-                                '명단과 다른 점은 위에 적은 사유와 함께 기록됩니다.',
-                                'The differences are recorded with the reason written above.',
-                              )
-                            : tr(
-                                '명단과 다릅니다. 사유를 위 칸에 적기 전에는 전원 지급 공지가 보류됩니다.',
-                                'This differs from the roster. The all-paid notice is held until a reason is written above.',
-                              )}
-                        </small>
+                        <>
+                          <small>
+                            {explained
+                              ? tr(
+                                  '명단과 다른 점은 위에 적은 사유와 함께 기록됩니다.',
+                                  'The differences are recorded with the reason written above.',
+                                )
+                              : tr(
+                                  '명단과 다릅니다. 사유를 위 칸에 적고 아래에 확인하기 전에는 전원 지급 공지가 보류됩니다.',
+                                  'This differs from the roster. The all-paid notice is held until a reason is written above and confirmed below.',
+                                )}
+                          </small>
+                          <label className="toggle">
+                            <input
+                              type="checkbox"
+                              checked={waived}
+                              disabled={!notes.trim()}
+                              onChange={(e) => {
+                                waive(e.target.checked)
+                                invalidate()
+                              }}
+                            />
+                            {tr(
+                              '명단이 공고와 다른 이유를 위 칸에 적었습니다.',
+                              'I wrote above why the roster differs from the announcement.',
+                            )}
+                          </label>
+                        </>
                       )}
                       {!rows.length && (read.tiers.length > 0 || read.total !== null) && (
                         <small>
