@@ -1,6 +1,6 @@
 # TAO Office
 
-**A virtual operations team for Web3 campaign closeout**  
+**A closeout team for reward campaigns, with each teammate working on one Bittensor subnet**  
 2026 Bittensor Global Hackathon · Track 3
 
 ## Short submission text
@@ -13,11 +13,33 @@ The owner can also hand a whole request to the team. A lead splits it into steps
 
 The payout check also runs on real chain data with no key. The browser reads the public Blockmachine (SN19) RPC directly, so the public demo can load a batch USDC payout that just happened on Base, reconcile it address by address and hold the notice when a listed winner was not paid.
 
-The product connects five distinct service roles. Data Universe supplies questions, Desearch supplies first-party terms, Blockmachine supplies the ledger evidence, Chutes drafts the text and Hippius can restore an approved rule in a later session. Every service changes a visible result. All five have answered for real through the product, in integration runs recorded in the [evidence file](../evidence/live-subnets.txt).
+The product connects five distinct service roles. Data Universe supplies questions and the posts that say a payout has not arrived, Desearch supplies the announcement, Blockmachine supplies the ledger evidence, Chutes reads the payout terms and drafts the text, and Hippius can restore an approved rule in a later session. Every service changes a visible result, and they check each other: the terms Chutes reads from the Desearch page are compared with the roster, and a wallet named in a Data Universe post is shown with its Blockmachine record. All five have answered for real through the product, in integration runs recorded in the [evidence file](../evidence/live-subnets.txt).
 
 ## Who buys it
 
 Start with one-to-five-person Web3 teams and small agencies that run recurring community giveaways with a partner. They already have the terms, a roster and payment evidence, but the person writing the final notice may never see the transfer logs. A useful first outcome is a partner-accepted report with a precise explanation of the unresolved rows.
+
+## Where it starts: the Bittensor ecosystem
+
+The first users are close at hand. Subnet teams and hackathon organizers in this ecosystem pay rewards and prizes in stablecoins, and they announce the terms in public.
+
+- This hackathon is an example. Its page promises prizes "via on-chain USDC transfer within 30 days of winner confirmation". Track 1 alone lists 13 payouts: 7,000, 2,000 and 1,000 USD for the first three places and 100 USD for each of 10 community winners. TAO Office read those terms from the page with SN22 and SN64 ([screen](screens/live-terms.png)).
+- On 15 December 2026 a participant asked on the organizer's forum which chain the USDC prize is paid on, and wrote that no page states it ([post](https://www.hackquest.io/forum/f60f3802-f1b2-4300-b4a8-ecd090e39e3c)). The product's own SN22 search found that post. A closeout that names the chain, the payer and the transactions answers this kind of question before it is asked.
+- The check reads native USDC on Base today. Another chain or asset is named as a gap, not silently accepted.
+
+Figures from a web search on 2 January 2027, which we could not open from the test environment, so re-read them before quoting: Galxe reported about 73,000 campaigns and 31 million addresses by January 2025 ([Cryptonomist](https://en.cryptonomist.ch/2025/01/17/excellent-growth-of-the-super-app-galxe-users-increasing-and-new-web3-products/)). Payout mistakes are reported in public, for example an airdrop reversed after wrong distributions ([BeInCrypto, April 2025](https://beincrypto.com/bybit-reverses-paws-airdrop/)) and one delayed after allocation errors ([CryptoRank, October 2025](https://cryptorank.io/news/feed/0a0bb-aster-dex-pushes-back-aster-airdrop-after-allocation-mistakes)).
+
+## Unit cost and a price to test
+
+One closeout on the five subnets cost about $0.008 in provider charges and took about 16 seconds of machine time ([measurements and sources](COMPARISON.md)). The same steps at the list prices of conventional services come to about $0.11, nearly all of it posts from X.
+
+| | Per closeout |
+| --- | --- |
+| Provider charges, measured | about $0.008 |
+| Price to test in the pilot | $5, or $29 a month for a team with up to 20 closeouts |
+| What the price has to cover | Hosting, support and the reviewer's time. Provider charges are under 1% of it |
+
+The price is a hypothesis. Nobody has paid it. The pilot below tests it.
 
 ## First 30 days after a pilot is authorized
 

@@ -288,7 +288,14 @@ try {
     assert.deepEqual(await dialog.locator('.metrics b').allTextContents(), want)
   }
   for (const delta of [1, -1])
-    assert.equal(await dialog.locator('.reconBars [data-delta="' + delta + '"]').count(), 1)
+    assert.equal(await dialog.locator('.reconBars:not(.heardBars) [data-delta="' + delta + '"]').count(), 1)
+  // One sample post says A10 was not paid. The row it names shows what the chain says in each case.
+  const heard = dialog.locator('.heardBars')
+  assert.match((await heard.innerText()).replace(/\s+/g, ' '), /못 받았다는 글 · SN13 1 A10 글에서 지목됨 체인에 수령 기록 없음/)
+  await dialog.getByLabel('예시 사례').selectOption({ label: '정상 지급' })
+  assert.match((await heard.innerText()).replace(/\s+/g, ' '), /A10 글에서 지목됨 체인에서 10 USDC 수령 확인/)
+  assert.equal(await heard.locator('[data-delta="0"]').count(), 1)
+  await dialog.getByLabel('예시 사례').selectOption({ label: '중복 지급' })
   await capture('campaign')
   await dialog.locator('.ink-agents summary').click()
   await press(/SN19/)

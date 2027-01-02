@@ -194,12 +194,14 @@ export function compareTerms(t: Terms, due: number[]) {
       if (!ok)
         gaps.push(
           tr(
-            '공고의 ' + units(amount) + ' USDC 지급은 ' + (winners ?? '1명 이상') + (winners === null ? '' : '명') + ', 명단은 ' + have + '행',
+            '공고의 ' + units(amount) + ' ' + unit + ' 지급은 ' + (winners ?? '1명 이상') + (winners === null ? '' : '명') + ', 명단은 ' + have + '행',
             'The announcement has ' +
               (winners === null ? 'payouts' : count(winners, '', ' payout', ' payouts')) +
               ' of ' +
               units(amount) +
-              ' USDC and the roster has ' +
+              ' ' +
+              unit +
+              ' and the roster has ' +
               have,
           ),
         )
@@ -241,8 +243,8 @@ export function compareTerms(t: Terms, due: number[]) {
       if (!ok)
         gaps.push(
           tr(
-            '공고 합계 ' + t.total + ' USDC, 명단 합계 ' + units(sum) + ' USDC',
-            'The announcement totals ' + t.total + ' USDC and the roster ' + units(sum) + ' USDC',
+            '공고 합계 ' + t.total + ' ' + unit + ', 명단 합계 ' + units(sum) + ' USDC',
+            'The announcement totals ' + t.total + ' ' + unit + ' and the roster ' + units(sum) + ' USDC',
           ),
         )
     }

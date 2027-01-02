@@ -4,7 +4,17 @@
 
 A campaign operator owes ten people 10 USDC each. The sender spent 100 USDC. One address received 20 and another received nothing. What should the operator tell the community?
 
-TAO Office turns a brief into tasks for a small virtual team. For campaign closeout it checks the evidence for each address, drafts a Korean and English update, extracts the most frequent question and prepares a report for the partner. A human decides what to approve and what the next team should remember. The product never controls a wallet or sends public posts.
+TAO Office is a closeout team for reward campaigns. Five teammates each work on one Bittensor subnet, and nothing leaves the office without the owner's approval.
+
+| Teammate | Subnet | What it does in a closeout |
+| --- | --- | --- |
+| Mint, community | Data Universe, SN13 | Collects recent posts, counts the ones that say a payout has not arrived and links a named wallet to its roster row |
+| Leo, research | Desearch, SN22 | Finds the announcement on the official site, or reads the link you give, and extracts its text |
+| Noah, on-chain | Blockmachine, SN19 | Reconciles every USDC transfer on Base with the roster, address by address |
+| Luna, lead | Chutes, SN64 | Reads the payout terms from the announcement, writes the notice and FAQ, plans and reviews team tasks |
+| Rosie, records | Hippius, SN75 | Keeps the approved record and returns its rule to the next campaign |
+
+The "everyone was paid" notice is held when an address was not paid, when the roster differs from the announcement, or when the same transfers were already used for an earlier campaign. A human decides what to approve and what the next team should remember. The product never controls a wallet or sends public posts. The same team also takes general requests: a lead splits the work, teammates do their parts and the lead reviews the result.
 
 ![TAO Office team workspace](docs/screens/home.png)
 
@@ -24,11 +34,15 @@ Choose **팀 업무** to hand a request to a lead. The lead splits it into two t
 
 [Real payout loaded](docs/screens/chain-confirmed.png) · [Missed winner caught](docs/screens/chain-held.png) · [Start here](docs/screens/english-home.png)
 
+**The announcement, the roster and the community are checked against each other.** In live mode, give the official domain or the link of the announcement. SN22 extracts the page and SN64 reads its payout terms: prize levels, headcount, amounts and the total. A figure is kept only when the page itself shows it, so a number the model made up never reaches the comparison. The roster is then compared with those terms amount by amount, and a difference holds the all-paid notice until you write why. SN13 posts that say a payout has not arrived are counted next to the result. When such a post names a wallet on the roster, that row shows what the chain says: paid, partly paid or no receipt. The roster never leaves the browser. The server sends a short mark for each wallet named in a post, and the browser matches it. The sample case shows the same view with a post that names A10.
+
+[Terms of this hackathon, read live from its page](docs/screens/live-terms.png) · [Subnets and conventional services, side by side](docs/COMPARISON.md)
+
 Focus a task and press Space to preview it. Use the arrow keys to read the next item or Esc to close it. Open a team member to read a document beside their queue and prepare a follow-up. In the pixel office, select a desk to filter pending reviews or resume an unsent brief. Drafts last until reload. In chat, you can delegate selected checklist items to a teammate. Approval covers the entire reply. In meetings, save a quote and record an owner and a due date in the minutes. Assigning the task is a separate action.
 
-**Prototype validation.** All five subnets have answered for real through the product ([real runs](evidence/live-subnets.txt), [film](docs/TAO-Office-EN.mp4)). In live mode Data Universe (SN13) collects posts from X, Desearch (SN22) finds official terms and sources, Blockmachine (SN19) reconciles real Base USDC transfers, Chutes (SN64) plans, writes and reviews, and Hippius (SN75) keeps the approved record and returns its rule to the next campaign. SN19 needs no key and also works in the standalone demo. To repeat the others, put your keys in `.dev.vars` and run `npm run build && npm run live:local`, which listens on this machine only. SN13 accepts HTTP/2 only, so it needs a network that carries it. These were integration runs on public transactions. The example event, Orbit Days, is synthetic. No hackathon submission, traction or prize is claimed.
+**Prototype validation.** All five subnets have answered for real through the product ([real runs](evidence/live-subnets.txt), [film](docs/TAO-Office-EN.mp4)). In live mode Data Universe (SN13) collects posts from X, Desearch (SN22) finds official terms and sources, Blockmachine (SN19) reconciles real Base USDC transfers, Chutes (SN64) plans, writes and reviews, and Hippius (SN75) keeps the approved record and returns its rule to the next campaign. SN19 needs no key and also works in the standalone demo. To repeat the others, put your keys in `.dev.vars` and run `npm run build && npm run live:local`, which listens on this machine only. SN13 accepts HTTP/2 only, so it needs a network that carries it. Twenty calls to each of SN19, SN22 and SN64 and ten to SN75 all succeeded through the product's routes ([numbers](docs/COMPARISON.md)). These were integration runs on public transactions. The terms-reading step was run on the hackathon's own page. The example event, Orbit Days, is synthetic. No hackathon submission, traction or prize is claimed.
 
-[Technical evidence and live test plan](docs/EVIDENCE.md) · [Pitch and pilot plan](docs/PITCH.md) · [Submission checklist](docs/RELEASE.md) · [한국어 가이드](docs/KOREAN.md)
+[Technical evidence and live test plan](docs/EVIDENCE.md) · [Cost, speed and reliability against conventional services](docs/COMPARISON.md) · [Pitch and pilot plan](docs/PITCH.md) · [Submission checklist](docs/RELEASE.md) · [한국어 가이드](docs/KOREAN.md)
 
 ## Shape system
 
@@ -96,10 +110,10 @@ For local development, copy `docs/dev.vars.sample` to `.dev.vars` in the project
 
 | NetUID | Provider | Configuration | Product effect |
 | --- | --- | --- | --- |
-| 13 | Data Universe | `MACROCOSMOS_API_KEY` | Groups X questions by topic for the bilingual FAQ |
-| 22 | Desearch | `DESEARCH_API_KEY` | Retrieves documents from a chosen hostname for owner review |
+| 13 | Data Universe | `MACROCOSMOS_API_KEY` | Groups X questions by topic for the FAQ, counts posts about a missing payout and marks the roster row a post names |
+| 22 | Desearch | `DESEARCH_API_KEY` | Retrieves documents from a chosen hostname, or the announcement you link, for owner review |
 | 19 | Blockmachine | Public Base RPC, optional `BLOCKMACHINE_API_KEY` for receipt checks | Supplies finalized native USDC transfer evidence |
-| 64 | Chutes | `CHUTES_API_KEY`, `CHUTES_MODEL`, optional `CHUTES_ALT_MODELS` | Runs staff conversations and structured drafting |
+| 64 | Chutes | `CHUTES_API_KEY`, `CHUTES_MODEL`, optional `CHUTES_ALT_MODELS` | Runs staff conversations, reads the payout terms from the announcement and drafts the notice |
 | 75 | Hippius | `HIPPIUS_ACCESS_KEY`, `HIPPIUS_SECRET_KEY`, `HIPPIUS_BUCKET` | Writes and rereads an approved record, restores the rule, creates an optional expiring report link |
 
 Choose **서브넷 연결 → 실시간 모드**. Configuration badges show available settings. They cannot certify a completed call. Requests that fail do not fall back to generated examples. Allow only suitable models, use a private S3 bucket and apply your own spending limits. An agent is a configurable software role within one owner's workspace.

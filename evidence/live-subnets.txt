@@ -63,3 +63,28 @@ Waiting for providers is shown shorter than it was. The ten-winner case is sampl
 posts themselves are left out of the film because they belong to other people.
 
 Proven through the product with real responses: SN13, SN19, SN22, SN64 and SN75.
+
+2 Jan 2027 · terms reading, cross-checks and a benchmark
+
+Terms of a real announcement, read through the product in live mode (03:24 to 03:38 UTC, three runs):
+  The operator gave the link of the hackathon's own page on hackquest.io. SN22 extracted the page ($0.004 with the
+  search, 13 to 21 s when the page was new to it) and the product chose the stretch with the most payout figures.
+  SN64 read it in 2.4 to 2.9 s, 883 tokens: 1st Place 7000 USD, 2nd Place 2000 USD, 3rd Place 1000 USD,
+  Community Prizes 10 x 100 USD, total 11000 USD. Every figure stands in the page text.
+  The roster in that run was a stranger's public payout of 8 rows, read through SN19. The check reported 6
+  differences from the announcement and held the all-paid notice. Screen: docs/screens/live-terms.png
+  Not done: a campaign whose organiser published both the winner list and the payout. Candidates were found, but
+  their pages could not be read from the test environment.
+
+A search limited to hackquest.io did not put that page in its first two results. The link field exists for this.
+
+Benchmark through the product's routes, node scripts/bench-subnets.mjs 20 (03:34 UTC): evidence/subnet-bench.txt
+  SN19 20 of 20, median 466 ms · SN22 20 of 20, median 2052 ms, $0.0030 a call · SN64 20 of 20, median 1534 ms ·
+  SN75 10 of 10, median 2805 ms, 95th percentile 8701 ms. The ten SN75 records are test records in the private bucket.
+
+All 232 provider requests of that session returned HTTP 200: SN19 140, SN22 44, SN64 28, SN75 20
+(outputs/live-calls.jsonl, which records host, status and time only).
+
+Posts about a missing payout and the wallet marks were tested with local doubles and with SN13-shaped data only.
+SN13 itself was not called again, because the test environment cannot carry HTTP/2 to it.
+
