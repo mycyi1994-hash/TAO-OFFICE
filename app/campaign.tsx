@@ -1,5 +1,5 @@
 'use client'
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import {
   ScanLine,
   ShieldCheck,
@@ -19,7 +19,13 @@ import { Portrait } from './room'
 import type { Source } from '../lib/providers'
 import {
   type Copy,
+  type Terms,
   checkCopy,
+  checkTerms,
+  compareTerms,
+  termsLine,
+  signals,
+  rowMark,
   clean,
   publicTime,
   gate,
@@ -162,8 +168,10 @@ export function Campaign({
     [tx, setTx] = useState(''),
     [qty, price] = useState('10'),
     [days, period] = useState(7)
-  const [start, from] = useState(''),
-    [end, until] = useState('')
+  // The payout period starts as the last 30 days, so a recent campaign needs no typing here.
+  const kst = (t: number) => new Date(t + 9 * 3600000).toISOString().slice(0, 16)
+  const [start, from] = useState(() => kst(Date.now() - 30 * 86400000)),
+    [end, until] = useState(() => kst(Date.now()))
   const [busy, pending] = useState(''),
     [error, alert] = useState(''),
     [marks, flag] = useState<Record<number, string>>({})
@@ -172,6 +180,7 @@ export function Campaign({
     [receipts, setLogs] = useState<Transfer[]>([]),
     [alerts, issues] = useState<string[]>([])
   const [checked, stamp] = useState(false),
+    [late, setLate] = useState(0),
     [copy, write] = useState<Copy>(),
     [runId, fresh] = useState(() => uid()),
     [at, time] = useState(() => new Date().toISOString())
@@ -182,6 +191,10 @@ export function Campaign({
     [consent, agree] = useState(false)
   const [remote, restore] = useState(''),
     [apply, setApply] = useState(true)
+  // Terms that SN64 read from the chosen announcement, and the marks that link a post to a roster row.
+  const [read, setRead] = useState<Terms>(),
+    [readTrace, traceRead] = useState(''),
+    [rowMarks, setRowMarks] = useState<string[]>([])
   const previous = d.data.jobs.find(
     (j) => j.archive && j.stage === '승인 완료' && j.rule && j.mode === '실시간',
   )
@@ -199,9 +212,32 @@ export function Campaign({
       : chain
         ? n === 19
         : !!(d.live && d.configs[n] && d.data.people.some((p) => p.tools.includes(n)))
+  // The official site is a domain, or the link of the announcement itself.
+  const site = (() => {
+    const typed = domain.trim()
+    try {
+      const u = new URL(/^https?:\/\//i.test(typed) ? typed : 'https://' + typed)
+      const host = u.hostname.toLowerCase().replace(/^www\./, '')
+      if (!/^[a-z0-9][a-z0-9.-]+\.[a-z]{2,}$/.test(host)) return null
+      return { host, page: u.pathname.length > 1 || u.search ? u.href : '' }
+    } catch {
+      return null
+    }
+  })()
   const plan = actionSet(on)
   const math = reconcile(addr, due, logs)
   const officialDoc = source[22]?.find((o) => o.url === ref && o.full)
+  useEffect(() => {
+    if (!full) return
+    let current = true
+    Promise.all(rows.map((r) => rowMark(r.address))).then((m) => current && setRowMarks(m))
+    return () => {
+      current = false
+    }
+  }, [rows, full])
+  const announced = read && !manual && officialDoc ? compareTerms(read, due) : { rows: [], gaps: [] }
+  // A difference between the announcement and the roster holds the notice until the reviewer writes why.
+  const openGaps = notes.trim() ? [] : announced.gaps
   // In a chain-only check the roster the operator typed is the promise being checked.
   const official = demo
     ? plan.conditions
@@ -214,7 +250,7 @@ export function Campaign({
     chain: known,
     official,
     math: math.eligible,
-    exceptions: demo ? +(idx === 3) : alerts.length,
+    exceptions: demo ? +(idx === 3) : alerts.length + openGaps.length,
     conflict: conflicts.length > 0,
   })
   const mismatch = math.paid.filter((x, i) => x !== due[i]).length
@@ -222,6 +258,7 @@ export function Campaign({
     ? (english() ? demoNotesEn : demoNotes)[idx]
     : [
         ...alerts,
+        ...openGaps,
         conflicts.length
           ? tr(
               '이미 승인한 기록과 중복 · ' + conflicts.length + '건',
@@ -252,10 +289,19 @@ export function Campaign({
         .join(' · ') ||
       (chain
         ? tr('제출된 거래만 확인했어요.', 'Only the submitted transactions were checked.')
-        : tr(
-            '지정한 기간과 제출된 거래만 확인했어요.',
-            'Only the given period and the submitted transactions were checked.',
-          ))
+        : late
+          ? tr(
+              '제출된 거래만 확인했어요. 오래된 거래 ' + late + '건은 블록 시각을 읽지 못해 기간은 대조하지 않았습니다.',
+              'Only the submitted transactions were checked. The block time of ' +
+                late +
+                (late === 1 ? ' older transaction' : ' older transactions') +
+                ' could not be read, so the period was not checked for ' +
+                (late === 1 ? 'it.' : 'them.'),
+            )
+          : tr(
+              '지정한 기간과 제출된 거래만 확인했어요.',
+              'Only the given period and the submitted transactions were checked.',
+            ))
   const status = pass
     ? tr('전원 지급 근거 확인', 'Payout evidence confirmed for all')
     : known
@@ -264,12 +310,26 @@ export function Campaign({
   const { ko, en } = summaryLine(pass, addr.length, math.covered, known)
   const list = demo ? (plan.faq ? (english() ? fakeSocialEn : fakeSocial) : []) : source[13] || []
   const clusters = topics(list)
+  const heard = signals(list, demo ? addr : rowMarks)
+  const chainSays = (i: number) =>
+    !known
+      ? tr('지급 대조 전', 'not reconciled yet')
+      : math.paid[i] >= due[i]
+        ? tr('체인에서 ' + units(math.paid[i]) + ' USDC 수령 확인', 'chain shows ' + units(math.paid[i]) + ' USDC received')
+        : math.paid[i]
+          ? tr('체인에서 일부만 확인', 'chain shows only part of it')
+          : tr('체인에 수령 기록 없음', 'no receipt on chain')
   const notes13 = list.length
     ? list.length +
       tr('개 게시물 · ', list.length === 1 ? ' post · ' : ' posts · ') +
       (clusters.map((t) => t.label + ' ' + t.count + tr('건', '')).join(' / ') ||
         tr('확인한 질문 없음', 'No questions found')) +
-      (clusters[0] ? tr('\n대표 문의 · ', '\nTop question · ') + clusters[0].example : '')
+      (clusters[0] ? tr('\n대표 문의 · ', '\nTop question · ') + clusters[0].example : '') +
+      (heard.missing
+        ? tr('\n지급을 못 받았다는 글 · ', '\nPosts saying a payout has not arrived · ') +
+          heard.missing +
+          heard.named.map((i) => '\n' + idFor(i) + tr(' · 글에서 지목됨 · ', ' · named in a post · ') + chainSays(i)).join('')
+        : '')
     : demo
       ? tr('문의 수집 꺼짐', 'Question collection is off')
       : source[13]
@@ -292,6 +352,13 @@ export function Campaign({
         ? officialDoc.url +
           '\n' +
           officialDoc.excerpt.slice(0, 440) +
+          (read
+            ? tr('\nSN64가 읽은 조건 · ', '\nTerms read by SN64 · ') +
+              (termsLine(read) || tr('금액이나 인원을 찾지 못함', 'no amount or headcount found')) +
+              (announced.gaps.length
+                ? tr('\n명단과 다른 점 · ', '\nDifferences from the roster · ') + announced.gaps.join(' · ')
+                : '')
+            : '') +
           (notes.trim()
             ? tr('\n선택 이유 · ', '\nReason for the choice · ') + clean(notes.trim()).slice(0, 200)
             : '')
@@ -331,6 +398,17 @@ export function Campaign({
       units(math.recognized) +
       ' USDC\n' +
       problems +
+      (heard.missing
+        ? tr(
+            '\n지급을 못 받았다는 글 ' + heard.missing + '건을 공지 전에 확인하세요.',
+            '\n' +
+              heard.missing +
+              (heard.missing === 1 ? ' post says' : ' posts say') +
+              ' a payout has not arrived. Read ' +
+              (heard.missing === 1 ? 'it' : 'them') +
+              ' before announcing.',
+          )
+        : '') +
       (style ? '\n\n' + style.advice : '')
     : tr('검증 보류', 'Verification on hold')
   const output = [
@@ -358,7 +436,7 @@ export function Campaign({
             ? tr('팀 규칙 시연 · ', 'Team rule demo · ') + rule
             : tr('승인 후 다음 업무에 인계', 'Handed to the next task after approval')),
       ].filter((v, i) => can(nets[i]))
-    : traces
+    : [...traces, ...(read && readTrace ? [readTrace] : [])]
   const team = demo
     ? []
     : [
@@ -380,7 +458,7 @@ export function Campaign({
       demo && !plan.conditions
         ? tr('공고 미확인', 'Announcement not confirmed')
         : conditions.slice(0, 1800),
-    domain: demo ? '' : domain,
+    domain: demo ? '' : site?.host || '',
     notes: notes13,
     rule,
     steps: [notice, faq, partner],
@@ -405,6 +483,7 @@ export function Campaign({
   }
   function edits() {
     stamp(false)
+    setLate(0)
     term(false)
     invalidate()
     setLogs([])
@@ -415,6 +494,7 @@ export function Campaign({
   function reset() {
     edits()
     put({})
+    setRead(undefined)
     link('')
     restore('')
     trace([])
@@ -455,12 +535,12 @@ export function Campaign({
   async function fetchSources(tasks: number[]) {
     if (
       !query.trim() ||
-      (tasks.includes(22) && !/^[a-z0-9][a-z0-9.-]+\.[a-z]{2,}$/i.test(domain.trim()))
+      (tasks.includes(22) && !site)
     ) {
       alert(
         tr(
-          '행사명과 공식 도메인을 확인하세요. 예시로 bittensor.com을 입력해 보세요.',
-          'Check the event name and official domain. For example, try bittensor.com.',
+          '행사명과 공식 도메인을 확인하세요. bittensor.com 같은 도메인이나 공고의 링크를 넣을 수 있어요.',
+          'Check the event name and the official domain. Enter a domain such as bittensor.com, or the link of the announcement.',
         ),
       )
       return
@@ -468,6 +548,7 @@ export function Campaign({
     if (tasks.includes(22)) {
       term(false)
       link('')
+      setRead(undefined)
     }
     invalidate()
     await Promise.all(
@@ -479,7 +560,7 @@ export function Campaign({
           const r = await d.request('tools', {
             net: n,
             query: query.trim(),
-            ...(n === 22 ? { domain: domain.trim().toLowerCase() } : { days }),
+            ...(n === 22 ? { domain: site!.host, ...(site!.page ? { page: site!.page } : {}) } : { days }),
           })
           const found = r.result as Source[]
           const data = english() ? found.map((v) => ({ ...v, title: maskText(serverText(v.title)), excerpt: maskText(v.excerpt) })) : found
@@ -551,9 +632,11 @@ export function Campaign({
         finalized: number
         duplicates: number
         blocks: number[]
+        untimed?: number
       }
       issues(english() ? a.issues.map(serverText) : a.issues)
       setLogs(a.logs)
+      setLate(a.untimed || 0)
       stamp(true)
       mark(19, a.issues.length ? tr('점검', 'Needs review') : tr('대조', 'Reconciled'))
       record(
@@ -563,6 +646,12 @@ export function Campaign({
           a.finalized +
           tr(' · 블록 ', ' · blocks ') +
           a.blocks.join(', ') +
+          (a.untimed
+            ? tr(
+                ' · 키 없이 볼 수 있는 범위보다 오래된 거래 ' + a.untimed + '건은 블록 시각 미확인, 기간 대조 제외',
+                ' · block time not read for ' + a.untimed + ' older than the keyless range, so the period was not checked for ' + (a.untimed === 1 ? 'it' : 'them'),
+              )
+            : '') +
           tr(' · 중복 입력 제외 ', ' · duplicate inputs excluded ') +
           a.duplicates +
           tr('건 · ', ' · ') +
@@ -729,6 +818,7 @@ export function Campaign({
           status,
           allowedSentence: tr(ko, en),
           questions: clusters,
+          missingPayoutPosts: heard.missing,
           conditions: manual ? notes : officialDoc?.excerpt,
           at,
           rule,
@@ -770,6 +860,41 @@ export function Campaign({
       pending('')
     }
   }
+  // SN64 reads the announcement the reviewer chose. Only figures that stand in that text are kept.
+  async function readTerms() {
+    const p = d.data.people.find((x) => x.tools.includes(64))
+    if (!p || !d.live || !can(64) || !officialDoc || !consent) return
+    invalidate()
+    setRead(undefined)
+    pending(tr('공고에서 지급 조건을 읽는 중', 'Reading the payout terms from the announcement'))
+    try {
+      const res = await d.talk(
+        p,
+        tr(
+          '참고 자료에서 지급 조건을 읽고 JSON 객체 하나로만 답하세요. 키는 tiers, total, token, quote입니다. tiers는 상금 등급마다 항목 하나를 둔 배열이고 각 항목은 label(몇 단어), winners(받는 사람 수, 없으면 null), each(한 사람이 받는 금액을 숫자로, 없으면 null)를 가집니다. total은 전체 금액을 숫자로, 없으면 null입니다. token은 지급 자산 이름(예: USDC), 없으면 빈 문자열입니다. quote는 조건이 적힌 문장 하나를 자료에서 그대로 옮긴 것, 없으면 빈 문자열입니다. 자료에 적힌 수치만 쓰고, 자료에 없으면 null로 두세요. 계산하거나 추정하거나 덧붙이지 마세요.',
+          'Read the payout terms in the reference material and reply with a single JSON object only. The keys are tiers, total, token and quote. tiers is an array with one item for each prize level, and each item has label (a few words), winners (how many people receive it, or null) and each (the amount one person receives, as a number, or null). total is the whole amount as a number, or null. token is the asset named for payment, such as USDC, or an empty string. quote is one sentence copied exactly from the material that states the terms, or an empty string. Use only figures written in the material, and null where the material does not say. Do not calculate, estimate or add anything.',
+        ),
+        [],
+        officialDoc.excerpt,
+        true,
+      )
+      const found = checkTerms(res.text, officialDoc.excerpt)
+      setRead(found)
+      traceRead(
+        'SN64 · ' +
+          tr('공고에서 읽은 조건 · ', 'terms read from the announcement · ') +
+          (termsLine(found) || tr('금액이나 인원을 찾지 못함', 'no amount or headcount found')) +
+          ' · ' +
+          (res.proof?.[0] || modeLabel(res.mode)).replace(/^SN64 · /, ''),
+      )
+    } catch (e) {
+      alert(err(e))
+    } finally {
+      pending('')
+    }
+  }
+  const tierAmount =
+    read && read.tiers.length === 1 && read.tiers[0].each !== null ? String(read.tiers[0].each) : ''
   const blocked =
     !known ||
     (chain ? !official : !can(64) || (!demo && (!copy || !official || !consent || !query.trim())))
@@ -988,10 +1113,10 @@ export function Campaign({
                         placeholder="Bittensor"
                       />
                     </Field>
-                    <Field title={tr('공식 도메인', 'Official domain')}>
+                    <Field title={tr('공식 도메인 또는 공고 링크', 'Official domain or announcement link')}>
                       <input
                         value={domain}
-                        maxLength={170}
+                        maxLength={400}
                         onChange={(e) => {
                           domainSet(e.target.value)
                           reset()
@@ -1078,6 +1203,7 @@ export function Campaign({
                                 link(r.url)
                                 manualMode(false)
                                 term(false)
+                                setRead(undefined)
                                 invalidate()
                               }}
                             />
@@ -1126,6 +1252,82 @@ export function Campaign({
                         }}
                       />
                     </Field>
+                  )}
+                  {officialDoc && !manual && (
+                    <div className="flex flexWrap termsRead">
+                      <button className="soft slim" disabled={!consent || !can(64)} onClick={readTerms}>
+                        {read && <RotateCw />}
+                        {tr('SN64로 지급 조건 읽기', 'Read the payout terms with SN64')}
+                      </button>
+                      {tierAmount && tierAmount !== qty.trim() && (
+                        <button
+                          className="textBtn"
+                          onClick={() => {
+                            price(tierAmount)
+                            edits()
+                          }}
+                        >
+                          {tr(
+                            '기본 약속액을 ' + tierAmount + ' USDC로 바꾸기',
+                            'Use ' + tierAmount + ' USDC as the default amount',
+                          )}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {read && officialDoc && !manual && (
+                    <section
+                      className="reconBars termsTable"
+                      aria-label={tr('공고의 조건과 명단', 'Announced terms and the roster')}
+                    >
+                      <p>
+                        {tr('공고에서 읽은 조건', 'Terms read from the announcement')}
+                        <b>
+                          {announced.rows.length
+                            ? announced.gaps.length
+                              ? tr(
+                                  '명단과 다른 점 ' + announced.gaps.length + '개',
+                                  announced.gaps.length +
+                                    (announced.gaps.length === 1 ? ' difference' : ' differences') +
+                                    ' from the roster',
+                                )
+                              : tr('명단과 일치', 'Matches the roster')
+                            : termsLine(read) || tr('금액이나 인원을 찾지 못함', 'No amount or headcount found')}
+                        </b>
+                      </p>
+                      {announced.rows.map((r, i) => (
+                        <span key={i} data-delta={r.ok ? 0 : notes.trim() ? 1 : -1}>
+                          <b>{r.label || tr('지급', 'Payout')}</b>
+                          <span>{r.announced}</span>
+                          <strong>
+                            {tr('명단 ', 'Roster · ')}
+                            {r.roster}
+                          </strong>
+                        </span>
+                      ))}
+                      {!!announced.gaps.length && (
+                        <small>
+                          {notes.trim()
+                            ? tr(
+                                '명단과 다른 점은 위에 적은 사유와 함께 기록됩니다.',
+                                'The differences are recorded with the reason written above.',
+                              )
+                            : tr(
+                                '명단과 다릅니다. 사유를 위 칸에 적기 전에는 전원 지급 공지가 보류됩니다.',
+                                'This differs from the roster. The all-paid notice is held until a reason is written above.',
+                              )}
+                        </small>
+                      )}
+                      {!rows.length && (read.tiers.length > 0 || read.total !== null) && (
+                        <small>
+                          {tr(
+                            '아래에 명단을 넣으면 이 조건과 비교합니다.',
+                            'Enter the roster below to compare it with these terms.',
+                          )}
+                        </small>
+                      )}
+                      {read.quote && <small>“{read.quote}”</small>}
+                    </section>
                   )}
                 </details>
                 <details open={!chain || form} onToggle={(e) => chain && showForm(e.currentTarget.open)}>
@@ -1374,6 +1576,24 @@ export function Campaign({
                         </span>
                       ),
                     )}
+                  </section>
+                )}
+                {heard.missing > 0 && (
+                  <section
+                    className="reconBars heardBars"
+                    aria-label={tr('커뮤니티에서 들린 말', 'What the community says')}
+                  >
+                    <p>
+                      {tr('지급을 못 받았다는 글 · SN13', 'Posts saying a payout has not arrived · SN13')}{' '}
+                      <b>{heard.missing}</b>
+                    </p>
+                    {heard.named.map((i) => (
+                      <span key={i} data-delta={known && math.paid[i] >= due[i] ? 0 : -1}>
+                        <b>{idFor(i)}</b>
+                        <span>{tr('글에서 지목됨', 'Named in a post')}</span>
+                        <strong>{chainSays(i)}</strong>
+                      </span>
+                    ))}
                   </section>
                 )}
                 {!!conflicts.length && (

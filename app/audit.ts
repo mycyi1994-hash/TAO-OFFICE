@@ -53,6 +53,7 @@ export const fakeSocial: Source[] = [
   })),
   ...Array.from({ length: 2 }, () => ({ title: '시연', url: '', excerpt: '언제 지급되나요?' })),
   { title: '시연', url: '', excerpt: '문의 채널을 알려 주세요.' },
+  { title: '시연', url: '', excerpt: 'A10 지갑입니다. 보상을 아직 못 받았어요.', refs: ['A10'] },
 ]
 export const fakeSocialEn: Source[] = [
   ...Array.from({ length: 5 }, () => ({
@@ -66,6 +67,7 @@ export const fakeSocialEn: Source[] = [
     excerpt: 'When will the payout arrive?',
   })),
   { title: 'Demo', url: '', excerpt: 'What is the support channel?' },
+  { title: 'Demo', url: '', excerpt: 'Wallet A10 here. I have not received my reward yet.', refs: ['A10'] },
 ]
 export function topics(src: Source[]) {
   const kinds: [string, RegExp][] = [
@@ -85,12 +87,193 @@ export function topics(src: Source[]) {
   }
   return [...counts.values()].sort((a, b) => b.count - a.count)
 }
+// What the posts say about missing payouts, and which roster rows they name.
+// A post never decides a payout. It tells the reviewer where to look before announcing.
+const unpaid =
+  /못\s?받|안\s?들어|미지급|미수령|아직.{0,10}(?:안|못)\s?(?:들어|받|왔)|not\s+(?:yet\s+)?(?:received|arrived|been\s+paid|paid|gotten|got)|(?:have|has)\s?n[o'’]?t\s+(?:yet\s+)?(?:received|gotten|got|been\s+paid|arrived|come)|did\s?n[o'’]?t\s+(?:receive|get|arrive)|still\s+(?:waiting|no\s|nothing)|never\s+(?:received|got|arrived)|where\s+is\s+my|missing\s+(?:reward|payout|payment|prize)/i
+export function signals(src: Source[], rows: string[]) {
+  const index = new Map(rows.map((r, i) => [r, i]))
+  const named = new Set<number>()
+  let missing = 0
+  for (const doc of src) {
+    if (!unpaid.test(doc.excerpt)) continue
+    missing++
+    for (const ref of doc.refs || []) {
+      const row = index.get(ref)
+      if (row !== undefined) named.add(row)
+    }
+  }
+  return { missing, named: [...named].sort((a, b) => a - b) }
+}
+// The same short mark the server puts on a post that names a wallet. The roster itself stays in the browser.
+export async function rowMark(address: string) {
+  const bytes = new TextEncoder().encode('tao-office:' + address.trim().toLowerCase())
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+  return [...hash.slice(0, 12)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+// Terms the model read from the announcement. A figure is kept only when the text itself shows it,
+// so a number the model made up never reaches the comparison.
+export type Tier = { label: string; winners: number | null; each: number | null }
+export type Terms = { tiers: Tier[]; total: number | null; token: string; quote: string }
+const words = 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ')
+export function checkTerms(res: string, source: string): Terms {
+  let obj: Record<string, unknown> = {}
+  try {
+    obj = JSON.parse(
+      res
+        .trim()
+        .replace(/^\x60{3}(json)?\s*/i, '')
+        .replace(/\s*\x60{3}$/, ''),
+    )
+  } catch {
+    throw Error(tr('조건 형식이 맞지 않습니다.', 'The terms are not in the expected format.'))
+  }
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj))
+    throw Error(tr('조건 형식이 맞지 않습니다.', 'The terms are not in the expected format.'))
+  const text = source.normalize('NFKC').replace(/\s+/g, ' ')
+  const flat = text.replace(/(\d)[,，](?=\d{3}(?!\d))/g, '$1').toLowerCase()
+  const shown = (n: number) =>
+    new RegExp('(^|[^\\d.])' + String(n).replace('.', '\\.') + '(?!\\d|\\.\\d)').test(flat) ||
+    (Number.isInteger(n) && n <= 20 && new RegExp('\\b' + words[n - 1] + '\\b').test(flat))
+  const number = (v: unknown, max: number) => {
+    const n = typeof v === 'number' ? v : typeof v === 'string' && /^\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : NaN
+    return Number.isFinite(n) && n > 0 && n <= max && Math.abs(Math.round(n * 1e6) - n * 1e6) < 1e-3 ? n : null
+  }
+  const tiers: Tier[] = (Array.isArray(obj.tiers) ? obj.tiers : [])
+    .slice(0, 8)
+    .flatMap((raw): Tier[] => {
+      if (!raw || typeof raw !== 'object') return []
+      const item = raw as Record<string, unknown>
+      const count = number(item.winners, 100000)
+      // A single winner is usually implied ("1st place"), so only a larger count must stand in the text.
+      const winners = count !== null && Number.isInteger(count) && (count === 1 || shown(count)) ? count : null
+      const amount = number(item.each, 1e9)
+      const each = amount !== null && shown(amount) ? amount : null
+      if (winners === null && each === null) return []
+      const label = typeof item.label === 'string' ? clean(item.label.replace(/[<>]/g, '').trim()).replace(/^(.{1,28})(?:\s[\s\S]*)?$/, '$1').slice(0, 28) : ''
+      return [{ label, winners, each }]
+    })
+  const sum = number(obj.total, 1e12)
+  const name = typeof obj.token === 'string' ? obj.token.trim() : ''
+  const quote = typeof obj.quote === 'string' ? obj.quote.trim().replace(/\s+/g, ' ') : ''
+  return {
+    tiers,
+    total: sum !== null && shown(sum) ? sum : null,
+    token: /^[A-Za-z]{2,10}$/.test(name) && flat.includes(name.toLowerCase()) ? name.toUpperCase() : '',
+    quote: quote.length <= 260 && quote.length > 5 && text.includes(quote) ? quote : '',
+  }
+}
+// Compares the announced payouts with the roster, amount by amount. Each row says what the announcement
+// promised and what the roster holds, and a gap is a sentence for the reviewer.
+export function compareTerms(t: Terms, due: number[]) {
+  const rows: { label: string; announced: string; roster: string; ok: boolean }[] = []
+  const gaps: string[] = []
+  // The announcement is quoted in its own unit. The roster and the chain are always native USDC.
+  const unit = t.token || 'USDC'
+  const count = (n: number, ko: string, one: string, many: string) => n + tr(ko, n === 1 ? one : many)
+  const listed = new Map<number, number>()
+  for (const v of due) listed.set(v, (listed.get(v) || 0) + 1)
+  const priced = t.tiers.filter((x) => x.each !== null)
+  const planned = new Map<number, number | null>()
+  for (const tier of priced) {
+    const key = Math.round(tier.each! * 1e6)
+    const before = planned.get(key)
+    planned.set(key, tier.winners === null || before === null ? null : (before || 0) + tier.winners)
+  }
+  if (due.length) {
+    for (const [amount, winners] of planned) {
+      const have = listed.get(amount) || 0
+      const ok = winners === null ? have > 0 : have === winners
+      rows.push({
+        label: priced.find((x) => Math.round(x.each! * 1e6) === amount)?.label || '',
+        announced: (winners === null ? '' : winners + ' × ') + units(amount) + ' ' + unit,
+        roster: count(have, '행', ' row', ' rows'),
+        ok,
+      })
+      if (!ok)
+        gaps.push(
+          tr(
+            '공고의 ' + units(amount) + ' USDC 지급은 ' + (winners ?? '1명 이상') + (winners === null ? '' : '명') + ', 명단은 ' + have + '행',
+            'The announcement has ' +
+              (winners === null ? 'payouts' : count(winners, '', ' payout', ' payouts')) +
+              ' of ' +
+              units(amount) +
+              ' USDC and the roster has ' +
+              have,
+          ),
+        )
+    }
+    const other = planned.size ? due.filter((v) => !planned.has(v)).length : 0
+    if (other)
+      gaps.push(
+        tr(
+          '공고에 없는 금액의 명단 행 ' + other + '개',
+          count(other, '', ' roster row has', ' roster rows have') + ' an amount the announcement does not list',
+        ),
+      )
+    const people = t.tiers.every((x) => x.winners !== null) ? t.tiers.reduce((a, x) => a + x.winners!, 0) : 0
+    if (people && !planned.size) {
+      const ok = people === due.length
+      rows.push({
+        label: tr('당첨 인원', 'Winners'),
+        announced: String(people),
+        roster: count(due.length, '행', ' row', ' rows'),
+        ok,
+      })
+      if (!ok)
+        gaps.push(
+          tr(
+            '공고는 ' + people + '명, 명단은 ' + due.length + '행',
+            'The announcement says ' + count(people, '', ' winner', ' winners') + ' and the roster has ' + due.length,
+          ),
+        )
+    }
+    if (t.total !== null) {
+      const sum = due.reduce((a, b) => a + b, 0)
+      const ok = Math.round(t.total * 1e6) === sum
+      rows.push({
+        label: tr('합계', 'Total'),
+        announced: t.total + ' ' + unit,
+        roster: units(sum) + ' USDC',
+        ok,
+      })
+      if (!ok)
+        gaps.push(
+          tr(
+            '공고 합계 ' + t.total + ' USDC, 명단 합계 ' + units(sum) + ' USDC',
+            'The announcement totals ' + t.total + ' USDC and the roster ' + units(sum) + ' USDC',
+          ),
+        )
+    }
+  }
+  if (t.token && !/^(USDC?|USD)$/.test(t.token))
+    gaps.push(
+      tr(
+        '공고의 지급 자산은 ' + t.token + '입니다. 이 점검은 Base의 네이티브 USDC만 읽습니다.',
+        'The announcement pays in ' + t.token + '. This check reads native USDC on Base only.',
+      ),
+    )
+  return { rows, gaps }
+}
+export const termsLine = (t: Terms) =>
+  [
+    ...t.tiers.map(
+      (x) =>
+        (x.label ? x.label + ' ' : '') +
+        (x.winners === null ? '' : x.winners + (x.each === null ? tr('명', x.winners === 1 ? ' winner' : ' winners') : ' × ')) +
+        (x.each === null ? '' : x.each + ' ' + (t.token || 'USDC')),
+    ),
+    t.total === null ? '' : tr('합계 ', 'total ') + t.total + ' ' + (t.token || 'USDC'),
+  ]
+    .filter(Boolean)
+    .join(' · ')
 export const clean = (s: string) =>
   s
     .replace(/0x[a-f0-9]{40,}/gi, tr('[주소]', '[address]'))
     .replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, tr('[이메일]', '[email]'))
     .replace(/@\w+/g, tr('[계정]', '[account]'))
-    .replace(/(?:\+?82[-. ]?|0)1[016789][-. ]?\d{3,4}[-. ]?\d{4}/g, tr('[연락처]', '[phone]'))
+    .replace(/(^|\D)(?:\+?82[-. ]?|0)1[016789][-. ]?\d{3,4}[-. ]?\d{4}(?!\d)/g, '$1' + tr('[연락처]', '[phone]'))
 export const sampleCopy = {
   leadKo: '참여해 주신 분들께 안내드립니다.',
   leadEn: 'A note for everyone who took part.',

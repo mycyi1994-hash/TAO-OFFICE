@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { test, afterEach, beforeEach } from 'node:test'
-import { decode, contract, generate, receipts, community, research, safeURL } from '../lib/providers.ts'
+import { decode, contract, generate, receipts, community, research, safeURL, walletMark, termsWindow, redact } from '../lib/providers.ts'
 import { vault, digest } from '../lib/vault.ts'
 const original = globalThis.fetch
 beforeEach(() => {
@@ -82,6 +82,10 @@ function rpc(opts = {}) {
           : params[0] === 'finalized'
             ? { number: opts.finalized || '0xc' }
             : { timestamp: opts.time || '0x3e8', hash: opts.hash || blockHash }
+    if (opts.old && method === 'eth_getBlockByNumber' && params[0] !== 'finalized')
+      return Response.json({ error: opts.old })
+    if (opts.gone && method === 'eth_getBlockByNumber' && params[0] !== 'finalized')
+      return Response.json({ result: null })
     return Response.json({ result })
   }
   return calls
@@ -444,4 +448,95 @@ test('sn13 / one unanswered request does not lose the other, and a longer name i
   asked.length = 0
   await community(credentials, 'Orbit', 1)
   assert.equal(asked.length, 1, 'one day needs one request')
+})
+
+test('sn13 / a wallet named in a post is hidden from the text and leaves a mark for the roster', async () => {
+  const at = new Date(Date.now() - 3600000).toISOString()
+  const wallet = '0x' + 'aB'.repeat(20)
+  globalThis.fetch = async () =>
+    Response.json({
+      data: [
+        { text: 'Orbit reward not received: ' + wallet + ' and again ' + wallet.toLowerCase(), datetime: at, uri: 'https://x.com/a/status/5' },
+        { text: 'Orbit is great', datetime: at, uri: 'https://x.com/a/status/6' },
+      ],
+    })
+  const posts = await community(credentials, 'Orbit', 1)
+  assert.equal(posts[0].excerpt, 'Orbit reward not received: [주소] and again [주소]')
+  assert.deepEqual(posts[0].refs, [await walletMark(wallet)])
+  assert.equal('refs' in posts[1], false)
+  assert.doesNotMatch(JSON.stringify(posts), /0xab/i)
+})
+
+test('sn22 / the excerpt is the stretch of the page with the most payout figures', () => {
+  const filler = 'The programme welcomes builders from everywhere and explains its goals at length. '.repeat(30)
+  const table = 'Prizes. 1st Place: $7,000 USD. 2nd Place: $2,000 USD. Community Prizes (10 winners): $100 USD each.'
+  const page = 'Join to win a reward. ' + filler + table + ' ' + filler
+  const shown = termsWindow(page)
+  assert.equal(shown.length, 1100)
+  assert.ok(shown.includes(table), 'the prize table is inside the excerpt')
+  assert.ok(!shown.startsWith('Join to win'), 'the first mention alone does not decide')
+  assert.equal(termsWindow('no figures here'), 'no figures here')
+  assert.equal(termsWindow(''), '')
+})
+test('redaction / a phone number is masked and a run of digits inside a longer number is left alone', () => {
+  assert.equal(redact('call 010-1234-5678 now'), 'call [연락처] now')
+  assert.equal(redact('id 498216716 at 2026-12-15 09:50'), 'id 498216716 at 2026-12-15 09:50')
+  assert.equal(redact('views 4901012345678'), 'views 4901012345678')
+})
+
+test('SN22 / the announcement the operator names is read first, and only on the official domain', async () => {
+  const asked = []
+  globalThis.fetch = async (url) => {
+    const u = new URL(url)
+    if (u.pathname === '/search')
+      return Response.json({
+        results: [
+          { title: 'Blog', url: 'https://example.org/blog', highlights: ['A blog post'] },
+          { title: 'Rules', url: 'https://example.org/rules', highlights: ['Short rules'] },
+        ],
+        cost_usd: 0.003,
+      })
+    asked.push(u.searchParams.get('url'))
+    if (u.searchParams.get('url').includes('missing')) return new Response('', { status: 404 })
+    return new Response('Text of ' + u.searchParams.get('url'), { headers: { 'Content-Type': 'text/plain' } })
+  }
+  const named = await research(credentials, 'orbit', 'example.org', {}, 'https://www.example.org/campaign/terms?v=2')
+  assert.deepEqual(named.map((x) => [x.url, !!x.full]), [
+    ['https://www.example.org/campaign/terms?v=2', true],
+    ['https://example.org/blog', true],
+    ['https://example.org/rules', false],
+  ])
+  assert.equal(named[0].title, 'www.example.org/campaign/terms')
+  assert.equal(named[0].excerpt, 'Text of https://www.example.org/campaign/terms?v=2')
+  // A page found by the search keeps its title and moves to the front.
+  const again = await research(credentials, 'orbit', 'example.org', {}, 'https://example.org/rules')
+  assert.deepEqual(again.map((x) => x.title), ['Rules', 'Blog'])
+  // Another site, or a page that cannot be read, is not shown as the announcement.
+  asked.length = 0
+  const other = await research(credentials, 'orbit', 'example.org', {}, 'https://evil.example/terms')
+  assert.deepEqual(other.map((x) => x.url), ['https://example.org/blog', 'https://example.org/rules'])
+  assert.ok(!asked.some((u) => u.includes('evil')))
+  const gone = await research(credentials, 'orbit', 'example.org', {}, 'https://example.org/missing')
+  assert.deepEqual(gone.map((x) => x.url), ['https://example.org/blog', 'https://example.org/rules'])
+})
+
+test('SN19 / an older transfer is reconciled without a block time, and any other header problem still stops it', async () => {
+  for (const old of [{ code: -32002, message: 'header not available' }, { code: -32000, message: 'keyless access covers the recent 10000 blocks' }]) {
+    rpc({ old })
+    const r = await receipts({}, [tx], from, 999, 1001)
+    assert.deepEqual(r.logs, [expected])
+    assert.deepEqual(r.issues, [])
+    assert.equal(r.untimed, 1)
+  }
+  rpc()
+  assert.equal((await receipts({}, [tx], from, 999, 1001)).untimed, 0)
+  rpc({ old: { code: -32603, message: 'internal error' } })
+  const broken = await receipts({}, [tx], from, 999, 1001)
+  assert.equal(broken.logs.length, 0)
+  assert.equal(broken.issues.length, 1)
+  assert.equal(broken.untimed, 0)
+  rpc({ gone: true })
+  const missing = await receipts({}, [tx], from, 999, 1001)
+  assert.equal(missing.logs.length, 0)
+  assert.equal(missing.issues.length, 1)
 })

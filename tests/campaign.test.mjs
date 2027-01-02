@@ -18,7 +18,14 @@ import {
   overlap,
   publicTime,
   gate,
+  checkTerms,
+  compareTerms,
+  termsLine,
+  signals,
+  rowMark,
+  fakeSocialEn,
 } from '../app/audit.ts'
+import { walletMark } from '../lib/providers.ts'
 const e = 10000000,
   rows = ['a', 'b']
 const A = { key: 'H:1', to: 'a', amount: e },
@@ -269,4 +276,116 @@ test('a missing payout cites only the matching demo report, never a deleted or p
     assert.match(other, /전송 기록/)
   }
   assert.match(reply([report], '새 캠페인 준비물을 정리해 줘'), /캠페인 준비물/)
+})
+
+const page =
+  'Community Prizes (10 winners): $100 USDC each ($1,000 USDC total). Winners are paid within 30 days. Contact 12 hours before.'
+const reply = (o) => JSON.stringify({ tiers: [], total: null, token: '', quote: '', ...o })
+test('terms / figures that stand in the announcement are kept', () => {
+  const t = checkTerms(
+    reply({
+      tiers: [{ label: 'Community prize', winners: 10, each: 100 }],
+      total: 1000,
+      token: 'usdc',
+      quote: 'Community Prizes (10 winners): $100 USDC each ($1,000 USDC total).',
+    }),
+    page,
+  )
+  assert.deepEqual(t.tiers, [{ label: 'Community prize', winners: 10, each: 100 }])
+  assert.equal(t.total, 1000)
+  assert.equal(t.token, 'USDC')
+  assert.match(t.quote, /^Community Prizes/)
+  assert.equal(termsLine(t), 'Community prize 10 × 100 USDC · 합계 1000 USDC')
+})
+test('terms / a figure the text does not show is dropped, and so is a changed quote', () => {
+  const t = checkTerms(
+    reply({
+      tiers: [
+        { label: 'Made up', winners: 25, each: 40 },
+        { label: 'Half right', winners: 10, each: 55 },
+      ],
+      total: 5000,
+      token: 'TAO',
+      quote: 'Community Prizes (10 winners): $500 USDC each.',
+    }),
+    page,
+  )
+  assert.deepEqual(t.tiers, [{ label: 'Half right', winners: 10, each: null }])
+  assert.equal(t.total, null)
+  assert.equal(t.token, '')
+  assert.equal(t.quote, '')
+  // 30 and 12 stand in the text as days and hours. They are figures of the text, so they pass this check,
+  // and the reviewer still confirms the terms by hand.
+  assert.equal(checkTerms(reply({ tiers: [{ label: 'x', winners: 30, each: 12 }] }), page).tiers.length, 1)
+})
+test('terms / a single winner may be implied, a number word counts, and the shape is checked', () => {
+  const text = '1st Place: $7,000 USD. Ten runners-up receive $50.5 USDC each.'
+  const t = checkTerms(
+    '```json\n' +
+      reply({
+        tiers: [
+          { label: '1st place', winners: 1, each: 7000 },
+          { label: 'Runners-up', winners: 10, each: '50.5' },
+        ],
+      }) +
+      '\n```',
+    text,
+  )
+  assert.deepEqual(
+    t.tiers.map((x) => [x.winners, x.each]),
+    [
+      [1, 7000],
+      [10, 50.5],
+    ],
+  )
+  for (const bad of ['not json', '[]', '"text"', 'null']) assert.throws(() => checkTerms(bad, text))
+  assert.deepEqual(checkTerms('{}', text), { tiers: [], total: null, token: '', quote: '' })
+  assert.deepEqual(checkTerms(reply({ tiers: [{ label: '<b>x</b> 0x' + 'a'.repeat(40), winners: 1, each: 7000 }] }), text).tiers[0].label, 'bx/b [주소]')
+})
+test('terms / the roster is compared with the announcement amount by amount', () => {
+  const u = 1000000
+  const terms = checkTerms(reply({ tiers: [{ label: 'Community prize', winners: 10, each: 100 }], total: 1000 }), page)
+  const same = compareTerms(terms, Array(10).fill(100 * u))
+  assert.deepEqual(same.gaps, [])
+  assert.deepEqual(
+    same.rows.map((r) => r.ok),
+    [true, true],
+  )
+  const short = compareTerms(terms, Array(9).fill(100 * u))
+  assert.equal(short.gaps.length, 2)
+  assert.match(short.gaps[0], /100 USDC 지급은 10명, 명단은 9행/)
+  assert.match(short.gaps[1], /공고 합계 1000 USDC, 명단 합계 900 USDC/)
+  const odd = compareTerms(terms, [...Array(9).fill(100 * u), 50 * u])
+  assert.match(odd.gaps.join(' '), /공고에 없는 금액의 명단 행 1개/)
+  // Several prize levels, and a level with no amount.
+  const levels = { tiers: [{ label: '1st', winners: 1, each: 500 }, { label: 'Others', winners: 3, each: 20 }], total: null, token: 'USDC', quote: '' }
+  assert.deepEqual(compareTerms(levels, [500 * u, 20 * u, 20 * u, 20 * u]).gaps, [])
+  assert.equal(compareTerms(levels, [500 * u, 500 * u, 20 * u, 20 * u]).gaps.length, 2)
+  const heads = { tiers: [{ label: '', winners: 5, each: null }], total: null, token: '', quote: '' }
+  assert.deepEqual(compareTerms(heads, Array(5).fill(u)).gaps, [])
+  assert.match(compareTerms(heads, Array(4).fill(u)).gaps[0], /공고는 5명, 명단은 4행/)
+  // Nothing is compared before a roster exists, and another asset is always named.
+  assert.deepEqual(compareTerms(terms, []), { rows: [], gaps: [] })
+  assert.match(compareTerms({ ...heads, token: 'TAO' }, []).gaps[0], /TAO/)
+  assert.deepEqual(compareTerms({ ...heads, token: 'USD' }, []).gaps, [])
+})
+test('signals / posts about a missing payout are counted and linked to roster rows', async () => {
+  const wallet = '0x' + 'Ab'.repeat(20)
+  const mark = await rowMark(wallet)
+  assert.match(mark, /^[0-9a-f]{24}$/)
+  assert.equal(mark, await walletMark(wallet.toLowerCase()))
+  assert.notEqual(mark, await rowMark('0x' + 'cd'.repeat(20)))
+  const posts = [
+    { title: '', url: '', excerpt: 'I have not received my reward yet', refs: [mark] },
+    { title: '', url: '', excerpt: '보상을 아직 못 받았어요' },
+    { title: '', url: '', excerpt: "still waiting, didn't get anything", refs: ['unknown'] },
+    { title: '', url: '', excerpt: 'Received mine, thank you!', refs: [mark] },
+    { title: '', url: '', excerpt: 'When does the campaign end?' },
+  ]
+  assert.deepEqual(signals(posts, ['other', mark]), { missing: 3, named: [1] })
+  assert.deepEqual(signals(posts, []), { missing: 3, named: [] })
+  assert.deepEqual(signals([], [mark]), { missing: 0, named: [] })
+  // The sample office: one post names A10.
+  assert.deepEqual(signals(fakeSocial, sampleAddrs), { missing: 1, named: [9] })
+  assert.deepEqual(signals(fakeSocialEn, sampleAddrs), { missing: 1, named: [9] })
 })

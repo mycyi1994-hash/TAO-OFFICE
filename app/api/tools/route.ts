@@ -19,6 +19,7 @@ const schema = z
         .regex(/^[a-z0-9][a-z0-9.-]+\.[a-z]{2,}$/)
         .max(170)
         .optional(),
+      page: z.string().trim().url().max(400).optional(),
     }),
     z.object({
       net: z.literal(19),
@@ -48,7 +49,7 @@ export async function POST(req: Request) {
       data.net === 13
         ? await community(s, data.query, data.days, info)
         : data.net === 22
-          ? await research(s, data.query, data.domain, info)
+          ? await research(s, data.query, data.domain, info, data.page)
           : 'publicCheck' in data
             ? await publicProof()
             : await receipts(s, data.hashes, data.sender, data.from, data.until)

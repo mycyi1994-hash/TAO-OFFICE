@@ -497,3 +497,30 @@
   height: 16px;
   margin: 0;
 }
+/* Comparison rows: the right-hand value is mint when both sides agree. The note under them is quiet. */
+.ink.app .reconBars > span[data-delta='0'] strong {
+  color: var(--ok);
+}
+.ink.app .reconBars > small {
+  color: var(--c-dim);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ink.app .reconBars.termsTable {
+  margin-top: 14px;
+}
+/* A heading with no rows under it needs no second rule, and two lists in a row share one. */
+.ink.app .reconBars > p:last-child {
+  border-bottom: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+.ink.app .reconBars + .reconBars {
+  border-top: 0;
+  margin-top: -8px;
+}
+.ink .auditBody .termsRead {
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+}
