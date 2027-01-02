@@ -524,3 +524,11 @@
   gap: 14px;
   margin-top: 12px;
 }
+/* The smallest labels stay readable: the subnet line on an owner card and the line under a starter. */
+.ink .assignments button small {
+  font-size: 12.5px;
+}
+.ink .entryDesk .starters small {
+  font-size: 13px;
+}
+
