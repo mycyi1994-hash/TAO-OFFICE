@@ -50,7 +50,7 @@ The price is a hypothesis. Nobody has paid it. The pilot below tests it.
 
 This is a proposed experiment. No customer count, revenue, signed partnership, live cost savings or conversion rate has been measured.
 
-## Narrated walkthrough · 166 seconds
+## Narrated walkthrough · 170 seconds
 
 [TAO-Office-EN.mp4](TAO-Office-EN.mp4) with [captions](TAO-Office-EN.srt). Recorded live on 2 January 2027, with waiting times shortened. The ten-winner case is sample data. The SN13 scene was recorded a day earlier on a second computer, before the terms-reading step existed. The narration is synthesized on the recording machine.
 
@@ -64,11 +64,11 @@ This is a proposed experiment. No customer count, revenue, signed partnership, l
 | 67–79 s | SN13 lookup, recorded on a second computer | Back to live data, starting with what people say. Data Universe (SN13) collects recent posts from X. This part was recorded on a second computer. |
 | 79–96 s | SN22 extracts the hackathon page and SN64 reads its prize terms | Next, the terms. I give the link of this hackathon's own page. Desearch (SN22) extracts it, and Chutes (SN64) reads the prize terms from that text: 7,000, 2,000, 1,000 and ten prizes of 100 dollars. |
 | 96–113 s | SN19 transfers, the roster differs from the announcement, reason and confirmation | Blockmachine (SN19) matches every transfer on Base with the roster. This roster is a public payout, used here as a test, so it differs from the announcement. The office holds the notice until I write why and confirm it. |
-| 113–127 s | SN64 notice, approval and a rule | Chutes (SN64) writes the notice from the checked facts only. The owner approves it, and adds a rule for next time. |
-| 127–135 s | SN75 saves the record and returns the rule | Hippius (SN75) keeps the approved record and the rule. In the next campaign, the team fetches that rule. |
-| 135–144 s | The next notice follows the rule and is held | The new notice follows it. And because these transfers were already used once, the office holds the all-paid notice. |
-| 144–150 s | Pixel office | The team sits in a pixel office, where you can see who is working and hand out the next task. |
-| 150–166 s | Home with the approved records | Five subnets, each with its own job, and every one of them answered for real. The next step is a pilot with five campaign operators. TAO Office, built for the Bittensor Global Hackathon, Track 3. |
+| 113–129 s | SN64 notice, approval and a rule | Chutes (SN64) writes the notice from the checked facts only. The owner approves it, and adds a rule for next time. |
+| 129–139 s | SN75 saves the record and returns the rule | Hippius (SN75) keeps the approved record and the rule. In the next campaign, the team fetches that rule. |
+| 139–149 s | The next notice follows the rule and is held | The new notice follows it. And because these transfers were already used once, the office holds the all-paid notice. |
+| 149–155 s | Pixel office | The team sits in a pixel office, where you can see who is working and hand out the next task. |
+| 155–170 s | Home with the approved records | Five subnets, each with its own job, and every one of them answered for real. The next step is a pilot with five campaign operators. TAO Office, built for the Bittensor Global Hackathon, Track 3. |
 
 To record again, see `scripts/demo-video/live-scenes.mjs`.
 

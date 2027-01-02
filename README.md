@@ -12,13 +12,13 @@ TAO Office is a closeout team for reward campaigns. Five teammates each work on 
 | Leo, research | Desearch, SN22 | Finds the announcement on the official site, or reads the link you give, and extracts its text |
 | Noah, on-chain | Blockmachine, SN19 | Reconciles every USDC transfer on Base with the roster, address by address |
 | Luna, lead | Chutes, SN64 | Reads the payout terms from the announcement, writes the notice and FAQ, plans and reviews team tasks |
-| Rosie, records | Hippius, SN75 | Keeps the approved record and returns its rule to the next campaign |
+| Rosie, records | Hippius, SN75 | Keeps the approved record and returns its rule to the next campaign, also in an office that holds no copy of it |
 
 The "everyone was paid" notice is held when an address was not paid, when the roster differs from the announcement, or when the same transfers were already used for an earlier campaign. A human decides what to approve and what the next team should remember. The product never controls a wallet or sends public posts. The same team also takes general requests: a lead splits the work, teammates do their parts and the lead reviews the result.
 
 ![TAO Office team workspace](docs/screens/home.png)
 
-[Narrated demo · 166 s](docs/TAO-Office-EN.mp4) ([captions](docs/TAO-Office-EN.srt)) · [75-second demo · prior interface](docs/TAO-Office.mp4) · [Pixel office](docs/screens/pixel-office.png) · [Phone](docs/screens/phone.png) · [Profile](docs/screens/profile.png) · [Meeting](docs/screens/meeting.png) · [Ten seats](docs/screens/ten-seats.png) · [Review](docs/screens/campaign.png) · [Track 3 assessment](docs/JUDGING.md)
+[Narrated demo · 170 s](docs/TAO-Office-EN.mp4) ([captions](docs/TAO-Office-EN.srt)) · [75-second demo · prior interface](docs/TAO-Office.mp4) · [Pixel office](docs/screens/pixel-office.png) · [Phone](docs/screens/phone.png) · [Profile](docs/screens/profile.png) · [Meeting](docs/screens/meeting.png) · [Ten seats](docs/screens/ten-seats.png) · [Review](docs/screens/campaign.png) · [Track 3 assessment](docs/JUDGING.md)
 
 [Screen review in Korean](docs/UX-REVIEW.ko.md) · [Assignment from chat](docs/screens/mobile-chat.png) · [Meeting notes](docs/screens/pixel-meeting.png)
 

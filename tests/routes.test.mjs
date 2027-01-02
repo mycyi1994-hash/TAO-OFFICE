@@ -126,8 +126,19 @@ test('SN75 rejects another owner and changed storage response', async () => {
   who('archive2')
   await result(post(archive, { id }), 502)
   who('archive1')
+  // An office with no copy asks for the newest record that carries a rule.
+  const newest = await result(post(archive, { latest: true }))
+  assert.equal(newest.id, id)
+  assert.equal(newest.record.rule, 'UTC + KST')
+  const plain = { ...save, rule: '', body: 'no rule here' }
+  await result(post(archive, { save: plain }))
+  assert.equal((await result(post(archive, { latest: true }))).id, id, 'a record without a rule does not replace it')
+  who('archive2')
+  await result(post(archive, { latest: true }), 502)
+  who('archive1')
   store.set([...store.keys()][0], '{"title":"changed"}')
   await result(post(archive, { id }), 502)
+  await result(post(archive, { latest: true }), 502)
 })
 
 test('SN75 / exact 120 request boundary with interleaved owners', async () => {

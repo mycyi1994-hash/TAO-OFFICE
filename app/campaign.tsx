@@ -520,21 +520,31 @@ export function Campaign({
     }
   }
   async function recall() {
-    if (!previous || !can(75)) return
+    if (!can(75)) return
     restore('')
     invalidate()
     pending(tr('이전 승인 규칙 불러오는 중', 'Loading the previously approved rule'))
     try {
-      const r = await d.request('archive', { id: previous.archive })
-      if (r.record.rule !== previous.rule || !r.record.rule)
+      // An office that holds the approved copy checks the stored one against it. An office without one,
+      // such as a new device, takes the newest stored record, which the server checks against its hash.
+      const r = await d.request('archive', previous ? { id: previous.archive } : { latest: true })
+      if (previous && r.record.rule !== previous.rule)
         throw Error(
           tr(
             '저장된 규칙이 이전 승인본과 다릅니다.',
             'The stored rule differs from the previously approved copy.',
           ),
         )
+      if (!r.record.rule) throw Error(tr('저장된 기록에 규칙이 없습니다.', 'The stored record has no rule.'))
       restore(r.record.rule)
-      record(75, 'Hippius · GET · ' + r.time + 'ms · ' + previous.archive?.slice(0, 12))
+      record(
+        75,
+        'Hippius · GET · ' +
+          r.time +
+          'ms · ' +
+          r.id.slice(0, 12) +
+          (previous ? '' : tr(' · 사본이 없는 오피스로 복원', ' · restored into an office with no copy')),
+      )
       mark(75, tr('복원', 'Restored'))
     } catch (e) {
       alert(err(e))
@@ -946,7 +956,7 @@ export function Campaign({
   }
   const disabled = !!busy || blocked
   const all = [13, 22, 19].filter((n) => can(n) && !(manual && n === 22))
-  const prev = !!previous && can(75)
+  const prev = can(75)
   return (
     <Sheet
       title={tr('캠페인 점검', 'Campaign check')}
@@ -1101,8 +1111,12 @@ export function Campaign({
                 </label>
                 {prev && full && (
                   <div className="note">
-                    {tr('이전 승인본 · ', 'Previous approved copy · ')}
-                    {previous!.title}
+                    {previous
+                      ? tr('이전 승인본 · ', 'Previous approved copy · ') + previous.title
+                      : tr(
+                          '이 오피스에는 승인본이 없습니다. SN75에 보관된 최신 규칙을 가져올 수 있어요.',
+                          'This office holds no approved copy. The newest rule kept on SN75 can be fetched.',
+                        )}
                     <button className="textBtn" onClick={recall} disabled={!consent}>
                       <BookOpen />
                       {tr('SN75에서 규칙 가져오기', 'Fetch the rule from SN75')}

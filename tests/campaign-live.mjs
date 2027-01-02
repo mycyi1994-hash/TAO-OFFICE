@@ -89,6 +89,10 @@ await page.route('**/api/**', async (route) => {
       ...stamp,
     })
   }
+  if (path === '/api/archive') {
+    asked.push('SN75 ' + Object.keys(body)[0])
+    return reply({ id: 'c'.repeat(64), record: { title: 'Earlier campaign', body: 'Approved text', rule: 'Always show times in UTC and KST' }, time: 31 })
+  }
   return reply({ error: 'Not allowed in this test' }, 500)
 })
 const dialog = page.getByRole('dialog')
@@ -163,6 +167,15 @@ try {
   assert.match((await heard.locator('> span').innerText()).replace(/\s+/g, ' '), /A02 Named in a post chain shows 10 USDC received/)
   console.log('PASS posts about a missing payout are counted and the named row shows its chain record')
 
+  // This office holds no approved copy. The rule is restored from the newest record kept on SN75.
+  assert.match(await dialog.locator('.note').first().innerText(), /This office holds no approved copy/)
+  await button(/Fetch the rule from SN75/).click()
+  await dialog.getByLabel(/Apply the handoff rule · Always show times in UTC and KST/).waitFor()
+  assert.equal(asked.at(-1), 'SN75 latest')
+  await dialog.getByLabel(/I compared the payout period/).check()
+  await status('Payout evidence confirmed for all')
+  console.log('PASS a rule is restored from SN75 into an office that holds no copy')
+
   await button(/Write the SN64 notice and FAQ/).click()
   await dialog.locator('.results .paper').first().waitFor()
   await dialog.locator('.foot .primary').click()
@@ -170,7 +183,10 @@ try {
   const job = saved.jobs.find((j) => j.mode === '실시간')
   assert.ok(job, 'the check is sent for approval')
   assert.equal(job.locked, false)
-  assert.deepEqual(job.run.team, [13, 22, 19, 64])
+  assert.deepEqual(job.run.team, [13, 22, 19, 64, 75])
+  assert.equal(job.run.restoredRule, true)
+  assert.match(job.run.steps[0], /\d{4}-\d\d-\d\d \d\d:\d\d UTC \/ \d{4}-\d\d-\d\d \d\d:\d\d KST$/)
+  assert.match(job.proof.join('\n'), /Hippius · GET · 31ms · cccccccccccc · restored into an office with no copy/)
   assert.match(job.run.official, /Terms read by SN64 · Winners 3 × 10 USDC · total 30 USDC/)
   assert.match(job.run.official, /Differences from the roster · .*roster has 2/)
   assert.match(job.run.official, /Reason for the choice · One winner declined the reward\./)
@@ -178,7 +194,7 @@ try {
   assert.match(job.run.report, /2 posts say a payout has not arrived\. Read them before announcing\./)
   assert.match(job.proof.join('\n'), /SN64 · terms read from the announcement · Winners 3 × 10 USDC/)
   assert.doesNotMatch(JSON.stringify(saved), new RegExp(wallets[1], 'i'), 'the roster stays out of the saved office')
-  assert.deepEqual(asked.slice(3), ['SN64 terms', 'SN19', 'SN64 notice'])
+  assert.deepEqual(asked.slice(3), ['SN64 terms', 'SN19', 'SN75 latest', 'SN64 notice'])
   console.log('PASS the approved record keeps the read terms, the difference, its reason and the posts')
   assert.deepEqual(errors, [])
 } finally {

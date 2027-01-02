@@ -117,7 +117,7 @@ const scenes = [
     'check',
     async ({ dialog, button, go, sleep, shorten }) => {
       await dialog.getByLabel(/I am allowed to review/).check()
-      await field(dialog, 'Event keyword').fill('2026 Bittensor Global Hackathon')
+      await field(dialog, 'Event keyword').fill('Prize terms test')
       await go(field(dialog, 'Official domain'))
       await field(dialog, 'Official domain').pressSequentially(announcement, { delay: 14 })
       await records(dialog)

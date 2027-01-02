@@ -88,8 +88,16 @@ All 232 provider requests of that session returned HTTP 200: SN19 140, SN22 44, 
 Posts about a missing payout and the wallet marks were tested with local doubles and with SN13-shaped data only.
 SN13 itself was not called again, because the test environment cannot carry HTTP/2 to it.
 
-docs/TAO-Office-EN.mp4 was recorded again on 2 Jan 2027 (04:5x UTC) with the terms-reading step: SN22, SN19, SN64 and
-SN75 in one live session, with the SN13 scene of 1 Jan placed between them. The first recording attempt was thrown
-away because the page extraction came back without the prize table. The named page is now read twice at once and
-the read with more figures is kept.
+docs/TAO-Office-EN.mp4 was recorded again on 2 Jan 2027 with the terms-reading step: SN22, SN19, SN64 and SN75 in one
+live session, with the SN13 scene of 1 Jan placed between them. Its first record is named "Prize terms test",
+because the terms are this hackathon's and the payout is a stranger's.
+The extraction of that page came back without its prize table about half the time. The named page is now read twice
+at once, and up to two more times when the text still shows few figures. After that change 4 of 4 lookups held the table.
 
+SN75 restore into an office that holds no copy (2 Jan 2027): the local server was started again with an empty
+database, so the office had no task and no rule. "Fetch the rule from SN75" read the newest stored record through a
+pointer object and restored its rule: Hippius · GET · 1091 ms · record 48deccb57f26. The record is checked against
+its SHA-256 before the rule is used.
+
+All 419 provider requests of 2 Jan returned HTTP 200: SN19 180, SN22 128, SN64 80, SN75 31.
+The log with host, status and time is evidence/live-calls-2027-01-02.jsonl.

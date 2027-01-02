@@ -200,9 +200,15 @@ export async function research(
           // The extraction of a page that loads in stages sometimes comes back without its prize table.
           // The named page is therefore read twice at once, and the read with more figures is kept.
           const reads = await Promise.allSettled(mine ? [read(), read()] : [read()])
-          const part = reads
+          let part = reads
             .flatMap((r) => (r.status === 'fulfilled' && r.value ? [r.value] : []))
             .sort((a, b) => b.score - a.score)[0]
+          // Still few figures: the page may not have finished loading. Two more tries, a moment apart.
+          for (let again = 0; mine && again < 2 && (part?.score ?? 0) < 20; again++) {
+            await new Promise((resolve) => setTimeout(resolve, 1200))
+            const next = await read().catch(() => null)
+            if (next && next.score > (part?.score ?? -1)) part = next
+          }
           if (part) {
             x.excerpt = part.text
             x.full = true

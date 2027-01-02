@@ -534,9 +534,13 @@
 
 /* A teammate row reads name over role, so a long role is not cut off in the sidebar. */
 .ink .oh-area .oh-panel .oh-meta {
+  flex: 1;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 1px;
+}
+.ink .oh-area .oh-panel .oh-meta :is(strong, small) {
+  max-width: 100%;
 }
 /* The place name stays for screen readers when the bar is too narrow to show it. */
 @container (max-width: 740px) {
