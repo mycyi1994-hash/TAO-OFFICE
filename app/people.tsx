@@ -1241,7 +1241,7 @@ export function Meeting({
           </section>
           <section className="briefRecipients">
             <div className="split">
-              <h4>
+              <h4 aria-level={3}>
                 {task ? tr('담당자', 'Owners') : tr('참석자', 'Attendees')} · {roster.length}
                 {tr('명', '')}
               </h4>
@@ -1308,7 +1308,7 @@ export function Meeting({
                       <button
                         key={p.id}
                         disabled={!!busy || task}
-                        aria-label={tr(p.name + ' 진행자 지정', 'Make ' + p.name + ' the facilitator')}
+                        title={tr(p.name + ' 진행자 지정', 'Make ' + p.name + ' the facilitator')}
                         aria-pressed={p.id === active?.id}
                         className={d.working.includes(p.id) ? 'speaking' : ''}
                         onClick={() => setLead(p.id)}
@@ -1434,7 +1434,7 @@ export function Meeting({
                 </label>
                 <div className="noteActions">
                   <div className="noteCaption">
-                    <h4>
+                    <h4 aria-level={3}>
                       {tr('후속 업무 ', 'Follow-ups ')}
                       <span>{toSave.length}</span>
                     </h4>
@@ -1593,7 +1593,7 @@ export function Meeting({
                 </div>
                 {excerpts.length > 0 && (
                   <div className="meetingExcerpts">
-                    <h4>
+                    <h4 aria-level={3}>
                       <Bookmark />
                       {tr('선택한 발언 ', 'Selected remarks ')}
                       <span>{excerpts.length}</span>

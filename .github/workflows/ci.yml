@@ -26,3 +26,37 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run offline
+
+  # The browser suites drive the production build with local doubles for every provider.
+  # They run on branches and pull requests. The Pages deployment from main does not wait for them.
+  browser:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run offline
+      - name: Browser suites
+        env:
+          CHROME: /usr/bin/google-chrome
+          APP_URL: http://127.0.0.1:3000/
+        run: |
+          npm run preview > preview.log 2>&1 &
+          for i in $(seq 1 60); do curl -s -o /dev/null "$APP_URL" && break; sleep 1; done
+          npm run test:live
+          npm run test:team
+          npm run test:english
+          npm run test:chain
+          npm run test:campaign
+          node tests/team-home.mjs
+          node tests/office-seats.mjs
+          npm run test:browser
+

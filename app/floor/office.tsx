@@ -590,7 +590,7 @@ export function PixelOffice({
             <div className="pf-seat-map">
               {seatRows.map((row, index) => (
                 <div key={index}>
-                  <h4>{index ? t('안쪽', 'Inside') : t('창가', 'Window')}</h4>
+                  <h4 aria-level={3}>{index ? t('안쪽', 'Inside') : t('창가', 'Window')}</h4>
                   {row.map(({ person: p }) => (
                     <button
                       key={p.id}
@@ -628,7 +628,7 @@ export function PixelOffice({
                   className="pf-member"
                   onClick={onProfile}
                   title={t('직원 업무 공간', 'Member workspace')}
-                  aria-label={current.name + t(' 업무 공간', ' workspace')}
+                  aria-label={current.name + ' ' + current.role + t(' · 업무 공간', ' · workspace')}
                 >
                   {renderFace(current, 52)}
                   <span>

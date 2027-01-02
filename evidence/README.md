@@ -2,7 +2,7 @@
 
 Original review build, 31 December 2026 KST. The full application uses a server. The downloadable demo was then a separate build with network calls disabled.
 
-Added on 1 January 2027: [real responses from all five subnets](live-subnets.txt), called through the product. The standalone demo now reads the public SN19 RPC when a visitor starts a transfer check, and makes no other network call. The sections below describe the earlier local tests, which use simulated provider responses unless they say otherwise.
+Added on 1 and 2 January 2027: [real responses from all five subnets](live-subnets.txt), called through the product, a [benchmark of those calls](subnet-bench.txt), the [call log of 2 January](live-calls-2027-01-02.jsonl) with host, status and time only, and the [current test results](tests-2027-01-02.txt). The standalone demo now reads the public SN19 RPC when a visitor starts a transfer check, and makes no other network call. The sections below describe the earlier local tests, which use simulated provider responses unless they say otherwise.
 
 ## Original portable copy
 

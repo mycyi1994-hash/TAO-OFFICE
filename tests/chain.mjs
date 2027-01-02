@@ -170,6 +170,29 @@ async function english(target, label, storage) {
   await page.keyboard.press('Escape')
   await dialog.waitFor({ state: 'hidden' })
   console.log('PASS ' + label + ' · own records: a double payment is caught in an older transaction')
+
+  // Two checks of the same payout are sent for approval. Once one is approved, the other cannot be.
+  for (let round = 0; round < 2; round++) {
+    await page.getByRole('button', { name: /Check real transfers on Base/ }).click()
+    await dialog.getByRole('button', { name: 'Load a live payout from Base' }).click()
+    await dialog.getByText('Payout evidence confirmed for all').waitFor()
+    await dialog.locator('.foot .primary').click()
+    await dialog.getByText('On-chain payout check · Payout evidence confirmed for all').first().waitFor()
+    if (round === 0) {
+      await dialog.getByLabel('Close', { exact: true }).first().click()
+      await dialog.waitFor({ state: 'hidden' })
+    }
+  }
+  await dialog.getByRole('button', { name: 'Approve', exact: true }).click()
+  await dialog.waitFor({ state: 'hidden' })
+  const twins = (await saved(page, storage)).jobs.filter((j) => j.mode === '온체인 대조' && j.run.terminal)
+  assert.deepEqual(twins.map((j) => j.stage), ['승인 완료', '검토 대기'])
+  await page.locator('button[data-job="' + twins[1].id + '"]').first().click()
+  await dialog.getByText('Another approved campaign already includes the same logs. Run a new check.').waitFor()
+  assert(await dialog.getByRole('button', { name: 'Approve', exact: true }).isDisabled())
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'hidden' })
+  console.log('PASS ' + label + ' · the same transfers cannot be approved twice')
   assert.deepEqual(errors, [])
   await close()
 }

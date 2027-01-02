@@ -153,7 +153,7 @@ export function TeamHome({
           <>
             <button
               className="oh-btn"
-              aria-label={tr('회의 소집', 'Call meeting')}
+              aria-label={tr('팀 회의', 'Team meeting')}
               onClick={() => {
                 const who = people.find((p) => p.id === recipient) ?? people[0]
                 if (atHome && who) request(draft, who, 'meeting')

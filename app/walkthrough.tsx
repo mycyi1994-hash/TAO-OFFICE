@@ -209,7 +209,7 @@ export function Walkthrough({ d, close }: { d: Desk; close: () => void }) {
                 <p>{note}</p>
               </div>
             </div>
-            <h4>Remove any service</h4>
+            <h4 aria-level={3}>Remove any service</h4>
             <p>Switch a subnet off to see which work depends on it.</p>
             <div className="flex segments">
               {nets.map((n) => (

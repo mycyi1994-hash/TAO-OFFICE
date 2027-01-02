@@ -91,7 +91,6 @@ export function Directory({ d, nav, close }: { d: Desk; nav: Navigation; close: 
           </label>
           <button
             className="soft"
-            aria-label={tr('템플릿', 'Templates')}
             onClick={() => nav.open('templates')}
           >
             <LayoutTemplate />
@@ -131,12 +130,11 @@ export function Directory({ d, nav, close }: { d: Desk; nav: Navigation; close: 
           <article className="teamCard" key={p.id}>
             <button
               className="rowName"
-              aria-label={tr(p.name + ' 프로필', p.name + ' profile')}
+              aria-label={p.name + ' ' + p.role + tr(' · 프로필', ' · profile')}
               onClick={() => nav.profile(p)}
             >
               <Portrait p={p} />
-              <b title={p.name}>{p.name}</b>
-              <small title={p.role}>{p.role}</small>
+              <b title={p.name}>{p.name}</b> <small title={p.role}>{p.role}</small>
             </button>
             <span
               className="jobLoad"
@@ -224,7 +222,7 @@ export function Brief({
         }}
       />
       <div className="ink-options">
-        <button className="ink-cta" aria-label={tr('업무 지시하기', 'Assign task')} onClick={submit}>
+        <button className="ink-cta" onClick={submit}>
           {selected
             ? tr(selected.name + '에게 맡기기', 'Assign to ' + selected.name)
             : tr('업무 맡기기', 'Assign task')}
@@ -604,11 +602,11 @@ export function EmployeeHome({ d, p, nav, draft, onFollowUp }: PersonalView) {
                     {tr('근거와 검토 이력', 'Evidence and review history')}{' '}
                     <span>{(current.proof?.length ?? 0) + (current.revision?.length ?? 0)}</span>
                   </summary>
-                  {!!current.proof?.length && <h4>{tr('작업 근거', 'Evidence')}</h4>}
+                  {!!current.proof?.length && <h4 aria-level={3}>{tr('작업 근거', 'Evidence')}</h4>}
                   {current.proof?.map((line, i) => (
                     <p key={'source' + i}>{modeLabel(line)}</p>
                   ))}
-                  {!!current.revision?.length && <h4>{tr('검토 이력', 'Review history')}</h4>}
+                  {!!current.revision?.length && <h4 aria-level={3}>{tr('검토 이력', 'Review history')}</h4>}
                   {current.revision?.map((line, i) => (
                     <p key={'log' + i}>{line}</p>
                   ))}

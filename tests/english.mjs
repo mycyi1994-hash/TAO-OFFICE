@@ -57,7 +57,7 @@ try {
   await clean('home')
   console.log('PASS an English browser opens the English office with sample tasks')
 
-  await button('Leo chat').click()
+  await button(/^Leo .* · chat$/).click()
   const thread = dialog.locator('textarea')
   await thread.fill('Introduce your role')
   await thread.press('Enter')
@@ -97,7 +97,7 @@ try {
   await closeSheet()
   console.log('PASS a single task is assigned and sent for approval in English')
 
-  await button('Call meeting').click()
+  await button('Team meeting').click()
   await dialog.locator('textarea').first().fill('How should we announce the beta?')
   await clean('meeting setup', 'dialog')
   await primary.click()
@@ -125,7 +125,7 @@ try {
     [() => button('Settings').click(), 'settings'],
     [() => button('Add member').first().click(), 'add member'],
     [() => fromDirectory('Edit teammate Leo'), 'edit teammate'],
-    [() => fromDirectory('Templates'), 'templates'],
+    [() => fromDirectory('Team templates'), 'templates'],
     [() => tool('Team activity'), 'team activity'],
     [() => tool('Company memory'), 'company memory'],
     [() => button(/Demo mode/).first().click(), 'subnet settings'],

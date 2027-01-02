@@ -1,5 +1,6 @@
 # Publishes the standalone demo to GitHub Pages. It runs in demo mode only:
-# no backend, no API key, and a content security policy that blocks network requests.
+# no backend, no API key, and a content security policy that allows one outside host,
+# the public SN19 RPC, which a visitor's own transfer check reads.
 # Enable it once in Settings → Pages → Source: GitHub Actions.
 name: Demo on GitHub Pages
 

@@ -108,7 +108,7 @@ export function DocumentText({ job }: { job: Job }) {
     <div className="docText">
       {paragraphs.map((text, i) =>
         i === 0 && paragraphs.length > 1 && text.length <= 35 && !text.includes('\n') ? (
-          <h4 key={i}>{text}</h4>
+          <h4 aria-level={3} key={i}>{text}</h4>
         ) : (
           <p key={i}>{text}</p>
         ),
@@ -197,7 +197,6 @@ export function WorkOverview({ jobs, people, nav, start, running = [] }: Props) 
           onClick={() => nav.report(j)}
           onKeyDown={(e) => keys(e, j.id)}
           aria-keyshortcuts="Space ArrowUp ArrowDown"
-          aria-label={review ? tr(j.title + ' 검토', 'Review ' + j.title) : undefined}
         >
           <Kind job={j} />
           <span className="lineTitle">

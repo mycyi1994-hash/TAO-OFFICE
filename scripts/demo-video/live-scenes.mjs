@@ -10,6 +10,8 @@ const read = await readTransfers([pay.hash], pay.sender)
 const kst = (t) => new Date((t + 9 * 3600) * 1000).toISOString().slice(0, 16)
 const roster = pay.recipients.map((r) => r.to + ',' + r.amount / 1e6).join('\n')
 const clip = process.env.SN13_CLIP
+// The terms are read from the page of this hackathon.
+const announcement = 'https://www.hackquest.io/hackathons/2026-Bittensor-Global-Hackathon'
 
 export async function prepare({ page, dialog, button, sleep }) {
   await button(/Demo mode/).first().click()
@@ -99,7 +101,8 @@ const scenes = [
       await sleep(1800)
       await go(dialog.locator('.reconBars').first(), { click: false })
       await sleep(3000)
-      await go(paper(dialog), { click: false })
+      await go(dialog.locator('.heardBars > span').first(), { click: false })
+      await sleep(3200)
     },
   ],
   [
@@ -114,18 +117,36 @@ const scenes = [
     'check',
     async ({ dialog, button, go, sleep, shorten }) => {
       await dialog.getByLabel(/I am allowed to review/).check()
-      await field(dialog, 'Event keyword').fill('Bittensor')
+      await field(dialog, 'Event keyword').fill('Prize terms test')
       await go(field(dialog, 'Official domain'))
-      await field(dialog, 'Official domain').pressSequentially('bittensor.com', { delay: 45 })
+      await field(dialog, 'Official domain').pressSequentially(announcement, { delay: 14 })
       await records(dialog)
-      await go(field(dialog, 'Recipient roster · address or address,amount'), { click: false })
-      await sleep(1200)
       await go(button(/Look up all sources together/, dialog))
       await shorten(() => settled(dialog), 2.5)
-      await terms(dialog)
+      await dialog.locator('input[type=radio][name=source]:not(:disabled)').first().check()
+      await go(button(/Read the payout terms with SN64/, dialog))
+      await shorten(() => dialog.locator('.termsTable').waitFor({ timeout: 50000 }), 2)
+      await dialog.locator('.termsTable').evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'smooth' }))
+      await sleep(900)
+      // The film is about the prize table. A read that missed it is not worth showing.
+      if ((await dialog.locator('.termsTable > span').count()) < 5) throw Error('The prize table was not read. Record again.')
+      await go(dialog.locator('.termsTable > span').nth(3), { click: false })
+      await sleep(2500)
+    },
+  ],
+  [
+    'gap',
+    async ({ dialog, go, type, sleep }) => {
+      await go(dialog.locator('.termsTable > span').last(), { click: false })
+      await sleep(2600)
+      const reason = dialog.getByLabel(/Reason for choosing this announcement/)
+      await go(reason)
+      await type(reason, 'Integration test. The roster is a public payout.')
+      await go(dialog.getByLabel(/I wrote above why the roster differs/))
+      await dialog.getByLabel(/I compared the payout period/).check()
       await sleep(300)
       await go(dialog.locator('.metrics'), { click: false })
-      await sleep(1500)
+      await sleep(1600)
     },
   ],
   [

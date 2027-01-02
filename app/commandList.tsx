@@ -107,7 +107,7 @@ export function CommandList({
       <div className="commandItems" ref={results}>
         {items.map((item, i) => (
           <div key={item.id}>
-            {!active && item.group && items[i - 1]?.group !== item.group && <h4>{item.group}</h4>}
+            {!active && item.group && items[i - 1]?.group !== item.group && <h4 aria-level={3}>{item.group}</h4>}
             <button
               type="button"
               className="ds-result"

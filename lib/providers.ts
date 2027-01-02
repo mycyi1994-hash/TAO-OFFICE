@@ -1,13 +1,14 @@
 // Requests are made by the worker. Browser code never receives service keys.
 export type Secrets = Record<string, string | undefined>
-export type Source = { title: string; url: string; excerpt: string; full?: boolean; at?: string }
+// refs are short marks of wallet addresses a post names. The text itself is stored without them.
+export type Source = { title: string; url: string; excerpt: string; full?: boolean; at?: string; refs?: string[] }
 export type CallInfo = { cost?: number; items?: number; requestId?: string; attempts?: number }
 export const redact = (s: string) =>
   s
     .replace(/0x[a-f0-9]{40,}/gi, '[주소]')
     .replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi, '[이메일]')
     .replace(/@\w+/g, '[계정]')
-    .replace(/(?:\+?82[-. ]?|0)1[016789][-. ]?\d{3,4}[-. ]?\d{4}/g, '[연락처]')
+    .replace(/(^|\D)(?:\+?82[-. ]?|0)1[016789][-. ]?\d{3,4}[-. ]?\d{4}(?!\d)/g, '$1[연락처]')
 function tally(res: Response, info?: CallInfo) {
   if (!info) return
   const cost = res.headers.get('x-desearch-cost-usd')
@@ -28,6 +29,9 @@ const transfer = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523
 const base = 'https://rpc-base.blockmachine.io'
 export class Failure extends Error {
   status?: number
+  // Set when the RPC itself answered with an error.
+  code?: number
+  detail?: string
 }
 const transient = (status: number) => [408, 500, 502, 503, 504].includes(status)
 async function fetchReadOnly(url: string, init: RequestInit) {
@@ -88,11 +92,38 @@ export function safeURL(x: unknown) {
     return ''
   }
 }
+// The stretch of a page that most likely states the payout terms: the one with the most amounts and prize words.
+// The reviewer and the model both read this stretch, so it must hold the figures, not the first mention.
+export function termsWindow(raw: string, size = 1100) {
+  return termsPart(raw, size).text
+}
+// score counts the amounts and prize words inside the chosen stretch: 3 for a figure, 1 for a word.
+export function termsPart(raw: string, size = 1100) {
+  const marks = [
+    ...raw.matchAll(
+      /[$＄]\s?\d|\d[\d,.]*\s?(?:USDC|USDT|USD|TAO)\b|\bUSDC\b|\bwinners?\b|\bprizes?\b|\brewards?\b|\b(?:1st|2nd|3rd)\b|당첨|지급|상금|보상/gi,
+    ),
+  ]
+    .slice(0, 600)
+    .map((m) => ({ at: m.index, weight: /\d/.test(m[0]) ? 3 : 1 }))
+  let start = 0,
+    best = 0
+  for (const mark of marks) {
+    const from = Math.max(0, mark.at - 160)
+    const score = marks.reduce((sum, m) => sum + (m.at >= from && m.at < from + size ? m.weight : 0), 0)
+    if (score > best) {
+      best = score
+      start = from
+    }
+  }
+  return { text: raw.slice(start, start + size), score: best }
+}
 export async function research(
   s: Secrets,
   topic: string,
   domain?: string,
   info?: CallInfo,
+  page?: string,
 ): Promise<Source[]> {
   if (!s.DESEARCH_API_KEY) throw new Failure('SN22 키가 없습니다.')
   const q = domain ? 'site:' + domain + ' ' + topic : topic
@@ -127,7 +158,7 @@ export async function research(
       return !!u && (!domain || [domain, 'www.' + domain].includes(new URL(u).hostname))
     })
     .slice(0, 5)
-  const list: Source[] = hits.map((x) => ({
+  const found: Source[] = hits.map((x) => ({
     url: safeURL(x.url),
     title: redact(String(x.title || '검색 결과')).slice(0, 120),
     at: x.published_date || '',
@@ -137,24 +168,49 @@ export async function research(
       ),
     ).slice(0, 450),
   }))
+  // The operator may name the announcement itself. That page is read first, ahead of what the search found.
+  const own = page ? safeURL(page) : ''
+  const named = !!own && !!domain && [domain, 'www.' + domain].includes(new URL(own).hostname)
+  const list: Source[] = named
+    ? [
+        found.find((x) => x.url === own) || { url: own, title: redact(new URL(own).hostname + new URL(own).pathname).slice(0, 120), excerpt: '' },
+        ...found.filter((x) => x.url !== own),
+      ].slice(0, 5)
+    : found
   if (domain && list.length)
     await Promise.all(
       list.slice(0, 2).map(async (x) => {
-        try {
+        const mine = named && x.url === own
+        const read = async () => {
           const addr = new URL('https://api.desearch.ai/web/extract')
           addr.searchParams.set('url', x.url)
           addr.searchParams.set('format', 'text')
           const r = await fetch(addr, {
             redirect: 'manual',
             headers: { Authorization: s.DESEARCH_API_KEY! },
-            signal: AbortSignal.timeout(13000),
+            // The page the operator named is worth a longer wait than a search hit.
+            signal: AbortSignal.timeout(mine ? 25000 : 13000),
           })
           tally(r, info)
-          if (!r.ok || !r.headers.get('content-type')?.includes('text/plain')) return
+          if (!r.ok || !r.headers.get('content-type')?.includes('text/plain')) return null
           const raw = redact((await r.text()).slice(0, 100000).replace(/\s+/g, ' ')).trim()
-          const i = raw.search(/\bUSDC\b|지급|당첨|reward|winners/i)
-          if (raw) {
-            x.excerpt = raw.slice(Math.max(0, i - 230), Math.max(0, i - 230) + 1100)
+          return raw ? termsPart(raw) : null
+        }
+        try {
+          // The extraction of a page that loads in stages sometimes comes back without its prize table.
+          // The named page is therefore read twice at once, and the read with more figures is kept.
+          const reads = await Promise.allSettled(mine ? [read(), read()] : [read()])
+          let part = reads
+            .flatMap((r) => (r.status === 'fulfilled' && r.value ? [r.value] : []))
+            .sort((a, b) => b.score - a.score)[0]
+          // Still few figures: the page may not have finished loading. Two more tries, a moment apart.
+          for (let again = 0; mine && again < 2 && (part?.score ?? 0) < 20; again++) {
+            await new Promise((resolve) => setTimeout(resolve, 1200))
+            const next = await read().catch(() => null)
+            if (next && next.score > (part?.score ?? -1)) part = next
+          }
+          if (part) {
+            x.excerpt = part.text
             x.full = true
           }
         } catch {
@@ -162,8 +218,16 @@ export async function research(
         }
       }),
     )
-  if (info) info.items = list.length
-  return list
+  // A named page that could not be read has nothing to show.
+  const shown = list.filter((x) => x.excerpt)
+  if (info) info.items = shown.length
+  return shown
+}
+// The same mark the browser computes for each roster row (rowMark in app/audit.ts).
+export async function walletMark(address: string) {
+  const bytes = new TextEncoder().encode('tao-office:' + address.trim().toLowerCase())
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+  return [...hash.slice(0, 12)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 export async function community(s: Secrets, topic: string, days = 7, info?: CallInfo): Promise<Source[]> {
   if (!s.MACROCOSMOS_API_KEY) throw new Failure('SN13 키가 없습니다.')
@@ -221,9 +285,11 @@ export async function community(s: Secrets, topic: string, days = 7, info?: Call
       const timestamp = Date.parse(row.datetime)
       if (!Number.isFinite(timestamp) || timestamp < since || timestamp > until + 60000) continue
     }
-    const excerpt = redact(String(row.text || row.content || row.tweet?.text || ''))
-      .trim()
-      .slice(0, 350)
+    const raw = String(row.text || row.content || row.tweet?.text || '')
+    const excerpt = redact(raw).trim().slice(0, 350)
+    // A wallet named in a post is hidden from the text. Its mark lets the browser find the roster row.
+    const wallets = [...new Set(raw.match(/0x[a-f0-9]{40}(?![a-f0-9])/gi)?.map((a) => a.toLowerCase()))]
+    const refs = await Promise.all(wallets.slice(0, 4).map(walletMark))
     const url = safeURL(
       row.uri || row.url || (row.tweet?.id ? 'https://x.com/i/status/' + row.tweet.id : ''),
     )
@@ -234,6 +300,7 @@ export async function community(s: Secrets, topic: string, days = 7, info?: Call
         title: 'X · ' + String(row.datetime || '날짜 미상').slice(0, 10),
         url: link,
         excerpt,
+        ...(refs.length ? { refs } : {}),
       })
   }
   if (info) info.items = Math.min(100, unique.size)
@@ -313,9 +380,13 @@ async function rpc<T>(s: Secrets, method: string, params: unknown[]): Promise<T>
     s.BLOCKMACHINE_API_KEY ? { Authorization: 'Bearer ' + s.BLOCKMACHINE_API_KEY } : {},
     { jsonrpc: '2.0', method, params, id: 1 },
     12500,
-  )) as { result?: T; error?: unknown }
-  if (resp.error || resp.result === undefined)
-    throw new Failure('Base RPC에서 ' + method + ' 조회에 실패했습니다.')
+  )) as { result?: T; error?: { code?: number; message?: string } }
+  if (resp.error || resp.result === undefined) {
+    const failure = new Failure('Base RPC에서 ' + method + ' 조회에 실패했습니다.')
+    failure.code = Number(resp.error?.code) || undefined
+    failure.detail = String(resp.error?.message || '').slice(0, 200)
+    throw failure
+  }
   return resp.result
 }
 export function decode(receipt: RpcResult, hash: string, sender: string) {
@@ -368,6 +439,9 @@ export async function receipts(
   const logs: ReturnType<typeof decode> = [],
     issues: string[] = [],
     blocks: number[] = []
+  // Without a key the RPC serves block headers for recent blocks only. A receipt of any age is still served,
+  // so an older transfer is reconciled and reported as not dated. The period is not checked for it.
+  let untimed = 0
   const uniq = [...new Set(hashes.map((h) => h.toLowerCase()))]
   for (let i = 0; i < uniq.length; i += 3)
     await Promise.all(
@@ -384,18 +458,25 @@ export async function receipts(
             issues.push(label + '확정 대기')
             return
           }
-          const b = await rpc<{ hash: string; timestamp: string }>(s, 'eth_getBlockByNumber', [
-            rec.blockNumber,
-            false,
-          ])
+          let b: { hash: string; timestamp: string } | null = null
+          let dated = true
+          try {
+            b = await rpc<{ hash: string; timestamp: string }>(s, 'eth_getBlockByNumber', [rec.blockNumber, false])
+          } catch (e) {
+            if (!(e instanceof Failure) || !(e.code === -32002 || /keyless|recent \d+ blocks/i.test(e.detail || '')))
+              throw e
+            dated = false
+            untimed++
+          }
           if (
-            !b?.hash ||
+            dated &&
+            (!b?.hash ||
             !/^0x[0-9a-f]{64}$/i.test(b.hash) ||
             b.hash.toLowerCase() !== rec.blockHash.toLowerCase() ||
             !/^0x[0-9a-f]+$/i.test(b.timestamp) ||
             !Number.isSafeInteger(Number(b.timestamp)) ||
             Number(b.timestamp) < from ||
-            Number(b.timestamp) > until
+            Number(b.timestamp) > until)
           ) {
             issues.push(label + '블록 정보 또는 지급 기간 불일치')
             return
@@ -420,6 +501,7 @@ export async function receipts(
     blocks: blocks.sort((a, b) => a - b),
     duplicates: hashes.length - uniq.length,
     finalized: Number(tip.number),
+    untimed,
   }
 }
 

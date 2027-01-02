@@ -1,0 +1,81 @@
+Test results · 2027-01-02T05:18Z · Node v22.24.0 · commit after 5647b50
+
+Unit tests (npm test)
+# tests 181
+# pass 181
+# fail 0
+
+Browser suite: live
+PASS mode switches keep a single request box
+PASS live task marks an answer that stopped at the length limit
+PASS a failed speaker resumes without repeating finished statements
+PASS a failed summary retries with the latest notes and reaches review
+PASS partial statements can go to review after a failure
+PASS live team run plans, searches, resumes after a failure and reworks once
+
+Browser suite: team
+PASS team work keeps running after its panel closes and reaches review
+PASS a revision request sends the work back to the team and keeps its history
+PASS a half-finished run resumes after a reload
+PASS composer modes and the run panel fit 320, 390 and 768 px
+
+Browser suite: en
+PASS an English browser opens the English office with sample tasks
+PASS a teammate answers in English
+PASS a team task runs, is reviewed and approved in English
+PASS a single task is assigned and sent for approval in English
+PASS a team meeting produces English minutes
+PASS the campaign check compares the sample cases and sends a held notice for approval
+PASS approvals, directory, search, settings, team forms, tools, teammate workspace and pixel office
+PASS the language switch keeps a separate office per language and survives a reload
+
+Browser suite: chain
+PASS preview · a live payout is loaded, a missed winner is caught and the held notice goes to approval
+PASS preview · in a team task the on-chain teammate reads the named transaction on Base
+PASS preview · own records: a double payment is caught in an older transaction
+PASS preview · the same transfers cannot be approved twice
+PASS preview · the same check in Korean
+PASS preview · an unreachable RPC is reported and nothing is saved
+PASS standalone file · a live payout is loaded, a missed winner is caught and the held notice goes to approval
+PASS standalone file · in a team task the on-chain teammate reads the named transaction on Base
+PASS standalone file · own records: a double payment is caught in an older transaction
+PASS standalone file · the same transfers cannot be approved twice
+PASS standalone file · the SN19 connection check runs without a server
+
+Browser suite: camp
+PASS three sources are looked up together and the period needs no typing
+PASS the announced terms are read, grounded in the text and applied to the form
+PASS a roster that differs from the announcement holds the notice until a reason is written
+PASS posts about a missing payout are counted and the named row shows its chain record
+PASS a rule is restored from SN75 into an office that holds no copy
+PASS the approved record keeps the read terms, the difference, its reason and the posts
+
+Browser suite: th
+PASS readable type, tabular time, request before queue, pixel portraits, 18 sizes, no horizontal overflow, desktop alignment and sidebar
+PASS search focus, arrows, empty results, Korean IME, enter and return
+PASS roster, sidebar shortcuts, Space preview, arrows, Escape, status filter and draft resume
+PASS employee queue, source disclosure, follow-up with context, separate drafts and co-owner route
+PASS dialogs, profile, office and sidebar controls
+PASS inline conversation switching, separate teammate drafts and return to workspace
+PASS composer IME, Shift+Enter, single 1:1 request and restored recent conversation
+PASS meeting owner and agenda, one-step demo task without approval, queue limit
+PASS pending reply follows teammate across switches, duplicate sends blocked and lock released
+PASS team work runs to review in the standalone file
+PASS mobile navigation, no uncaught exceptions or network requests
+
+Browser suite: os
+PASS member drafts, current work, shared tasks, empty filter and team reset
+PASS spatial keyboard navigation, explicit swap, undo
+PASS 16 widths, full room fit, phone seat selection, no network
+
+Browser suite: browser
+PASS co-owner filtering, directory search, name validation, skill suggestion and seat preview
+PASS home filter, assignee, cancelled draft and agenda handoff
+PASS pixel office, deep link, chat, task, lighting, zoom and fit
+PASS profile, appearance, reload, chat, delegation, revision and approval
+PASS meeting, speaker selection, mobile notes, excerpts, follow-ups and search
+PASS ten staff, seat swap, capacity, template and undo
+PASS reconciliation, no SN19, hold, memory isolation, EN walkthrough
+PASS mobile IME, checklist selection and delegated task scope and recipient
+PASS offline file, responsive widths 320–1440, mobile chat and campaign, zero provider POSTs
+
