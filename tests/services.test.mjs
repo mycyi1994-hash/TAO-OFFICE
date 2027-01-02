@@ -540,3 +540,29 @@ test('SN19 / an older transfer is reconciled without a block time, and any other
   assert.equal(missing.logs.length, 0)
   assert.equal(missing.issues.length, 1)
 })
+
+test('SN22 / the named page is read twice and the read with more figures is kept', async () => {
+  const full = 'Prizes. 1st Place: $7,000 USD. 2nd Place: $2,000 USD. Community Prizes (10 winners): $100 USD each.'
+  let reads = 0
+  globalThis.fetch = async (url) => {
+    const u = new URL(url)
+    if (u.pathname === '/search') return Response.json({ results: [{ title: 'Other', url: 'https://example.org/other', highlights: ['x'] }], cost_usd: 0.003 })
+    if (u.searchParams.get('url').endsWith('/other')) return new Response('Another page', { headers: { 'Content-Type': 'text/plain' } })
+    reads++
+    return new Response(reads === 1 ? 'Loading. A $17,000 prize pool.' : full, { headers: { 'Content-Type': 'text/plain', 'X-Desearch-Cost-Usd': '0.0005' } })
+  }
+  const info = {}
+  const list = await research(credentials, 'orbit', 'example.org', info, 'https://example.org/event')
+  assert.equal(reads, 2)
+  assert.equal(list[0].excerpt, full)
+  assert.equal(info.cost.toFixed(4), '0.0040')
+  // One failed read does not lose the other.
+  reads = 0
+  globalThis.fetch = async (url) => {
+    const u = new URL(url)
+    if (u.pathname === '/search') return Response.json({ results: [] })
+    reads++
+    return reads === 1 ? new Response('A $5 prize.', { headers: { 'Content-Type': 'text/plain' } }) : new Response('', { status: 500 })
+  }
+  assert.equal((await research(credentials, 'orbit', 'example.org', {}, 'https://example.org/event'))[0].excerpt, 'A $5 prize.')
+})

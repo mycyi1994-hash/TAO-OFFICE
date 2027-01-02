@@ -50,24 +50,25 @@ The price is a hypothesis. Nobody has paid it. The pilot below tests it.
 
 This is a proposed experiment. No customer count, revenue, signed partnership, live cost savings or conversion rate has been measured.
 
-## Narrated walkthrough · 147 seconds
+## Narrated walkthrough · 166 seconds
 
-[TAO-Office-EN.mp4](TAO-Office-EN.mp4) with [captions](TAO-Office-EN.srt). Recorded live, with waiting times shortened. The ten-winner case is sample data. The narration is synthesized on the recording machine.
+[TAO-Office-EN.mp4](TAO-Office-EN.mp4) with [captions](TAO-Office-EN.srt). Recorded live on 2 January 2027, with waiting times shortened. The ten-winner case is sample data. The SN13 scene was recorded a day earlier on a second computer, before the terms-reading step existed. The narration is synthesized on the recording machine.
 
 | Time | On screen | Narration |
 | --- | --- | --- |
-| 1–12 s | Home in live mode | TAO Office is an AI operations team for Web3 campaigns. You give the team a brief, they do the work on Bittensor subnets, and you approve the result. |
-| 12–34 s | A research task runs on real replies | This run is live. Only the waiting is shortened. I ask why airdrop payouts get missed. The lead plans the work on Chutes (SN64). The researcher searches the web through Desearch (SN22). Every finding keeps its source, and the lead reviews the result. |
-| 34–40 s | Review and approval | Nothing leaves the office without approval. You can edit the result, send it back, or approve it. |
+| 1–11 s | Home in live mode | TAO Office is an AI operations team for Web3 campaigns. You give the team a brief, they do the work on Bittensor subnets, and you approve the result. |
+| 11–33 s | A research task runs on real replies | This run is live. Only the waiting is shortened. I ask why airdrop payouts get missed. The lead plans the work on Chutes (SN64). The researcher searches the web through Desearch (SN22). Every finding keeps its source, and the lead reviews the result. |
+| 33–40 s | Review and approval | Nothing leaves the office without approval. You can edit the result, send it back, or approve it. |
 | 40–51 s | Campaign check, sample data, exact match | Now the case this office was built for, shown with sample data. A campaign promised ten people 10 USDC each, and the sender spent exactly 100. |
-| 51–63 s | Sample data, double payment, notice held | But one address was paid twice and one received nothing. A check of the total would approve this. TAO Office checks every address and holds the notice that everyone was paid. |
-| 63–75 s | SN13 lookup, recorded on a second computer | Back to live data, starting with what people say. Data Universe (SN13) collects recent posts from X. This part was recorded on a second computer. |
-| 75–90 s | SN22 terms and SN19 transfers, live | Next, the terms and the money. Desearch (SN22) reads the official site, and Blockmachine (SN19) matches every transfer on Base with the roster. The payout is a public transaction, used here as a test. |
-| 90–107 s | SN64 notice, approval and a rule | Chutes (SN64) writes the notice from the checked facts only. The owner approves it, and adds a rule for next time. |
-| 107–116 s | SN75 saves the record and returns the rule | Hippius (SN75) keeps the approved record and the rule. In the next campaign, the team fetches that rule. |
-| 116–125 s | The next notice follows the rule and is held | The new notice follows it. And because these transfers were already used once, the office holds the all-paid notice. |
-| 125–131 s | Pixel office | The team sits in a pixel office, where you can see who is working and hand out the next task. |
-| 131–147 s | Home with the approved records | Five subnets, each with its own job, and every one of them answered for real. The next step is a pilot with five campaign operators. TAO Office, built for the Bittensor Global Hackathon, Track 3. |
+| 51–67 s | Sample data, double payment, notice held, the post that names A10 | But one address was paid twice and one received nothing. A check of the total would approve this. TAO Office checks every address and holds the notice. A post from that winner, saying the reward never arrived, lands on the same row. |
+| 67–79 s | SN13 lookup, recorded on a second computer | Back to live data, starting with what people say. Data Universe (SN13) collects recent posts from X. This part was recorded on a second computer. |
+| 79–96 s | SN22 extracts the hackathon page and SN64 reads its prize terms | Next, the terms. I give the link of this hackathon's own page. Desearch (SN22) extracts it, and Chutes (SN64) reads the prize terms from that text: 7,000, 2,000, 1,000 and ten prizes of 100 dollars. |
+| 96–113 s | SN19 transfers, the roster differs from the announcement, reason and confirmation | Blockmachine (SN19) matches every transfer on Base with the roster. This roster is a public payout, used here as a test, so it differs from the announcement. The office holds the notice until I write why and confirm it. |
+| 113–127 s | SN64 notice, approval and a rule | Chutes (SN64) writes the notice from the checked facts only. The owner approves it, and adds a rule for next time. |
+| 127–135 s | SN75 saves the record and returns the rule | Hippius (SN75) keeps the approved record and the rule. In the next campaign, the team fetches that rule. |
+| 135–144 s | The next notice follows the rule and is held | The new notice follows it. And because these transfers were already used once, the office holds the all-paid notice. |
+| 144–150 s | Pixel office | The team sits in a pixel office, where you can see who is working and hand out the next task. |
+| 150–166 s | Home with the approved records | Five subnets, each with its own job, and every one of them answered for real. The next step is a pilot with five campaign operators. TAO Office, built for the Bittensor Global Hackathon, Track 3. |
 
 To record again, see `scripts/demo-video/live-scenes.mjs`.
 

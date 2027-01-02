@@ -95,6 +95,10 @@ export function safeURL(x: unknown) {
 // The stretch of a page that most likely states the payout terms: the one with the most amounts and prize words.
 // The reviewer and the model both read this stretch, so it must hold the figures, not the first mention.
 export function termsWindow(raw: string, size = 1100) {
+  return termsPart(raw, size).text
+}
+// score counts the amounts and prize words inside the chosen stretch: 3 for a figure, 1 for a word.
+export function termsPart(raw: string, size = 1100) {
   const marks = [
     ...raw.matchAll(
       /[$＄]\s?\d|\d[\d,.]*\s?(?:USDC|USDT|USD|TAO)\b|\bUSDC\b|\bwinners?\b|\bprizes?\b|\brewards?\b|\b(?:1st|2nd|3rd)\b|당첨|지급|상금|보상/gi,
@@ -112,7 +116,7 @@ export function termsWindow(raw: string, size = 1100) {
       start = from
     }
   }
-  return raw.slice(start, start + size)
+  return { text: raw.slice(start, start + size), score: best }
 }
 export async function research(
   s: Secrets,
@@ -176,7 +180,8 @@ export async function research(
   if (domain && list.length)
     await Promise.all(
       list.slice(0, 2).map(async (x) => {
-        try {
+        const mine = named && x.url === own
+        const read = async () => {
           const addr = new URL('https://api.desearch.ai/web/extract')
           addr.searchParams.set('url', x.url)
           addr.searchParams.set('format', 'text')
@@ -184,13 +189,22 @@ export async function research(
             redirect: 'manual',
             headers: { Authorization: s.DESEARCH_API_KEY! },
             // The page the operator named is worth a longer wait than a search hit.
-            signal: AbortSignal.timeout(named && x.url === own ? 25000 : 13000),
+            signal: AbortSignal.timeout(mine ? 25000 : 13000),
           })
           tally(r, info)
-          if (!r.ok || !r.headers.get('content-type')?.includes('text/plain')) return
+          if (!r.ok || !r.headers.get('content-type')?.includes('text/plain')) return null
           const raw = redact((await r.text()).slice(0, 100000).replace(/\s+/g, ' ')).trim()
-          if (raw) {
-            x.excerpt = termsWindow(raw)
+          return raw ? termsPart(raw) : null
+        }
+        try {
+          // The extraction of a page that loads in stages sometimes comes back without its prize table.
+          // The named page is therefore read twice at once, and the read with more figures is kept.
+          const reads = await Promise.allSettled(mine ? [read(), read()] : [read()])
+          const part = reads
+            .flatMap((r) => (r.status === 'fulfilled' && r.value ? [r.value] : []))
+            .sort((a, b) => b.score - a.score)[0]
+          if (part) {
+            x.excerpt = part.text
             x.full = true
           }
         } catch {

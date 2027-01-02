@@ -1,128 +1,152 @@
 1
-00:00:00,572 --> 00:00:04,445
+00:00:00,569 --> 00:00:04,445
 TAO Office is an AI operations team for Web3 campaigns.
 
 2
-00:00:04,445 --> 00:00:09,021
+00:00:04,445 --> 00:00:09,026
 You give the team a brief, they do the work on Bittensor subnets,
 
 3
-00:00:09,021 --> 00:00:10,922
+00:00:09,026 --> 00:00:10,929
 and you approve the result.
 
 4
-00:00:11,725 --> 00:00:15,380
+00:00:11,480 --> 00:00:15,164
 This run is live. Only the waiting is shortened.
 
 5
-00:00:15,380 --> 00:00:18,197
+00:00:15,164 --> 00:00:18,004
 I ask why airdrop payouts get missed.
 
 6
-00:00:18,197 --> 00:00:21,318
+00:00:18,004 --> 00:00:21,150
 The lead plans the work on Chutes (SN64).
 
 7
-00:00:21,318 --> 00:00:25,582
+00:00:21,150 --> 00:00:25,448
 The researcher searches the web through Desearch (SN22).
 
 8
-00:00:25,582 --> 00:00:30,455
+00:00:25,448 --> 00:00:30,360
 Every finding keeps its source, and the lead reviews the result.
 
 9
-00:00:33,773 --> 00:00:38,115
+00:00:33,396 --> 00:00:37,568
 Nothing leaves the office without approval. You can edit the result,
 
 10
-00:00:38,115 --> 00:00:39,903
+00:00:37,568 --> 00:00:39,286
 send it back, or approve it.
 
 11
-00:00:40,312 --> 00:00:45,013
+00:00:39,837 --> 00:00:44,444
 Now the case this office was built for, shown with sample data.
 
 12
-00:00:45,013 --> 00:00:50,832
+00:00:44,444 --> 00:00:50,147
 A campaign promised ten people 10 USDC each, and the sender spent exactly 100.
 
 13
-00:00:51,282 --> 00:00:54,984
+00:00:50,698 --> 00:00:54,469
 But one address was paid twice and one received nothing.
 
 14
-00:00:54,984 --> 00:00:57,628
+00:00:54,469 --> 00:00:57,162
 A check of the total would approve this.
 
 15
-00:00:57,628 --> 00:01:02,652
-TAO Office checks every address and holds the notice that everyone was paid.
+00:00:57,162 --> 00:01:02,415
+TAO Office checks every address and holds the notice. A post from that winner,
 
 16
-00:01:03,334 --> 00:01:07,415
-Back to live data, starting with what people say.
+00:01:02,415 --> 00:01:06,118
+saying the reward never arrived, lands on the same row.
 
 17
-00:01:07,415 --> 00:01:11,579
-Data Universe (SN13) collects recent posts from X.
+00:01:06,669 --> 00:01:10,661
+Back to live data, starting with what people say.
 
 18
-00:01:11,579 --> 00:01:15,244
-This part was recorded on a second computer.
+00:01:10,661 --> 00:01:14,735
+Data Universe (SN13) collects recent posts from X.
 
 19
-00:01:15,244 --> 00:01:20,383
-Next, the terms and the money. Desearch (SN22) reads the official site,
+00:01:14,735 --> 00:01:18,319
+This part was recorded on a second computer.
 
 20
-00:01:20,383 --> 00:01:25,521
-and Blockmachine (SN19) matches every transfer on Base with the roster.
+00:01:18,871 --> 00:01:24,092
+Next, the terms. I give the link of this hackathon's own page.
 
 21
-00:01:25,521 --> 00:01:29,574
-The payout is a public transaction, used here as a test.
+00:01:24,092 --> 00:01:26,450
+Desearch (SN22) extracts it,
 
 22
-00:01:30,465 --> 00:01:33,970
-Chutes (SN64) writes the notice from the checked facts only.
+00:01:26,450 --> 00:01:32,260
+and Chutes (SN64) reads the prize terms from that text: 7,000, 2,000,
 
 23
-00:01:33,970 --> 00:01:37,065
-The owner approves it, and adds a rule for next time.
+00:01:32,260 --> 00:01:35,291
+1,000 and ten prizes of 100 dollars.
 
 24
-00:01:46,614 --> 00:01:52,687
-Hippius (SN75) keeps the approved record and the rule. In the next campaign,
+00:01:35,843 --> 00:01:40,946
+Blockmachine (SN19) matches every transfer on Base with the roster.
 
 25
-00:01:52,687 --> 00:01:54,844
-the team fetches that rule.
+00:01:40,946 --> 00:01:44,906
+This roster is a public payout, used here as a test,
 
 26
-00:01:55,602 --> 00:02:00,689
-The new notice follows it. And because these transfers were already used once,
+00:01:44,906 --> 00:01:47,648
+so it differs from the announcement.
 
 27
-00:02:00,689 --> 00:02:03,102
-the office holds the all-paid notice.
+00:01:47,648 --> 00:01:52,293
+The office holds the notice until I write why and confirm it.
 
 28
-00:02:05,347 --> 00:02:07,271
-The team sits in a pixel office,
+00:01:52,845 --> 00:01:56,451
+Chutes (SN64) writes the notice from the checked facts only.
 
 29
-00:02:07,271 --> 00:02:10,877
-where you can see who is working and hand out the next task.
+00:01:56,451 --> 00:01:59,635
+The owner approves it, and adds a rule for next time.
 
 30
-00:02:11,408 --> 00:02:16,890
-Five subnets, each with its own job, and every one of them answered for real.
+00:02:06,510 --> 00:02:12,657
+Hippius (SN75) keeps the approved record and the rule. In the next campaign,
 
 31
-00:02:16,890 --> 00:02:21,588
-The next step is a pilot with five campaign operators. TAO Office,
+00:02:12,657 --> 00:02:14,840
+the team fetches that rule.
 
 32
-00:02:21,588 --> 00:02:25,148
+00:02:15,390 --> 00:02:20,701
+The new notice follows it. And because these transfers were already used once,
+
+33
+00:02:20,701 --> 00:02:23,220
+the office holds the all-paid notice.
+
+34
+00:02:24,448 --> 00:02:26,361
+The team sits in a pixel office,
+
+35
+00:02:26,361 --> 00:02:29,948
+where you can see who is working and hand out the next task.
+
+36
+00:02:30,498 --> 00:02:35,908
+Five subnets, each with its own job, and every one of them answered for real.
+
+37
+00:02:35,908 --> 00:02:40,545
+The next step is a pilot with five campaign operators. TAO Office,
+
+38
+00:02:40,545 --> 00:02:44,058
 built for the Bittensor Global Hackathon, Track 3.
 

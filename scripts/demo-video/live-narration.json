@@ -21,8 +21,8 @@
  },
  {
   "id": "double",
-  "spoken": "But one address was paid twice and one received nothing. A check of the total would approve this. TAO Office checks every address and holds the notice that everyone was paid.",
-  "caption": "But one address was paid twice and one received nothing. A check of the total would approve this. TAO Office checks every address and holds the notice that everyone was paid."
+  "spoken": "But one address was paid twice and one received nothing. A check of the total would approve this. TAO Office checks every address and holds the notice. A post from that winner, saying the reward never arrived, lands on the same row.",
+  "caption": "But one address was paid twice and one received nothing. A check of the total would approve this. TAO Office checks every address and holds the notice. A post from that winner, saying the reward never arrived, lands on the same row."
  },
  {
   "id": "voices",
@@ -31,8 +31,13 @@
  },
  {
   "id": "check",
-  "spoken": "Next, the terms and the money. Desearch reads the official site, and Blockmachine, subnet nineteen, matches every transfer on Base with the roster. The payout is a public transaction, used here as a test.",
-  "caption": "Next, the terms and the money. Desearch (SN22) reads the official site, and Blockmachine (SN19) matches every transfer on Base with the roster. The payout is a public transaction, used here as a test."
+  "spoken": "Next, the terms. I give the link of this hackathon's own page. Desearch, subnet twenty-two, extracts it, and Chutes reads the prize terms from that text: seven thousand, two thousand, one thousand, and ten prizes of one hundred dollars.",
+  "caption": "Next, the terms. I give the link of this hackathon's own page. Desearch (SN22) extracts it, and Chutes (SN64) reads the prize terms from that text: 7,000, 2,000, 1,000 and ten prizes of 100 dollars."
+ },
+ {
+  "id": "gap",
+  "spoken": "Blockmachine, subnet nineteen, matches every transfer on Base with the roster. This roster is a public payout, used here as a test, so it differs from the announcement. The office holds the notice until I write why and confirm it.",
+  "caption": "Blockmachine (SN19) matches every transfer on Base with the roster. This roster is a public payout, used here as a test, so it differs from the announcement. The office holds the notice until I write why and confirm it."
  },
  {
   "id": "notice",

@@ -88,3 +88,8 @@ All 232 provider requests of that session returned HTTP 200: SN19 140, SN22 44, 
 Posts about a missing payout and the wallet marks were tested with local doubles and with SN13-shaped data only.
 SN13 itself was not called again, because the test environment cannot carry HTTP/2 to it.
 
+docs/TAO-Office-EN.mp4 was recorded again on 2 Jan 2027 (04:5x UTC) with the terms-reading step: SN22, SN19, SN64 and
+SN75 in one live session, with the SN13 scene of 1 Jan placed between them. The first recording attempt was thrown
+away because the page extraction came back without the prize table. The named page is now read twice at once and
+the read with more figures is kept.
+
